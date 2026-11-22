@@ -61,7 +61,15 @@ export const list = asyncHandler(async (req, res) => {
   const { category, kind, featured, inTicker, q, limit, offset } = req.query
 
   const where = { status: 'published' }
-  if (category) where.category = String(category).toLowerCase()
+
+  // Handle category filtering
+  const categoryValue = category ? String(category).toLowerCase() : null
+  if (categoryValue) {
+    where.category = categoryValue
+  } else {
+    // Exclude archived jobs from listing when no category specified
+    where.category = { [Op.ne]: 'archive' }
+  }
 
   if (kind) {
     const value = String(kind).toLowerCase()
@@ -95,7 +103,7 @@ export const list = asyncHandler(async (req, res) => {
  */
 export const trending = asyncHandler(async (req, res) => {
   let rows = await Job.findAll({
-    where: { featured: true, kind: 'job', status: 'published' },
+    where: { featured: true, kind: 'job', status: 'published', category: { [Op.ne]: 'archive' } },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, undefined),
   })
@@ -108,7 +116,7 @@ export const trending = asyncHandler(async (req, res) => {
   })
   if (activeRows.length === 0) {
     rows = await Job.findAll({
-      where: { kind: 'job', status: 'published' },
+      where: { kind: 'job', status: 'published', category: { [Op.ne]: 'archive' } },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 6),
     })
@@ -130,8 +138,9 @@ export const ticker = asyncHandler(async (req, res) => {
   const now = new Date()
   now.setHours(0, 0, 0, 0)
 
-  // Helper to filter expired jobs
+  // Helper to filter expired jobs and archived jobs
   const filterActive = (jobs) => jobs.filter((row) => {
+    if (row.category === 'archive') return false
     const lastDate = getLastDateFromJob(row)
     return !lastDate || lastDate >= now
   })
@@ -169,7 +178,11 @@ export const ticker = asyncHandler(async (req, res) => {
 /** GET /api/jobs/recent — "Recently Posted Jobs" strip. */
 export const recent = asyncHandler(async (req, res) => {
   const rows = await Job.findAll({
-    where: { kind: 'job', status: 'published' },
+    where: {
+      kind: 'job',
+      status: 'published',
+      category: { [Op.ne]: 'archive' },
+    },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, DEFAULT_RECENT_LIMIT),
   })
@@ -187,6 +200,7 @@ export const search = asyncHandler(async (req, res) => {
     where: {
       ...searchClause(query),
       status: 'published',
+      category: { [Op.ne]: 'archive' },
     },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, undefined),
