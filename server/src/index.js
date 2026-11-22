@@ -9,13 +9,14 @@
 //  - max connections set to 1024 to handle traffic spikes
 // ---------------------------------------------------------------------------
 
-import { env, assertSecureConfig } from './config/env.js'
+import { env, assertSecureConfig, validateRequiredEnv } from './config/env.js'
 import { closeDatabase } from './config/db.js'
 import { initDb } from './models/index.js'
 import { createApp } from './app.js'
 
 async function start() {
   assertSecureConfig()
+  validateRequiredEnv()
 
   // Creates the database if missing and syncs tables.
   // Note: alter is disabled to avoid "Too many keys specified" error during ALTER TABLE

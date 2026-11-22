@@ -43,6 +43,32 @@ export default function HomeArticlesSection() {
     }
   }, [])
 
+  // ItemList schema for article previews on homepage
+  const articleItemListSchema = !loading && articles.length > 0 ? {
+    '@type': 'ItemList',
+    itemListElement: articles.map((article, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Article',
+        headline: article.title,
+        url: `https://jobalertx.com/article/${article.slug}`,
+        image: article.coverImage,
+        datePublished: article.createdAt,
+        author: {
+          '@type': 'Person',
+          name: article.author || 'Job Alert X Team',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Job Alert X',
+          url: 'https://jobalertx.com/',
+        },
+        description: article.excerpt,
+      },
+    })),
+  } : null
+
   if (!loading && articles.length === 0) return null
 
   return (
@@ -142,8 +168,11 @@ export default function HomeArticlesSection() {
                     <img
                       src={article.coverImage}
                       alt={article.title}
+                      width="600"
+                      height="338"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                     <div className="absolute top-2 left-2">
                       <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-extrabold border backdrop-blur-md ${badge.bg}`}>

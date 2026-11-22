@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   Home,
@@ -21,6 +22,43 @@ import {
   Calculator,
   Wrench,
 } from 'lucide-react'
+
+// Focus trap hook for mobile sidebar accessibility
+function useFocusTrap(isActive, containerRef) {
+  useEffect(() => {
+    if (!isActive || !containerRef.current) return
+
+    const container = containerRef.current
+    const focusableElements = container.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    )
+    const firstElement = focusableElements[0]
+    const lastElement = focusableElements[focusableElements.length - 1]
+
+    const handleKeyDown = (e) => {
+      if (e.key !== 'Tab') return
+
+      if (e.shiftKey) {
+        if (document.activeElement === firstElement) {
+          e.preventDefault()
+          lastElement?.focus()
+        }
+      } else {
+        if (document.activeElement === lastElement) {
+          e.preventDefault()
+          firstElement?.focus()
+        }
+      }
+    }
+
+    container.addEventListener('keydown', handleKeyDown)
+    firstElement?.focus()
+
+    return () => {
+      container.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isActive, containerRef])
+}
 
 const MENU = [
   { to: '/', label: 'Discover', icon: Home, end: true, color: 'var(--brand-primary)' },
@@ -57,7 +95,7 @@ function NavItem({ item, onNavigate, collapsed }) {
       onClick={onNavigate}
       className={({ isActive }) =>
         [
-          'group relative flex items-center rounded-xl transition-all duration-200',
+          'group relative flex items-center rounded-xl transition-all duration-200 min-h-[48px]',
           collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2',
           isActive
             ? 'sidebar-nav-active font-bold before:absolute before:left-0 before:top-2.5 before:bottom-2.5 before:w-[3px] before:rounded-r-full before:bg-[var(--brand-primary)]'
@@ -151,6 +189,21 @@ export default function Sidebar({
   onToggleCollapse = () => {},
 }) {
   const isCollapsed = collapsed && !open
+  const sidebarRef = useRef(null)
+
+  // Focus trap for mobile sidebar
+  useFocusTrap(open, sidebarRef)
+
+  // Close on escape key
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape' && open) {
+        onClose()
+      }
+    }
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
+  }, [open, onClose])
 
   return (
     <>
@@ -162,10 +215,13 @@ export default function Sidebar({
         style={{ background: 'var(--overlay)' }}
         onClick={onClose}
         aria-hidden="true"
+        role="button"
+        tabIndex={-1}
       />
 
       {/* Sidebar panel */}
       <aside
+        ref={sidebarRef}
         className={`sidebar-transition fixed bottom-0 left-0 z-30 flex flex-col lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
@@ -177,10 +233,12 @@ export default function Sidebar({
           boxShadow: 'var(--shadow-md)',
         }}
         aria-label="Site navigation"
+        role="navigation"
+        id="mobile-sidebar"
       >
         {/* Mobile close header */}
         <div
-          className="flex items-center justify-between px-4 py-3 lg:hidden"
+          className="flex items-center justify-between px-4 py-3 lg:hidden min-h-[48px]"
           style={{ borderBottom: '1px solid var(--border)' }}
         >
           <span
@@ -192,10 +250,10 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onClose}
-            className="btn-icon"
+            className="btn-icon min-h-[48px] min-w-[48px] flex items-center justify-center"
             aria-label="Close navigation"
           >
-            <X size={16} aria-hidden="true" />
+            <X size={24} aria-hidden="true" />
           </button>
         </div>
 
@@ -251,7 +309,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className={`flex w-full items-center rounded-row px-2.5 py-2 text-[13px] font-medium transition-colors ${
+            className={`flex w-full items-center rounded-row px-2.5 py-2.5 text-[13px] font-medium transition-colors min-h-[48px] ${
               isCollapsed ? 'justify-center' : 'gap-3'
             }`}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}

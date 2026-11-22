@@ -9,7 +9,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'robots.txt', 'sitemap-core.xml'],
+      includeAssets: ['favicon.svg', 'robots.txt', 'sitemap-core.xml', 'offline.html'],
       manifest: {
         name: 'Job Alert X — Latest Govt Jobs, Sarkari Naukri & Results',
         short_name: 'Job Alert X',
@@ -64,6 +64,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: 'index.html',
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

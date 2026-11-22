@@ -1,5 +1,13 @@
 # robots.txt — Job Alert X (https://jobalertx.com)
-# Updated: 2026-11-06
+# Updated: 2026-11-15
+#
+# Default behaviour is Allow, so we only list paths that must NOT be crawled.
+# No Crawl-delay: the directive is deprecated and a 10s delay would throttle
+# Googlebot to ~6 requests/minute, suppressing reach for no benefit.
+# No Host directive: it is Apache-only and ignored by Googlebot.
+
+User-agent: Googlebot
+Allow: /
 
 User-agent: *
 Allow: /
@@ -31,9 +39,3 @@ Disallow: /feedback
 
 # Sitemap index — tells Googlebot where all content is
 Sitemap: https://jobalertx.com/sitemap.xml
-
-# Crawl-delay for respectful crawling (optional)
-Crawl-delay: 10
-
-# Host directive (deprecated but still useful)
-Host: https://jobalertx.com

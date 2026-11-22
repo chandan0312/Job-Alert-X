@@ -25,12 +25,14 @@
 import AdSense from './AdSense.jsx'
 
 // ── Replace these with your real ad slot IDs from AdSense dashboard ──────────
-// After AdSense approval, update these with actual slot IDs from your dashboard
+// After AdSense approval, set these in .env.production and deploy via your
+// hosting panel (Hostinger Node.js Environment Variables). They are read at
+// build time by Vite via import.meta.env.VITE_*.
 const AD_SLOTS = {
-  horizontal: process.env.REACT_APP_ADSLOT_HORIZONTAL || '',   // Leaderboard 728x90 / Responsive banner
-  sidebar:    process.env.REACT_APP_ADSLOT_SIDEBAR || '',      // Rectangle 300x250 sidebar unit
-  infeed:     process.env.REACT_APP_ADSLOT_INFEED || '',       // In-feed / native ad
-  inarticle:  process.env.REACT_APP_ADSLOT_INARTICLE || '',    // In-article / native ad
+  horizontal: import.meta.env.VITE_ADSLOT_HORIZONTAL || '',   // Leaderboard 728x90 / Responsive banner
+  sidebar:    import.meta.env.VITE_ADSLOT_SIDEBAR || '',      // Rectangle 300x250 sidebar unit
+  infeed:     import.meta.env.VITE_ADSLOT_INFEED || '',       // In-feed / native ad
+  inarticle:  import.meta.env.VITE_ADSLOT_INARTICLE || '',    // In-article / native ad
 }
 
 const VARIANT_CONFIG = {

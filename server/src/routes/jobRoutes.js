@@ -6,6 +6,7 @@ import { Router } from 'express'
 import * as jobs from '../controllers/jobController.js'
 import { authRequired } from '../middleware/auth.js'
 import { cacheResponse, invalidateCache } from '../middleware/cache.js'
+import { viewLimiter, adminLimiter } from '../middleware/rateLimit.js'
 
 const router = Router()
 
@@ -25,13 +26,13 @@ router.get('/archive', cacheResponse(30_000), jobs.archive)
 
 router.get('/', cacheResponse(20_000), jobs.list)
 router.get('/:id', cacheResponse(30_000), jobs.byId)
-router.post('/:id/view', jobs.registerView)
+router.post('/:id/view', viewLimiter, jobs.registerView)
 
 // --- Admin (JWT required) with automatic cache invalidation ---
-router.post('/', authRequired, bustCache, jobs.create)
-router.delete('/bulk', authRequired, bustCache, jobs.bulkRemove)
-router.put('/:id', authRequired, bustCache, jobs.update)
-router.patch('/:id', authRequired, bustCache, jobs.update)
-router.delete('/:id', authRequired, bustCache, jobs.remove)
+router.post('/', adminLimiter, authRequired, bustCache, jobs.create)
+router.delete('/bulk', adminLimiter, authRequired, bustCache, jobs.bulkRemove)
+router.put('/:id', adminLimiter, authRequired, bustCache, jobs.update)
+router.patch('/:id', adminLimiter, authRequired, bustCache, jobs.update)
+router.delete('/:id', adminLimiter, authRequired, bustCache, jobs.remove)
 
 export default router

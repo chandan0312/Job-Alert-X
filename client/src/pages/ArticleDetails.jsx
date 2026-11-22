@@ -21,6 +21,7 @@ import {
   MessageCircle,
   Send,
   Twitter,
+  RefreshCw,
 } from 'lucide-react'
 import { getArticleBySlug } from '../services/api.js'
 import SEOHead from '../components/SEOHead.jsx'
@@ -132,6 +133,11 @@ export default function ArticleDetails() {
       author: {
         '@type': 'Person',
         name: article.author || 'Job Alert X Team',
+        sameAs: [
+          'https://www.linkedin.com/company/jobalertx/',
+          'https://twitter.com/jobalertx',
+          'https://www.facebook.com/jobalertx',
+        ],
       },
       publisher: {
         '@type': 'Organization',
@@ -142,6 +148,8 @@ export default function ArticleDetails() {
         '@type': 'WebPage',
         '@id': `https://jobalertx.com/article/${article.slug}`,
       },
+      ...(article.verifiedAt && { dateModified: article.verifiedAt }),
+      ...(article.sourceUrl && { citation: { '@type': 'CreativeWork', url: article.sourceUrl } }),
     },
     {
       '@type': 'BreadcrumbList',
@@ -153,6 +161,48 @@ export default function ArticleDetails() {
     },
   ]
 
+  // Extract FAQ items from article content for FAQPage schema
+  // Looks for <details>/<summary> or h2/h3 containing "FAQ" or "Question" followed by content
+  const extractFaqFromContent = (content) => {
+    if (!content || typeof content !== 'string') return []
+    const faqs = []
+
+    // Pattern 1: <details><summary>Q</summary>A</details>
+    const detailsRegex = /<details[^>]*>\s*<summary[^>]*>(.*?)<\/summary>\s*(.*?)<\/details>/gis
+    let match
+    while ((match = detailsRegex.exec(content)) !== null) {
+      const q = match[1].replace(/<[^>]+>/g, '').trim()
+      const a = match[2].replace(/<[^>]+>/g, '').trim()
+      if (q && a) faqs.push({ q, a })
+    }
+
+    // Pattern 2: <h2>FAQ</h2> or <h3>FAQ</h3> followed by Q&A pairs
+    const faqSectionRegex = /<(h[23])[^>]*>\s*(?:FAQ|Frequently Asked|Questions?)\s*<\/\1>([\s\S]*?)(?=<h[23]|$)/gi
+    while ((match = faqSectionRegex.exec(content)) !== null) {
+      const section = match[2]
+      // Look for Q: A: patterns or strong/b followed by text
+      const qaRegex = /<(?:strong|b|h[456])[^>]*>\s*(.*?)\s*<\/(?:strong|b|h[456])>\s*[\s\S]*?(?:<p[^>]*>|>)([\s\S]*?)(?=<(?:strong|b|h[456])|$)/gi
+      let qaMatch
+      while ((qaMatch = qaRegex.exec(section)) !== null) {
+        const q = qaMatch[1].replace(/<[^>]+>/g, '').trim().replace(/^(?:Q|Question)\s*[:\-]?\s*/i, '')
+        const a = qaMatch[2].replace(/<[^>]+>/g, '').trim().replace(/^(?:A|Answer)\s*[:\-]?\s*/i, '')
+        if (q && a && q.length > 5 && a.length > 10) faqs.push({ q, a })
+      }
+    }
+
+    return faqs.slice(0, 10) // Limit to 10 FAQs
+  }
+
+  const extractedFaqs = extractFaqFromContent(article.content)
+  const faqSchema = extractedFaqs.length > 0 ? {
+    '@type': 'FAQPage',
+    mainEntity: extractedFaqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  } : null
+
   return (
     <div className="mx-auto max-w-4xl space-y-8 animate-fade-in pb-16">
       <SEOHead
@@ -160,7 +210,7 @@ export default function ArticleDetails() {
         description={article.metaDescription || article.excerpt}
         keywords={Array.isArray(article.tags) ? article.tags.join(', ') : 'govt job article, job guide, how to apply'}
         canonical={`https://jobalertx.com/article/${article.slug}`}
-        jsonLd={articleSchema}
+        jsonLd={[...articleSchema, ...(faqSchema ? [faqSchema] : [])]}
       />
 
       {/* Breadcrumbs */}
@@ -288,6 +338,10 @@ export default function ArticleDetails() {
           <img
             src={article.coverImage}
             alt={article.title}
+            width="1200"
+            height="675"
+            loading="eager"
+            fetchpriority="high"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#050814] via-transparent to-transparent opacity-40" />
@@ -347,6 +401,59 @@ export default function ArticleDetails() {
         </div>
       </section>
 
+      {/* Source Verification & Freshness Signals — E-E-A-T trust signals */}
+      {(article.verifiedAt || article.sourceUrl || article.sourceType) && (
+        <section className="rounded-2xl border border-white/10 bg-[#0c1224] p-5 sm:p-6 mt-6">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+              <ShieldCheck size={18} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-bold text-white">Source Verification</p>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-slate-300">
+                This guide has been verified from the official source listed below. All information is sourced directly from
+                government recruitment notifications and authoritative sources.
+              </p>
+              <div className="mt-3 space-y-1.5 text-[12px] text-slate-300">
+                {article.sourceType && <p><span className="font-semibold text-white">Source Type:</span> {article.sourceType}</p>}
+                {article.sourceUrl && (
+                  <p>
+                    <span className="font-semibold text-white">Official Source:</span>{' '}
+                    <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sky-400 underline hover:text-sky-300">
+                      {article.sourceUrl}
+                    </a>
+                  </p>
+                )}
+                {article.verifiedAt && (
+                  <p>
+                    <span className="font-semibold text-white">Last Verified:</span>{' '}
+                    <time dateTime={new Date(article.verifiedAt).toISOString()}>
+                      {new Date(article.verifiedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </time>
+                  </p>
+                )}
+                <p className="text-[11px] text-slate-500 mt-2">
+                  Always cross-check with the official notification before applying or taking any action.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Content Freshness Signal - Last Updated */}
+      {article.updatedAt && article.updatedAt !== article.createdAt && (
+        <section className="rounded-xl border border-white/10 bg-[#0c1224]/50 p-4 mt-6">
+          <div className="flex items-center gap-2 text-[11px] text-slate-400">
+            <RefreshCw size={11} />
+            <span>Last Updated:</span>
+            <time dateTime={new Date(article.updatedAt).toISOString()}>
+              {new Date(article.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </time>
+          </div>
+        </section>
+      )}
+
       {/* Related Articles Carousel / Grid */}
       {related.length > 0 && (
         <section className="space-y-4 pt-6">
@@ -372,6 +479,9 @@ export default function ArticleDetails() {
                     <img
                       src={rel.coverImage}
                       alt={rel.title}
+                      width="600"
+                      height="338"
+                      loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>

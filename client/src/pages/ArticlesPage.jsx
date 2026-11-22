@@ -105,6 +105,36 @@ export default function ArticlesPage() {
     },
   ]
 
+  // ItemList schema for article grid (when articles are loaded)
+  // Includes source verification signals for AdSense E-E-A-T compliance
+  const articleItemListSchema = !loading && feedArticles.length > 0 ? {
+    '@type': 'ItemList',
+    itemListElement: feedArticles.map((article, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Article',
+        headline: article.title,
+        url: `https://jobalertx.com/article/${article.slug}`,
+        image: article.coverImage,
+        datePublished: article.createdAt,
+        dateModified: article.updatedAt,
+        author: {
+          '@type': 'Person',
+          name: article.author || 'Job Alert X Team',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Job Alert X',
+          url: 'https://jobalertx.com/',
+        },
+        description: article.excerpt,
+        ...(article.sourceUrl && { citation: { '@type': 'CreativeWork', url: article.sourceUrl } }),
+        ...(article.verifiedAt && { dateModified: article.verifiedAt }),
+      },
+    })),
+  } : null
+
   return (
     <div className="min-w-0 space-y-8 animate-fade-in pb-12">
       <SEOHead
@@ -112,7 +142,7 @@ export default function ArticlesPage() {
         description="Comprehensive guides on government job applications, step-by-step registration tutorials, admit card downloads, syllabus details, exam preparation strategies, and certificate verification."
         keywords="govt job blog, how to apply online, admit card download, exam strategy, syllabus breakdown, document verification, ssc cgl guide, rrb admit card download"
         canonical="https://jobalertx.com/articles"
-        jsonLd={seoSchemas}
+        jsonLd={[...seoSchemas, ...(articleItemListSchema ? [articleItemListSchema] : [])]}
       />
 
       {/* === HEADER HERO BANNER === */}
@@ -246,6 +276,10 @@ export default function ArticlesPage() {
               <img
                 src={featuredArticle.coverImage || 'https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1200&q=80'}
                 alt={featuredArticle.title}
+                width="1200"
+                height="675"
+                loading="eager"
+                fetchpriority="high"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
@@ -317,8 +351,11 @@ export default function ArticlesPage() {
                     <img
                       src={article.coverImage || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80'}
                       alt={article.title}
+                      width="600"
+                      height="338"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
 

@@ -34,6 +34,26 @@ export default function ExamsPage() {
     ],
   }
 
+  // ItemList + Course schemas for exam categories
+  const examItemListSchema = categories && categories.length > 0 ? {
+    '@type': 'ItemList',
+    itemListElement: categories.map((c, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Course',
+        name: c.name,
+        description: c.fullName,
+        url: `https://jobalertx.com/category/${c.slug}`,
+        provider: {
+          '@type': 'Organization',
+          name: 'Job Alert X',
+          url: 'https://jobalertx.com/',
+        },
+      },
+    })),
+  } : null
+
   return (
     <div className="animate-fade-in">
       <SEOHead
@@ -41,7 +61,7 @@ export default function ExamsPage() {
         description="Explore all government exam categories including SSC CGL/CHSL, UPSC CSE, Railway RRB NTPC, Banking IBPS/SBI, Defence, Police, and Teaching on Job Alert X."
         keywords="sarkari exam, all govt exams 2026, ssc exams, railway exams, bank exams, upsc exams, defence recruitment, police jobs, job alert x"
         canonical="https://jobalertx.com/exams"
-        jsonLd={[examsBreadcrumbs]}
+        jsonLd={[examsBreadcrumbs, ...(examItemListSchema ? [examItemListSchema] : [])]}
       />
 
       <div className="mb-6">

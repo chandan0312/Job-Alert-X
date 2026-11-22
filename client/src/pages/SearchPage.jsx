@@ -50,12 +50,28 @@ export default function SearchPage() {
     ],
   }
 
+  // SearchAction schema for site search
+  const searchActionSchema = {
+    '@type': 'WebSite',
+    name: 'Job Alert X',
+    url: 'https://jobalertx.com/',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://jobalertx.com/search?q={search_term_string}',
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  }
+
   return (
     <div className="mx-auto max-w-3xl animate-fade-in">
       <SEOHead
         title={query ? `Search Results for "${query}"` : 'Search Sarkari Jobs, Results & Admit Cards'}
         description="Search government job vacancies, admit cards, results, and answer keys on Job Alert X."
         noIndex={true}
+        jsonLd={[searchBreadcrumbs, searchActionSchema]}
       />
 
       <h1 className="text-2xl font-extrabold tracking-tight text-ink">Search</h1>

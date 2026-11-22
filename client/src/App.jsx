@@ -19,6 +19,7 @@ const LoginPage     = lazy(() => import('./pages/LoginPage.jsx'))
 const SignUpPage    = lazy(() => import('./pages/SignUpPage.jsx'))
 const FeedbackPage  = lazy(() => import('./pages/FeedbackPage.jsx'))
 const Placeholder   = lazy(() => import('./pages/Placeholder.jsx'))
+const NotFound      = lazy(() => import('./pages/NotFound.jsx'))
 
 const ArticlesPage   = lazy(() => import('./pages/ArticlesPage.jsx'))
 const ArticleDetails = lazy(() => import('./pages/ArticleDetails.jsx'))
@@ -138,7 +139,7 @@ function AppRoutes() {
           <Route path="logout"            element={<Placeholder />} />
 
           {/* 404 Catch-all */}
-          <Route path="*"                 element={<Placeholder />} />
+          <Route path="*"                 element={<NotFound />} />
         </Route>
       </Routes>
     </Suspense>

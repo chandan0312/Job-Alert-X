@@ -233,6 +233,11 @@ export default function JobDetails() {
           '@type': 'Organization',
           name: 'Job Alert X',
           url: 'https://jobalertx.com/',
+          sameAs: [
+            'https://www.linkedin.com/company/jobalertx/',
+            'https://twitter.com/jobalertx',
+            'https://www.facebook.com/jobalertx',
+          ],
         },
         publisher: {
           '@type': 'Organization',

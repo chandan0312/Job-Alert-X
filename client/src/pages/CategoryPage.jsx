@@ -148,6 +148,20 @@ export default function CategoryPage() {
     ],
   }
 
+  // ItemList schema for job listings (helps Google understand the collection)
+  const itemListSchema = jobs && jobs.length > 0 ? {
+    '@type': 'ItemList',
+    itemListElement: jobs.slice(0, 50).map((job, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': job.kind === 'job' ? 'JobPosting' : 'Article',
+        name: job.title,
+        url: `https://jobalertx.com/job/${job.id}`,
+      },
+    })),
+  } : null
+
   // Per-category keyword maps using high-volume, low-difficulty keywords from SEO data
   const CATEGORY_KEYWORD_MAP = {
     ssc: 'free job alert ssc, ssc cgl recruitment 2026, ssc chsl 2026, ssc mts 2026, govt job notification 2026, new vacancy 2026, 12th pass govt job, central govt jobs, latest govt jobs, free job alert 2026, sarkari job alert, job alert x',
@@ -196,7 +210,7 @@ export default function CategoryPage() {
           : `Latest ${heading.title} 2026 — Job Alert X for all govt exam notifications, download links, eligibility details and important dates on Job Alert X.`}
         keywords={categoryKeywords}
         canonical={`https://jobalertx.com/${mode === 'category' ? `category/${slug}` : `latest/${kind}`}`}
-        jsonLd={[categoryBreadcrumbs]}
+        jsonLd={[categoryBreadcrumbs, ...(itemListSchema ? [itemListSchema] : [])]}
       />
 
       {/* Header */}

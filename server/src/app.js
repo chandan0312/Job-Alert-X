@@ -15,12 +15,18 @@ import { fileURLToPath } from 'node:url'
 import { env, corsOrigin } from './config/env.js'
 import apiRoutes from './routes/index.js'
 import { notFound, errorHandler } from './middleware/error.js'
+import { securityHeaders } from './middleware/security.js'
+import { sitemapLimiter } from './middleware/rateLimit.js'
 import * as sitemap from './controllers/sitemapController.js'
 
 export function createApp() {
   const app = express()
 
   app.disable('x-powered-by')
+
+  // Helmet + CSP + Permissions-Policy (must run before other middleware so
+  // the security headers are set on every response, including errors)
+  securityHeaders(app)
 
   // Gzip compression for all JSON and static responses
   app.use(compression())
@@ -49,12 +55,12 @@ export function createApp() {
   // the client/public directory by the frontend host (Nginx/CDN).
   // These dynamic endpoints cover all individual post pages.
   // ---------------------------------------------------------------------------
-  app.get('/sitemap-jobs.xml',        sitemap.jobsSitemap)
-  app.get('/sitemap-admit-cards.xml', sitemap.admitCardsSitemap)
-  app.get('/sitemap-results.xml',     sitemap.resultsSitemap)
-  app.get('/sitemap-answer-keys.xml', sitemap.answerKeysSitemap)
-  app.get('/sitemap-syllabus.xml',    sitemap.syllabusSitemap)
-  app.get('/sitemap-articles.xml',    sitemap.articlesSitemap)
+  app.get('/sitemap-jobs.xml',        sitemapLimiter, sitemap.jobsSitemap)
+  app.get('/sitemap-admit-cards.xml', sitemapLimiter, sitemap.admitCardsSitemap)
+  app.get('/sitemap-results.xml',     sitemapLimiter, sitemap.resultsSitemap)
+  app.get('/sitemap-answer-keys.xml', sitemapLimiter, sitemap.answerKeysSitemap)
+  app.get('/sitemap-syllabus.xml',    sitemapLimiter, sitemap.syllabusSitemap)
+  app.get('/sitemap-articles.xml',    sitemapLimiter, sitemap.articlesSitemap)
 
   // Serve uploaded documents statically
   const uploadDir = fileURLToPath(new URL('../uploads', import.meta.url))

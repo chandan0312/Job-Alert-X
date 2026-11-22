@@ -46,6 +46,14 @@ export default function MainLayout() {
       className="min-h-screen"
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
     >
+      {/* Skip-to-content link — WCAG 2.1 2.4.1 (Bypass Blocks) */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:items-center focus:gap-2 focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white focus:text-sm focus:font-medium focus:shadow-lg focus:outline-none"
+      >
+        Skip to main content
+      </a>
+
       {/* Fixed top header (64px) */}
       <Header onMenuClick={handleMenuClick} />
 
@@ -73,7 +81,11 @@ export default function MainLayout() {
           }
         `}</style>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-5 sm:px-5 sm:py-6 lg:px-6">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-5 sm:px-5 sm:py-6 lg:px-6"
+          tabIndex={-1}
+        >
           <Outlet />
         </main>
 

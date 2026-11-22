@@ -106,6 +106,19 @@ export default function defineArticle(sequelize) {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      sourceUrl: {
+        type: DataTypes.STRING(1000),
+        allowNull: true,
+      },
+      sourceType: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+        defaultValue: 'original',
+      },
+      verifiedAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
     },
     {
       tableName: 'articles',
@@ -116,6 +129,8 @@ export default function defineArticle(sequelize) {
         { fields: ['status'] },
         { fields: ['featured'] },
         { fields: ['createdAt'] },
+        { fields: ['verifiedAt'] },
+        { fields: ['sourceType'] },
       ],
     }
   )

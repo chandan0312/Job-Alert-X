@@ -47,9 +47,11 @@ async function generateKindSitemap(res, kind, changefreq, priority) {
       order: [['updatedAt', 'DESC']],
     })
 
-    // Filter out posts with thin/placeholder content (no detailed description AND no official links)
+    // Filter out posts with thin/placeholder content (no detailed description AND no official links).
+    // Google treats pages with < 300 chars of substantive text as "thin content" — exclude them
+    // from sitemaps so they don't waste crawl budget on pages that won't rank.
     const validPosts = posts.filter((p) => {
-      const hasContent = p.detailedDescription && p.detailedDescription.length > 100
+      const hasContent = p.detailedDescription && p.detailedDescription.length > 300
       const hasOfficialLinks = p.applyUrl || p.notificationPdfUrl || p.officialWebsiteUrl
       // Include if it has meaningful content OR official links
       return hasContent || hasOfficialLinks

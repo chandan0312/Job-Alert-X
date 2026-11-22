@@ -5,8 +5,26 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4WPNYQW5Z5"></script>
+    <!--
+      Google Consent Mode v2 — defaults to DENIED for EEA/UK/California users.
+      The CMP (cookie-consent / Osano / OneTrust) must call gtag('consent', 'update', {...})
+      after the user makes a choice. Analytics stays denied until consent is granted.
+    -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied',
+        'wait_for_update': 500,
+      });
+    </script>
+
+    <!-- Google tag (gtag.js) - deferred to avoid render blocking -->
+    <script defer src="https://www.googletagmanager.com/gtag/js?id=G-4WPNYQW5Z5"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -21,8 +39,9 @@
     <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
     <link rel="dns-prefetch" href="https://adservice.google.com" />
     <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net" />
+    <!-- AdSense deferred - non-critical for initial render -->
     <script
-      async
+      defer
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3267638418796867"
       crossorigin="anonymous"
     ></script>
@@ -86,6 +105,7 @@
     <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Preload critical font weights (Inter Variable covers all weights) -->
     <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/inter/v19/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff2" />
     <!-- Font loading via CSS @font-face with font-display: swap (see index.css) -->
 
