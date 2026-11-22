@@ -21,6 +21,24 @@ async function start() {
   // Creates the database if missing and syncs tables.
   // Note: alter is disabled to avoid "Too many keys specified" error during ALTER TABLE
   // operations with complex schemas like the User model.
+  // First, handle potential stale indexes on columns that don't exist yet.
+  try {
+    const { sequelize } = await import('./models/index.js')
+    const qi = sequelize.getQueryInterface()
+    const desc = await qi.describeTable('jobs').catch(() => ({}))
+    const indexes = await qi.showIndex('jobs').catch(() => [])
+    const hasVerifiedAtColumn = desc && desc.verifiedAt
+    const hasVerifiedAtIndex = indexes.some(idx => idx.Column_name === 'verifiedAt')
+
+    // If there's an index on verifiedAt but no column, drop the index first
+    if (!hasVerifiedAtColumn && hasVerifiedAtIndex) {
+      await qi.removeIndex('jobs', 'verifiedAt').catch(() => {})
+      console.log('[db] removed stale verifiedAt index from jobs table')
+    }
+  } catch (err) {
+    console.warn('[db] pre-sync index cleanup notice:', err.message)
+  }
+
   await initDb({ sync: true, alter: false })
   console.log(`[db] connected to ${env.db.name} at ${env.db.host}:${env.db.port}`)
 

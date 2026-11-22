@@ -124,6 +124,7 @@ export default function defineJob(sequelize) {
         { fields: ['kind'] },
         { fields: ['featured'] },
         { fields: ['createdAt'] },
+        { fields: ['verifiedAt'] },
       ],
     }
   )
