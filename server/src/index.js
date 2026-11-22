@@ -10,7 +10,8 @@
 // ---------------------------------------------------------------------------
 
 import { env, assertSecureConfig, validateRequiredEnv } from './config/env.js'
-import { closeDatabase } from './config/db.js'
+import { closeDatabase, ensureDatabase } from './config/db.js'
+import { sequelize } from './config/db.js'
 import { initDb } from './models/index.js'
 import { createApp } from './app.js'
 
@@ -22,24 +23,76 @@ async function start() {
   // Note: alter is disabled to avoid "Too many keys specified" error during ALTER TABLE
   // operations with complex schemas like the User model.
   // First, handle potential stale indexes on columns that don't exist yet.
+  // This must run BEFORE models are imported (which happens in initDb).
   try {
-    const { sequelize } = await import('./models/index.js')
+    console.log('[db] Starting pre-sync cleanup...')
+    await ensureDatabase()
     const qi = sequelize.getQueryInterface()
-    const desc = await qi.describeTable('jobs').catch(() => ({}))
-    const indexes = await qi.showIndex('jobs').catch(() => [])
-    const hasVerifiedAtColumn = desc && desc.verifiedAt
-    const hasVerifiedAtIndex = indexes.some(idx => idx.Column_name === 'verifiedAt')
 
-    // If there's an index on verifiedAt but no column, drop the index first
-    if (!hasVerifiedAtColumn && hasVerifiedAtIndex) {
-      await qi.removeIndex('jobs', 'verifiedAt').catch(() => {})
-      console.log('[db] removed stale verifiedAt index from jobs table')
+    // Check both jobs and articles tables for missing columns that models expect
+    for (const table of ['jobs', 'articles']) {
+      try {
+        console.log(`[db] Checking ${table} table...`)
+        const desc = await qi.describeTable(table).catch(() => ({}))
+        console.log(`[db] ${table} columns:`, Object.keys(desc))
+        const indexes = await qi.showIndex(table).catch(() => [])
+        console.log(`[db] ${table} indexes:`, indexes.map(i => i.Key_name))
+
+        // Define expected columns for each table based on models
+        const expectedColumns = {
+          jobs: ['verifiedAt'],
+          articles: ['verifiedAt', 'sourceType'],
+        }
+
+        for (const col of expectedColumns[table] || []) {
+          const hasColumn = desc && !!desc[col]
+          const hasIndex = indexes.some(idx => idx.Column_name === col)
+
+          console.log(`[db] ${table}.${col}: hasColumn=${hasColumn}, hasIndex=${hasIndex}`)
+
+          // If model expects column but it doesn't exist in DB, add it
+          if (!hasColumn) {
+            let colDef
+            if (col === 'verifiedAt') {
+              colDef = {
+                type: sequelize.Sequelize.DataTypes.DATE,
+                allowNull: true,
+              }
+            } else if (col === 'sourceType') {
+              colDef = {
+                type: sequelize.Sequelize.DataTypes.STRING(100),
+                allowNull: true,
+                defaultValue: 'original',
+              }
+            }
+            if (colDef) {
+              console.log(`[db] Adding missing ${col} column to ${table}...`)
+              await qi.addColumn(table, col, colDef).catch((e) => console.log(`[db] addColumn ${col} failed:`, e.message))
+              console.log(`[db] added ${col} column to ${table} table`)
+            }
+          }
+
+          // If there's a stale index on a column that didn't exist, drop it
+          // (This should be handled by adding the column above, but keep as safety)
+          if (!hasColumn && hasIndex) {
+            console.log(`[db] Attempting to remove stale index on ${col} from ${table}...`)
+            await qi.removeIndex(table, col).catch((e) => console.log(`[db] removeIndex failed:`, e.message))
+            console.log(`[db] removed stale ${col} index from ${table} table`)
+          }
+        }
+      } catch (e) {
+        // Table might not exist yet, that's fine
+        console.log(`[db] table ${table} check skipped:`, e.message)
+      }
     }
+    console.log('[db] Pre-sync cleanup completed')
   } catch (err) {
     console.warn('[db] pre-sync index cleanup notice:', err.message)
   }
 
+  console.log('[db] calling initDb...')
   await initDb({ sync: true, alter: false })
+  console.log('[db] initDb completed successfully')
   console.log(`[db] connected to ${env.db.name} at ${env.db.host}:${env.db.port}`)
 
   // Safely ensure new columns exist without breaking existing tables

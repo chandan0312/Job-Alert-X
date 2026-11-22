@@ -47,7 +47,16 @@ export const models = { Job, Category, Recruiter, Course, NowPlaying, User, Feed
 export async function initDb({ sync = true, alter = true } = {}) {
   await ensureDatabase()
   await sequelize.authenticate()
-  if (sync) await sequelize.sync({ alter })
+  if (sync) {
+    console.log('[db] Starting sequelize.sync...')
+    try {
+      await sequelize.sync({ alter })
+      console.log('[db] sequelize.sync completed')
+    } catch (err) {
+      console.error('[db] sequelize.sync failed:', err.message)
+      throw err
+    }
+  }
   return sequelize
 }
 
