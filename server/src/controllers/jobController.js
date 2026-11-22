@@ -90,46 +90,80 @@ export const list = asyncHandler(async (req, res) => {
   res.json(serialize(rows))
 })
 
-/** GET /api/jobs/trending — featured posts for the home-page hero carousel. */
+/** GET /api/jobs/trending — featured posts for the home-page hero carousel.
+ *  Excludes jobs whose application last date has passed.
+ */
 export const trending = asyncHandler(async (req, res) => {
   let rows = await Job.findAll({
     where: { featured: true, kind: 'job', status: 'published' },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, undefined),
   })
-  if (rows.length === 0) {
+  // Filter out expired jobs (last date has passed)
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const activeRows = rows.filter((row) => {
+    const lastDate = getLastDateFromJob(row)
+    return !lastDate || lastDate >= now
+  })
+  if (activeRows.length === 0) {
     rows = await Job.findAll({
       where: { kind: 'job', status: 'published' },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 6),
     })
+    // Also filter expired jobs from fallback
+    const filteredRows = rows.filter((row) => {
+      const lastDate = getLastDateFromJob(row)
+      return !lastDate || lastDate >= now
+    })
+    res.json(serialize(filteredRows))
+  } else {
+    res.json(serialize(activeRows))
   }
-  res.json(serialize(rows))
 })
 
-/** GET /api/jobs/ticker — posts displayed in the moving header marquee ticker. */
+/** GET /api/jobs/ticker — posts displayed in the moving header marquee ticker.
+ *  Excludes jobs whose application last date has passed.
+ */
 export const ticker = asyncHandler(async (req, res) => {
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+
+  // Helper to filter expired jobs
+  const filterActive = (jobs) => jobs.filter((row) => {
+    const lastDate = getLastDateFromJob(row)
+    return !lastDate || lastDate >= now
+  })
+
   let rows = await Job.findAll({
     where: { inTicker: true, status: 'published' },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, 10),
   })
-  // Fallback to featured or recent if none marked as inTicker yet
-  if (rows.length === 0) {
+  let activeRows = filterActive(rows)
+
+  // Fallback to featured if no active inTicker jobs
+  if (activeRows.length === 0) {
     rows = await Job.findAll({
       where: { featured: true, status: 'published' },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 10),
     })
+    activeRows = filterActive(rows)
   }
-  if (rows.length === 0) {
+
+  // Final fallback to recent jobs
+  if (activeRows.length === 0) {
     rows = await Job.findAll({
-      where: { status: 'published' },
+      where: { status: 'published', kind: 'job' },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 10),
     })
+    activeRows = filterActive(rows)
   }
-  res.json(serialize(rows))
+
+  res.json(serialize(activeRows))
 })
 
 /** GET /api/jobs/recent — "Recently Posted Jobs" strip. */
@@ -421,33 +455,15 @@ function getLastDateFromJob(job) {
   return parseDateRobust(rawDateStr)
 }
 
-/** GET /api/jobs/archive - jobs whose application last date has passed. */
+/** GET /api/jobs/archive - jobs in the archive category (last date passed). */
 export const archive = asyncHandler(async (req, res) => {
   const rows = await Job.findAll({
-    where: { importantDates: { [Op.not]: null } },
+    where: { category: 'archive' },
     order: NEWEST_FIRST,
   })
 
-  const now = new Date()
-  now.setHours(0, 0, 0, 0)
-
-  const expired = []
-  for (const row of rows) {
-    const plain = row.get({ plain: true })
-    const lastDate = getLastDateFromJob(plain)
-    if (lastDate && lastDate < now) {
-      expired.push(plain)
-    }
-  }
-
-  expired.sort((a, b) => {
-    const da = getLastDateFromJob(a)
-    const db = getLastDateFromJob(b)
-    return (db?.getTime() || 0) - (da?.getTime() || 0)
-  })
-
   const limit = parseLimit(req.query.limit, undefined)
-  const result = limit ? expired.slice(0, limit) : expired
+  const result = limit ? rows.slice(0, limit) : rows
   res.json(serialize(result))
 })
 export default { list, trending, ticker, recent, search, byId, registerView, create, update, remove, bulkRemove, stats, archive }
