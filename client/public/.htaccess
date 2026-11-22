@@ -12,6 +12,10 @@
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
+  # Block API paths (handled by backend)
+  RewriteRule ^api/ - [R=404,L]
+  RewriteRule ^api$ - [R=404,L]
+
   # Route all other URLs to index.html for client-side routing
   RewriteRule ^ index.html [L]
 </IfModule>
@@ -24,6 +28,8 @@
   AddType application/xml .xml
   AddType text/xml .xml
   AddType application/json .json
+  AddType text/plain .txt
+  AddType text/markdown .md
 </IfModule>
 
 # ---------------------------------------------------------------------------
@@ -67,5 +73,15 @@
   # robots.txt: short cache, must always be fresh
   <FilesMatch "robots\.txt$">
     Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+
+  # llms.txt: short cache, must always be fresh
+  <FilesMatch "llms\.txt$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+
+  # Well-known files: short cache
+  <FilesMatch ".well-known/.*$">
+    Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
 </IfModule>

@@ -99,6 +99,20 @@ export default function Home() {
       name: 'Job Alert X',
       url: 'https://jobalertx.com/',
       logo: 'https://jobalertx.com/favicon.svg',
+      description: "Job Alert X is India's free government job notification portal covering SSC, UPSC, Railway, Banking, Defence, Police, Teaching and State PSC recruitment notifications, admit cards, results, answer keys, and syllabus.",
+      contactPoint: {
+        '@type': 'ContactPoint',
+        email: 'jobalertx365@gmail.com',
+        telephone: '+91-8789862771',
+        contactType: 'customer support',
+        areaServed: 'IN',
+        availableLanguage: ['English', 'Hindi'],
+      },
+      sameAs: [
+        'https://t.me/jobalertx',
+        'https://youtube.com/@jobalertx',
+        'https://twitter.com/jobalertx',
+      ],
     },
   ]
 

@@ -39,12 +39,30 @@ export function createApp() {
     app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'))
   }
 
+  // Middleware to add Link headers for agent discovery
+  app.use((req, res, next) => {
+    res.set('Link', '<https://jobalertx.com/llms.txt>; rel="alternate"; type="text/plain", <https://jobalertx.com/>; rel="canonical"')
+    next()
+  })
+
   app.get('/', (req, res) => {
     res.json({
       name: 'Job Alert X API',
       status: 'ok',
       docs: '/api',
     })
+  })
+
+  // Serve llms.txt as plain text
+  app.get('/llms.txt', (req, res) => {
+    res.type('text/plain')
+    res.sendFile('llms.txt', { root: 'client/public' })
+  })
+
+  // Serve MCP Server Card from well-known location
+  app.get('/.well-known/mcp/server-card.json', (req, res) => {
+    res.type('application/json')
+    res.sendFile('.well-known/mcp/server-card.json', { root: 'client/public' })
   })
 
   app.use('/api', apiRoutes)

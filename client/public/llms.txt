@@ -1,0 +1,41 @@
+# Job Alert X
+
+> India's free government job notification portal for SSC, UPSC, Railway, Banking, Defence, Police, Teaching, and State PSC recruitment updates, admit cards, results, answer keys, and syllabus.
+
+## Core Pages
+
+- [Homepage](https://jobalertx.com/) — Latest govt jobs, admit cards, results
+- [About Us](https://jobalertx.com/about) — Our mission and editorial process
+- [Contact](https://jobalertx.com/contact) — Reach our team
+- [Privacy Policy](https://jobalertx.com/privacy) — Privacy policy
+- [Terms of Service](https://jobalertx.com/terms) — Terms and conditions
+
+## Job Categories
+
+- [Latest Jobs](https://jobalertx.com/latest/job) — Most recent government vacancies
+- [SSC Jobs](https://jobalertx.com/category/ssc) — Staff Selection Commission recruitment
+- [UPSC Jobs](https://jobalertx.com/category/upsc) — Union Public Service Commission
+- [Railway Jobs](https://jobalertx.com/category/railway) — RRB, Indian Railways
+- [Banking Jobs](https://jobalertx.com/category/banking) — IBPS, SBI, RBI
+- [Defence Jobs](https://jobalertx.com/category/defence) — Army, Navy, Air Force
+- [Police Jobs](https://jobalertx.com/category/police) — State Police, CAPF
+
+## Documents
+
+- [Admit Cards](https://jobalertx.com/latest/admit-card) — Download hall tickets
+- [Results](https://jobalertx.com/latest/result) — Check exam results
+- [Answer Keys](https://jobalertx.com/latest/answer-key) — Solution papers
+
+## Resources
+
+- [Articles & Guides](https://jobalertx.com/articles) — Career advice
+- [Tools](https://jobalertx.com/tools) — Age calculator, eligibility checker
+- [Sitemap](https://jobalertx.com/sitemap.xml) — All pages
+
+## Contact
+
+- Email: jobalertx365@gmail.com
+- Phone: +91-8789862771
+- Telegram: [t.me/jobalertx](https://t.me/jobalertx)
+- YouTube: [@jobalertx](https://youtube.com/@jobalertx)
+- X/Twitter: [@jobalertx](https://twitter.com/jobalertx)

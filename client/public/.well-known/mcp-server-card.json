@@ -1,0 +1,27 @@
+{
+  "$schema": "https://spec.modelcontextprotocol.io/servers/2025-06-18/schema.json",
+  "name": "jobalertx-mcp",
+  "version": "1.0.0",
+  "description": "Job Alert X MCP Server provides tools for accessing government job notifications, admit cards, results, and answer keys from India's leading job portal.",
+  "homepage": "https://jobalertx.com",
+  "contact": {
+    "type": "email",
+    "email": "jobalertx365@gmail.com"
+  },
+  "license": {
+    "type": "MIT"
+  },
+  "capabilities": {
+    "tools": ["search-jobs", "get-job-details", "list-job-categories", "get-latest-results", "get-admit-cards"],
+    "resources": ["jobs", "categories", "articles"]
+  },
+  "endpoint": {
+    "url": "https://jobalertx.com/api",
+    "transport": "http"
+  },
+  "auth": {
+    "type": "none"
+  },
+  "prompts": [],
+  "models": []
+}

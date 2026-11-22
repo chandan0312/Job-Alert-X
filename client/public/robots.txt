@@ -39,3 +39,6 @@ Disallow: /feedback
 
 # Sitemap index — tells Googlebot where all content is
 Sitemap: https://jobalertx.com/sitemap.xml
+
+# Content Signals — tell agents how this content may be used
+Content-Signal: search=yes, ai-train=no
