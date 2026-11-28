@@ -98,9 +98,9 @@
     --border:        #243042;
     --border-strong: #33415e;
 
-    --text:          #e8edf5;
-    --text-2:        #9bacb4;
-    --text-muted:    #8591a8;
+    --text:          #f1f5f9;
+    --text-2:        #cbd5e1;
+    --text-muted:    #94a3b8;
 
     --accent:        #00a1ff;
     --accent-hover:  #38b6ff;
@@ -751,7 +751,10 @@
   .rich-blog-content tbody tr:nth-child(even) { background: var(--surface-2); }
   .rich-blog-content tbody tr:hover { background: rgba(249, 115, 22, 0.04); }
   .rich-blog-content img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin: 1rem auto; display: block; }
-  .rich-blog-content .callout { padding: 0.85rem 1rem; margin: 1rem 0; border-radius: 0.75rem; font-size: 0.85rem; line-height: 1.6; }
+  .rich-blog-content .callout { padding: 0.85rem 1rem; margin: 1rem 0; border-radius: 0.75rem; font-size: 0.85rem; line-height: 1.6; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
+  .rich-blog-content blockquote { border-left: 3px solid var(--accent); padding: 0.65rem 1rem; margin: 1rem 0; background: var(--surface-2); color: var(--text-2); border-radius: 0 0.5rem 0.5rem 0; }
+  .rich-blog-content code { background: var(--surface-2); color: var(--text); padding: 0.15rem 0.35rem; border-radius: 0.3rem; font-size: 0.85em; }
+  .rich-blog-content pre { background: var(--surface-2); color: var(--text); padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--border); overflow-x: auto; }
 }
 
 /* ============================================================

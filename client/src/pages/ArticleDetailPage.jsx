@@ -239,7 +239,7 @@ export default function ArticleDetailPage() {
           {/* Article body */}
           <div className="card overflow-hidden">
             <div className="p-5 sm:p-7">
-              <RichContentRenderer html={article.content} />
+              <RichContentRenderer content={article.content} />
             </div>
           </div>
 

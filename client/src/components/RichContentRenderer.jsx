@@ -46,9 +46,19 @@ function sanitizeAndFormatHtml(rawHtml) {
       doc.querySelectorAll(tagName).forEach((el) => el.remove())
     })
 
-    // 2. Remove inline event handlers & unsafe protocols from all elements
+    // 2. Remove inline event handlers, unsafe protocols, and hardcoded light-mode colors
     const allElements = doc.body.querySelectorAll('*')
     allElements.forEach((el) => {
+      // Strip hardcoded text/background colors from pasted HTML so dark mode stays legible
+      if (el.style) {
+        el.style.removeProperty('color')
+        el.style.removeProperty('background-color')
+        el.style.removeProperty('background')
+        if (!el.getAttribute('style')?.trim()) {
+          el.removeAttribute('style')
+        }
+      }
+
       // Clean attributes
       Array.from(el.attributes).forEach((attr) => {
         const name = attr.name.toLowerCase()
@@ -176,24 +186,26 @@ function sanitizeAndFormatHtml(rawHtml) {
  * Renders blog content cleanly. Supports HTML, responsive tables, formatted headings,
  * embedded images, callouts, and backward-compatible plain text.
  */
-export default function RichContentRenderer({ content, className = '' }) {
+export default function RichContentRenderer({ content, html, className = '' }) {
+  const raw = content || html
+
   const isHtml = useMemo(() => {
-    if (!content || typeof content !== 'string') return false
-    return /<[a-z][\s\S]*>/i.test(content)
-  }, [content])
+    if (!raw || typeof raw !== 'string') return false
+    return /<[a-z][\s\S]*>/i.test(raw)
+  }, [raw])
 
   const sanitizedHtml = useMemo(() => {
     if (!isHtml) return ''
-    return sanitizeAndFormatHtml(content)
-  }, [content, isHtml])
+    return sanitizeAndFormatHtml(raw)
+  }, [raw, isHtml])
 
-  if (!content) return null
+  if (!raw) return null
 
   // Plain text mode (legacy backward-compatibility)
   if (!isHtml) {
     return (
       <div className={`whitespace-pre-line text-sm leading-relaxed text-ink-soft space-y-2 ${className}`}>
-        {content}
+        {raw}
       </div>
     )
   }

@@ -641,7 +641,7 @@ export default function JobDetails() {
                     <div className="flex items-center gap-2 text-[11px]">
                       {doc.mandatory && <span className="rounded bg-red-500/10 px-2 py-0.5 text-red-600 font-bold">Mandatory</span>}
                       {doc.format && <span className="rounded bg-brand-500/10 px-2 py-0.5 text-brand-600 font-medium">{doc.format}</span>}
-                      {doc.sizeLimit && <span className="rounded bg-slate-500/10 px-2 py-0.5 text-slate-600 font-medium">{doc.sizeLimit}</span>}
+                      {doc.sizeLimit && <span className="rounded bg-slate-500/10 px-2 py-0.5 text-slate-600 dark:text-slate-300 font-medium">{doc.sizeLimit}</span>}
                     </div>
                   </div>
                 ))}
