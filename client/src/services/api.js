@@ -324,6 +324,49 @@ export const deleteFeedback = (token, id) =>
 export const fetchFeedbackStats = (token) =>
   http('GET', '/api/feedback/stats', { token, bypassCache: true })
 
+// ---------------------------------------------------------------------------
+// Articles & Blog
+// ---------------------------------------------------------------------------
+
+/** GET /api/articles — list published articles with optional filters. */
+export const getArticles = (params) =>
+  http('GET', '/api/articles', { params, ttl: 30_000 })
+
+/** GET /api/articles/recent — latest 3 articles for sidebar. */
+export const getRecentArticles = (limit = 3) =>
+  http('GET', '/api/articles/recent', { params: { limit }, ttl: 30_000 })
+
+/** GET /api/articles/categories — category labels for filter chips. */
+export const getArticleCategories = () =>
+  http('GET', '/api/articles/categories', { ttl: 300_000 })
+
+/** GET /api/articles/:slug — single article by slug. */
+export const getArticleBySlug = (slug) =>
+  http('GET', `/api/articles/${encodeURIComponent(slug)}`, { ttl: 60_000 })
+
+/** POST /api/articles/:slug/view — increment view counter. */
+export const registerArticleView = (slug) =>
+  http('POST', `/api/articles/${encodeURIComponent(slug)}/view`)
+
+// --- Admin Article CRUD ---
+export const fetchArticles = (token, params) =>
+  http('GET', '/api/articles', { token, params, bypassCache: true })
+
+export const fetchArticleBySlug = (slug) =>
+  http('GET', `/api/articles/${encodeURIComponent(slug)}`, { bypassCache: true })
+
+export const createArticle = (token, payload) =>
+  http('POST', '/api/articles', { token, body: payload })
+
+export const updateArticle = (token, slug, payload) =>
+  http('PUT', `/api/articles/${encodeURIComponent(slug)}`, { token, body: payload })
+
+export const deleteArticle = (token, slug) =>
+  http('DELETE', `/api/articles/${encodeURIComponent(slug)}`, { token })
+
+export const fetchArticleStats = (token) =>
+  http('GET', '/api/articles/stats', { token, bypassCache: true })
+
 export default {
   getTrending,
   getRecentlyPosted,
@@ -355,4 +398,15 @@ export default {
   deleteFeedback,
   fetchFeedbackStats,
   clearApiCache,
+  getArticles,
+  getRecentArticles,
+  getArticleCategories,
+  getArticleBySlug,
+  registerArticleView,
+  fetchArticles,
+  fetchArticleBySlug,
+  createArticle,
+  updateArticle,
+  deleteArticle,
+  fetchArticleStats,
 }

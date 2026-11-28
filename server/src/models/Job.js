@@ -84,6 +84,22 @@ export default function defineJob(sequelize) {
       // Pay scale / salary — displayed on job detail page, important for E-E-A-T
       // Stored as plain text, e.g. "Pay Level 4 (₹25,500 – ₹81,100) as per 7th CPC"
       salary: DataTypes.STRING(500),
+
+      // ---------------------------------------------------------------------------
+      // Archive / Expiry support
+      // ---------------------------------------------------------------------------
+      // ISO-8601 date string (YYYY-MM-DD) for the last date to apply / exam date.
+      // When this date is in the past the job is considered expired and is
+      // automatically excluded from homepage and active listing queries but is
+      // still accessible via /job/:id and the archive category page.
+      //
+      // Set by the admin when creating/editing a post. The server derives
+      // `isArchived` dynamically from this value at query time so we never need
+      // a background job to flip a flag.
+      lastDateIso: DataTypes.DATEONLY, // YYYY-MM-DD  (nullable — means "no expiry")
+
+      // Manual override: an admin can force-archive a post regardless of date.
+      isArchived: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
     },
     {
       tableName: 'jobs',
@@ -93,6 +109,8 @@ export default function defineJob(sequelize) {
         { fields: ['kind'] },
         { fields: ['featured'] },
         { fields: ['createdAt'] },
+        { fields: ['lastDateIso'] },
+        { fields: ['isArchived'] },
       ],
     }
   )

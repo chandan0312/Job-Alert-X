@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   FileText,
   PlusCircle,
+  BookOpen,
   MessageSquare,
   LogOut,
   ChevronRight,
@@ -28,6 +29,7 @@ const ADMIN_NAV = [
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart2, color: '#06b6d4' },
   { to: '/admin/posts', label: 'Manage Posts', icon: FileText, color: '#f59e0b' },
   { to: '/admin/posts/new', label: 'Create Post', icon: PlusCircle, color: '#10b981' },
+  { to: '/admin/articles', label: 'Blog Articles', icon: BookOpen, color: '#f97316' },
   { to: '/admin/feedback', label: 'Feedback & Suggestions', icon: MessageSquare, color: '#f43f5e' },
 ]
 
@@ -89,6 +91,10 @@ export default function AdminLayout() {
         items.push({ label: 'Posts', to: '/admin/posts' })
         if (parts[2] === 'new') items.push({ label: 'Create', to: null })
         else if (parts[2]) items.push({ label: 'Edit', to: null })
+      } else if (parts[1] === 'articles') {
+        items.push({ label: 'Articles', to: '/admin/articles' })
+        if (parts[2] === 'new') items.push({ label: 'New Article', to: null })
+        else if (parts[2]) items.push({ label: 'Edit Article', to: null })
       } else if (parts[1] === 'feedback') {
         items.push({ label: 'Feedback & Suggestions', to: null })
       }

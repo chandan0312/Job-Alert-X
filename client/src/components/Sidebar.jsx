@@ -7,6 +7,7 @@ import {
   Award,
   KeyRound,
   BookOpen,
+  Newspaper,
   History,
   Bookmark,
   Search,
@@ -27,6 +28,7 @@ const MENU = [
   { to: '/latest/result', label: 'Results', icon: Award, color: '#f59e0b' },         // amber
   { to: '/latest/answer-key', label: 'Answer Keys', icon: KeyRound, color: '#06b6d4' }, // cyan
   { to: '/latest/syllabus', label: 'Syllabus', icon: BookOpen, color: '#ec4899' },   // pink
+  { to: '/articles', label: 'Articles & Blog', icon: Newspaper, color: '#f97316' },  // orange
 ]
 
 const LIBRARY = [

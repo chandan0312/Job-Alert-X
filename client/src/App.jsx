@@ -20,6 +20,10 @@ const SignUpPage    = lazy(() => import('./pages/SignUpPage.jsx'))
 const FeedbackPage  = lazy(() => import('./pages/FeedbackPage.jsx'))
 const Placeholder   = lazy(() => import('./pages/Placeholder.jsx'))
 
+// Articles & Blog
+const ArticlesPage      = lazy(() => import('./pages/ArticlesPage.jsx'))
+const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage.jsx'))
+
 // Trust & Legal pages (new standalone pages replacing /exams stubs)
 const AboutPage      = lazy(() => import('./pages/AboutPage.jsx'))
 const ContactPage    = lazy(() => import('./pages/ContactPage.jsx'))
@@ -32,6 +36,8 @@ const AdminLogin     = lazy(() => import('./pages/AdminLogin.jsx'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'))
 const AdminPosts     = lazy(() => import('./pages/AdminPosts.jsx'))
 const AdminPostForm  = lazy(() => import('./pages/AdminPostForm.jsx'))
+const AdminArticles  = lazy(() => import('./pages/AdminArticles.jsx'))
+const AdminArticleForm = lazy(() => import('./pages/AdminArticleForm.jsx'))
 const AdminFeedback  = lazy(() => import('./pages/AdminFeedback.jsx'))
 const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics.jsx'))
 
@@ -73,6 +79,9 @@ function AppRoutes() {
           <Route path="posts"        element={<AdminPosts />} />
           <Route path="posts/new"    element={<AdminPostForm />} />
           <Route path="posts/:id"    element={<AdminPostForm />} />
+          <Route path="articles"     element={<AdminArticles />} />
+          <Route path="articles/new" element={<AdminArticleForm />} />
+          <Route path="articles/:slug" element={<AdminArticleForm />} />
           <Route path="feedback"     element={<AdminFeedback />} />
           <Route path="analytics"    element={<AdminAnalytics />} />
         </Route>
@@ -83,6 +92,10 @@ function AppRoutes() {
 
           {/* Content detail pages */}
           <Route path="job/:id"           element={<JobDetails />} />
+
+          {/* Articles & Blog */}
+          <Route path="articles"          element={<ArticlesPage />} />
+          <Route path="article/:slug"     element={<ArticleDetailPage />} />
 
           {/* Category & kind index pages */}
           <Route path="category/:slug"    element={<CategoryPage />} />

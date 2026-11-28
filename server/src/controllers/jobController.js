@@ -26,6 +26,26 @@ const NEWEST_FIRST = [
   ['id', 'ASC'],
 ]
 
+/**
+ * Builds a WHERE clause fragment that excludes expired / archived posts.
+ * A job is considered expired when:
+ *   - `isArchived` is true (manual admin override), OR
+ *   - `lastDateIso` is set and is strictly before today's date.
+ *
+ * Returns {} when showArchived is true (admin wants to see archived jobs).
+ */
+function notArchivedClause(showArchived = false) {
+  if (showArchived) return {}
+  const today = new Date().toISOString().slice(0, 10) // YYYY-MM-DD
+  return {
+    isArchived: false,
+    [Op.or]: [
+      { lastDateIso: null },                     // no expiry set
+      { lastDateIso: { [Op.gte]: today } },      // still active
+    ],
+  }
+}
+
 /** Parse and clamp a `?limit=` value. Returns undefined when absent. */
 function parseLimit(raw, fallback) {
   if (raw === undefined || raw === '') return fallback
@@ -55,12 +75,13 @@ function searchClause(query) {
 
 /**
  * GET /api/jobs
- * Query: ?category= &kind= &featured= &q= &limit= &offset=
+ * Query: ?category= &kind= &featured= &q= &limit= &offset= &archived=
  */
 export const list = asyncHandler(async (req, res) => {
-  const { category, kind, featured, inTicker, q, limit, offset } = req.query
+  const { category, kind, featured, inTicker, q, limit, offset, archived } = req.query
 
-  const where = {}
+  const showArchived = parseBool(archived) === true
+  const where = { ...notArchivedClause(showArchived) }
   if (category) where.category = String(category).toLowerCase()
 
   if (kind) {
@@ -93,13 +114,13 @@ export const list = asyncHandler(async (req, res) => {
 /** GET /api/jobs/trending — featured posts for the home-page hero carousel. */
 export const trending = asyncHandler(async (req, res) => {
   let rows = await Job.findAll({
-    where: { featured: true, kind: 'job' },
+    where: { featured: true, kind: 'job', ...notArchivedClause() },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, undefined),
   })
   if (rows.length === 0) {
     rows = await Job.findAll({
-      where: { kind: 'job' },
+      where: { kind: 'job', ...notArchivedClause() },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 6),
     })
@@ -110,20 +131,21 @@ export const trending = asyncHandler(async (req, res) => {
 /** GET /api/jobs/ticker — posts displayed in the moving header marquee ticker. */
 export const ticker = asyncHandler(async (req, res) => {
   let rows = await Job.findAll({
-    where: { inTicker: true },
+    where: { inTicker: true, ...notArchivedClause() },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, 10),
   })
   // Fallback to featured or recent if none marked as inTicker yet
   if (rows.length === 0) {
     rows = await Job.findAll({
-      where: { featured: true },
+      where: { featured: true, ...notArchivedClause() },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 10),
     })
   }
   if (rows.length === 0) {
     rows = await Job.findAll({
+      where: { ...notArchivedClause() },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 10),
     })
@@ -134,7 +156,7 @@ export const ticker = asyncHandler(async (req, res) => {
 /** GET /api/jobs/recent — "Recently Posted Jobs" strip. */
 export const recent = asyncHandler(async (req, res) => {
   const rows = await Job.findAll({
-    where: { kind: 'job' },
+    where: { kind: 'job', ...notArchivedClause() },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, DEFAULT_RECENT_LIMIT),
   })
@@ -149,7 +171,7 @@ export const search = asyncHandler(async (req, res) => {
   if (!query) return res.json([])
 
   const rows = await Job.findAll({
-    where: searchClause(query),
+    where: { ...searchClause(query), ...notArchivedClause() },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, undefined),
   })
@@ -205,6 +227,9 @@ const WRITABLE = [
   'ageLimit',
   'posts',
   'links',
+  'salary',
+  'lastDateIso',
+  'isArchived',
 ]
 
 function pickWritable(body) {

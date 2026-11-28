@@ -44,6 +44,23 @@ export function authRequired(req, res, next) {
   }
 }
 
+/**
+ * Optional authentication — does NOT reject unauthenticated requests.
+ * If a valid token is present, `req.user` and `req.isAdmin` are set.
+ * This lets routes serve different data to admins (e.g. show drafts).
+ */
+export function authOptional(req, res, next) {
+  const token = bearerToken(req)
+  if (!token) return next()
+  try {
+    req.user = jwt.verify(token, env.jwt.secret)
+    req.isAdmin = true
+  } catch {
+    // Ignore invalid / expired tokens — treat as anonymous
+  }
+  return next()
+}
+
 /** Restrict a route to specific roles. Use after `authRequired`. */
 export function requireRole(...roles) {
   return function roleGuard(req, res, next) {

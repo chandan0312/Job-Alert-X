@@ -15,9 +15,11 @@ import {
   Course,
   NowPlaying,
   User,
+  Article,
   NOW_PLAYING_ID,
 } from '../models/index.js'
 import { categories, recruiters, popularCourses, nowPlaying, jobs } from './seedData.js'
+import { sampleArticles } from './seedArticles.js'
 
 const force = process.argv.includes('--force')
 
@@ -115,6 +117,9 @@ async function main() {
 
   console.log('Seeding admin...')
   await seedAdmin()
+
+  console.log('Seeding articles...')
+  await seedTable(Article, withOrderedTimestamps(sampleArticles), 'slug', 'articles')
 
   console.log('\nDone. Start the API with:  npm run dev\n')
 }

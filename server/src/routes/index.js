@@ -4,6 +4,7 @@
 
 import { Router } from 'express'
 import jobRoutes from './jobRoutes.js'
+import articleRoutes from './articleRoutes.js'
 import authRoutes from './authRoutes.js'
 import feedbackRoutes from './feedbackRoutes.js'
 import uploadRoutes from './uploadRoutes.js'
@@ -54,6 +55,7 @@ router.get('/kinds', cacheResponse(300_000), (req, res) => {
 
 router.use('/auth', authRoutes)
 router.use('/jobs', jobRoutes)
+router.use('/articles', articleRoutes)
 router.use('/feedback', feedbackRoutes)
 router.use('/upload', uploadRoutes)
 
@@ -83,7 +85,7 @@ router.get('/', (req, res) => {
     endpoints: {
       health: 'GET /api/health',
       kinds: 'GET /api/kinds',
-      jobs: 'GET /api/jobs?category=&kind=&featured=&q=&limit=&offset=',
+      jobs: 'GET /api/jobs?category=&kind=&featured=&q=&limit=&offset=&archived=',
       trending: 'GET /api/jobs/trending',
       recent: 'GET /api/jobs/recent?limit=5',
       stats: 'GET /api/jobs/stats',
@@ -94,12 +96,19 @@ router.get('/', (req, res) => {
       recruiters: 'GET /api/recruiters',
       courses: 'GET /api/courses',
       nowPlaying: 'GET /api/now-playing',
+      articles: 'GET /api/articles?category=&q=&limit=&offset=',
+      articlesRecent: 'GET /api/articles/recent?limit=3',
+      articleDetail: 'GET /api/articles/:slug',
+      articleCategories: 'GET /api/articles/categories',
       login: 'POST /api/auth/login',
       me: 'GET /api/auth/me  (bearer token)',
       admin: {
-        create: 'POST /api/jobs  (bearer token)',
-        update: 'PUT /api/jobs/:id  (bearer token)',
-        remove: 'DELETE /api/jobs/:id  (bearer token)',
+        createJob: 'POST /api/jobs  (bearer token)',
+        updateJob: 'PUT /api/jobs/:id  (bearer token)',
+        removeJob: 'DELETE /api/jobs/:id  (bearer token)',
+        createArticle: 'POST /api/articles  (bearer token)',
+        updateArticle: 'PUT /api/articles/:slug  (bearer token)',
+        removeArticle: 'DELETE /api/articles/:slug  (bearer token)',
       },
     },
   })

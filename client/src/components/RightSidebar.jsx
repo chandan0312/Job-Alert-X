@@ -5,6 +5,7 @@ import ResultsCard from './ResultsCard.jsx'
 import AdmitCardsCard from './AdmitCardsCard.jsx'
 import AnswerKeysCard from './AnswerKeysCard.jsx'
 import SyllabusCard from './SyllabusCard.jsx'
+import ArticlesSidebarCard from './ArticlesSidebarCard.jsx'
 
 function QuickSearch() {
   const [q, setQ] = useState('')
@@ -49,6 +50,7 @@ export default function RightSidebar() {
       <QuickSearch />
       <ResultsCard />
       <AdmitCardsCard />
+      <ArticlesSidebarCard />
       <AnswerKeysCard />
       <SyllabusCard />
     </div>

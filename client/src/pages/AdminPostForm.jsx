@@ -92,6 +92,8 @@ const DEFAULT_FORM = {
   shortInfo: '',
   detailedDescription: '',
   salary: '',
+  lastDateIso: '',
+  isArchived: false,
   applyUrl: '',
   notificationPdfUrl: '',
   officialWebsiteUrl: '',
@@ -506,6 +508,52 @@ export default function AdminPostForm() {
                   <span>⚡ Display in Header Moving Ticker ("Live Updates Bar")</span>
                   <span className="block font-normal text-[11px] text-ink-muted mt-0.5">
                     Animates continuously across the top header bar with a direct link.
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            {/* Expiry & Archive Settings */}
+            <div className="space-y-3 pt-3 border-t border-hairline">
+              <p className="text-xs font-bold text-ink uppercase tracking-wider">Expiry &amp; Archival</p>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Last Date to Apply / Exam Date</label>
+                  <input
+                    type="date"
+                    value={form.lastDateIso || ''}
+                    onChange={setField('lastDateIso')}
+                    className="w-full rounded-xl border border-hairline bg-page py-2.5 px-3.5 text-xs text-ink placeholder:text-ink-faint focus:border-brand-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                  />
+                  <p className="mt-1 text-[11px] text-ink-faint">
+                    When this date passes, the post auto-hides from homepage &amp; listings (still accessible via direct link).
+                  </p>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Salary / Pay Scale</label>
+                  <input
+                    type="text"
+                    value={form.salary || ''}
+                    onChange={setField('salary')}
+                    placeholder="e.g. Pay Level 4 (₹25,500 – ₹81,100)"
+                    className="w-full rounded-xl border border-hairline bg-page py-2.5 px-3.5 text-xs text-ink placeholder:text-ink-faint focus:border-brand-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
+                <input
+                  type="checkbox"
+                  id="archived-checkbox"
+                  checked={form.isArchived || false}
+                  onChange={setField('isArchived')}
+                  className="mt-0.5 h-4 w-4 rounded border-hairline text-amber-600 focus:ring-amber-500"
+                />
+                <label htmlFor="archived-checkbox" className="text-xs font-semibold text-ink cursor-pointer">
+                  <span>📦 Force Archive This Post</span>
+                  <span className="block font-normal text-[11px] text-ink-muted mt-0.5">
+                    Immediately removes from homepage and active listings regardless of last date. Still viewable via direct URL.
                   </span>
                 </label>
               </div>

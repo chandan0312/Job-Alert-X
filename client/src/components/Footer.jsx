@@ -30,6 +30,7 @@ const QUICK_LINKS = [
   { label: 'Exam Results', to: '/latest/result' },
   { label: 'Answer Keys', to: '/latest/answer-key' },
   { label: 'Syllabus & Pattern', to: '/latest/syllabus' },
+  { label: 'Articles & Blog', to: '/articles', badge: 'New' },
   { label: 'All Exam Categories', to: '/exams' },
 ]
 
