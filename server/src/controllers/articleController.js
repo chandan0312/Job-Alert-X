@@ -207,4 +207,12 @@ export const stats = asyncHandler(async (req, res) => {
   res.json({ total, published, drafts, featured, byCategory })
 })
 
-export default { list, recent, categories, bySlug, registerView, create, update, remove, stats }
+/**
+ * GET /api/articles/admin/all (admin)
+ */
+export const adminList = asyncHandler(async (req, res) => {
+  const rows = await Article.findAll({ order: NEWEST_FIRST })
+  res.json(serialize(rows))
+})
+
+export default { list, adminList, recent, categories, bySlug, registerView, create, update, remove, stats }

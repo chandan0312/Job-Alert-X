@@ -8,6 +8,7 @@ import articleRoutes from './articleRoutes.js'
 import authRoutes from './authRoutes.js'
 import feedbackRoutes from './feedbackRoutes.js'
 import uploadRoutes from './uploadRoutes.js'
+import articleRoutes from './articleRoutes.js'
 import * as reference from '../controllers/referenceController.js'
 import * as jobs from '../controllers/jobController.js'
 import * as admin from '../controllers/adminController.js'
@@ -18,8 +19,12 @@ import { sequelize } from '../config/db.js'
 import { asyncHandler } from '../middleware/asyncHandler.js'
 import { JOB_KINDS } from '../models/index.js'
 import { cacheResponse } from '../middleware/cache.js'
+import { apiLimiter, trackLimiter, feedbackLimiter, searchLimiter, viewLimiter, sitemapLimiter, adminLimiter } from '../middleware/rateLimit.js'
 
 const router = Router()
+
+// Global rate limit for the whole API: 300 req / 15 min per IP.
+router.use(apiLimiter)
 
 /** Liveness + database reachability. */
 router.get(
@@ -60,7 +65,7 @@ router.use('/feedback', feedbackRoutes)
 router.use('/upload', uploadRoutes)
 
 // Top-level search, matching the README's `GET /api/search?q=`.
-router.get('/search', cacheResponse(15_000), jobs.search)
+router.get('/search', searchLimiter, cacheResponse(15_000), jobs.search)
 
 // Cached reference & aggregation routes for instant response (< 1ms)
 router.get('/categories', cacheResponse(60_000), reference.listCategories)
@@ -70,11 +75,11 @@ router.get('/courses', cacheResponse(60_000), reference.listCourses)
 router.get('/now-playing', cacheResponse(60_000), reference.getNowPlaying)
 
 // --- Admin (JWT required) ---
-router.get('/admin/dashboard', authRequired, admin.dashboard)
-router.get('/admin/analytics', authRequired, analytics.getAnalytics)
+router.get('/admin/dashboard', adminLimiter, authRequired, admin.dashboard)
+router.get('/admin/analytics', adminLimiter, authRequired, analytics.getAnalytics)
 
 // --- Public page-view tracking beacon (no auth) ---
-router.post('/track', recordPageView)
+router.post('/track', trackLimiter, recordPageView)
 
 /** Self-describing index of the available endpoints. */
 router.get('/', (req, res) => {

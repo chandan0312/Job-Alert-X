@@ -81,8 +81,16 @@ export const list = asyncHandler(async (req, res) => {
   const { category, kind, featured, inTicker, q, limit, offset, archived } = req.query
 
   const showArchived = parseBool(archived) === true
-  const where = { ...notArchivedClause(showArchived) }
-  if (category) where.category = String(category).toLowerCase()
+  const where = { status: 'published', ...notArchivedClause(showArchived) }
+
+  // Handle category filtering
+  const categoryValue = category ? String(category).toLowerCase() : null
+  if (categoryValue) {
+    where.category = categoryValue
+  } else if (!showArchived) {
+    // Exclude archived jobs from listing when no category specified
+    where.category = { [Op.ne]: 'archive' }
+  }
 
   if (kind) {
     const value = String(kind).toLowerCase()
@@ -111,52 +119,92 @@ export const list = asyncHandler(async (req, res) => {
   res.json(serialize(rows))
 })
 
-/** GET /api/jobs/trending — featured posts for the home-page hero carousel. */
+/** GET /api/jobs/trending — featured posts for the home-page hero carousel.
+ *  Excludes jobs whose application last date has passed.
+ */
 export const trending = asyncHandler(async (req, res) => {
   let rows = await Job.findAll({
-    where: { featured: true, kind: 'job', ...notArchivedClause() },
+    where: { featured: true, kind: 'job', status: 'published', category: { [Op.ne]: 'archive' }, ...notArchivedClause() },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, undefined),
   })
-  if (rows.length === 0) {
+  // Filter out expired jobs (last date has passed)
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+  const activeRows = rows.filter((row) => {
+    const lastDate = getLastDateFromJob(row)
+    return !lastDate || lastDate >= now
+  })
+  if (activeRows.length === 0) {
     rows = await Job.findAll({
-      where: { kind: 'job', ...notArchivedClause() },
+      where: { kind: 'job', status: 'published', category: { [Op.ne]: 'archive' }, ...notArchivedClause() },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 6),
     })
+    // Also filter expired jobs from fallback
+    const filteredRows = rows.filter((row) => {
+      const lastDate = getLastDateFromJob(row)
+      return !lastDate || lastDate >= now
+    })
+    res.json(serialize(filteredRows))
+  } else {
+    res.json(serialize(activeRows))
   }
-  res.json(serialize(rows))
 })
 
-/** GET /api/jobs/ticker — posts displayed in the moving header marquee ticker. */
+/** GET /api/jobs/ticker — posts displayed in the moving header marquee ticker.
+ *  Excludes jobs whose application last date has passed.
+ */
 export const ticker = asyncHandler(async (req, res) => {
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+
+  // Helper to filter expired jobs and archived jobs
+  const filterActive = (jobs) => jobs.filter((row) => {
+    if (row.category === 'archive') return false
+    const lastDate = getLastDateFromJob(row)
+    return !lastDate || lastDate >= now
+  })
+
   let rows = await Job.findAll({
-    where: { inTicker: true, ...notArchivedClause() },
+    where: { inTicker: true, status: 'published', ...notArchivedClause() },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, 10),
   })
-  // Fallback to featured or recent if none marked as inTicker yet
-  if (rows.length === 0) {
+  let activeRows = filterActive(rows)
+
+  // Fallback to featured if no active inTicker jobs
+  if (activeRows.length === 0) {
     rows = await Job.findAll({
-      where: { featured: true, ...notArchivedClause() },
+      where: { featured: true, status: 'published', ...notArchivedClause() },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 10),
     })
+    activeRows = filterActive(rows)
   }
-  if (rows.length === 0) {
+
+  // Final fallback to recent jobs
+  if (activeRows.length === 0) {
     rows = await Job.findAll({
-      where: { ...notArchivedClause() },
+      where: { status: 'published', kind: 'job', ...notArchivedClause() },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 10),
     })
+    activeRows = filterActive(rows)
   }
-  res.json(serialize(rows))
+
+  res.json(serialize(activeRows))
 })
 
 /** GET /api/jobs/recent — "Recently Posted Jobs" strip. */
 export const recent = asyncHandler(async (req, res) => {
   const rows = await Job.findAll({
-    where: { kind: 'job', ...notArchivedClause() },
+    where: {
+      kind: 'job',
+      status: 'published',
+      category: { [Op.ne]: 'archive' },
+      ...notArchivedClause(),
+    },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, DEFAULT_RECENT_LIMIT),
   })
@@ -171,7 +219,12 @@ export const search = asyncHandler(async (req, res) => {
   if (!query) return res.json([])
 
   const rows = await Job.findAll({
-    where: { ...searchClause(query), ...notArchivedClause() },
+    where: {
+      ...searchClause(query),
+      status: 'published',
+      category: { [Op.ne]: 'archive' },
+      ...notArchivedClause(),
+    },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, undefined),
   })
@@ -230,6 +283,16 @@ const WRITABLE = [
   'salary',
   'lastDateIso',
   'isArchived',
+  'location',
+  'advertisementNumber',
+  'selectionProcess',
+  'applicationProcedure',
+  'requiredDocuments',
+  'importantInstructions',
+  'sourceUrl',
+  'sourceType',
+  'verifiedAt',
+  'status',
 ]
 
 function pickWritable(body) {
@@ -343,6 +406,16 @@ export const remove = asyncHandler(async (req, res) => {
   res.status(204).end()
 })
 
+/** DELETE /api/jobs/bulk  (admin) — Delete multiple posts at once. */
+export const bulkRemove = asyncHandler(async (req, res) => {
+  const { ids } = req.body
+  if (!Array.isArray(ids) || ids.length === 0) {
+    throw badRequest('`ids` must be a non-empty array of post IDs')
+  }
+  const deleted = await Job.destroy({ where: { id: { [Op.in]: ids } } })
+  res.json({ deleted })
+})
+
 /** GET /api/jobs/stats — counts for the admin dashboard tiles. */
 export const stats = asyncHandler(async (req, res) => {
   const grouped = await Job.findAll({
@@ -362,4 +435,75 @@ export const stats = asyncHandler(async (req, res) => {
   res.json({ total, byKind })
 })
 
-export default { list, trending, ticker, recent, search, byId, registerView, create, update, remove, stats }
+
+// ---------------------------------------------------------------------------
+// Archive - jobs whose application last date has passed
+// ---------------------------------------------------------------------------
+
+const MONTH_MAP = {
+  jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+  apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+  aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+  oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11,
+}
+
+function parseDateRobust(val) {
+  if (!val || typeof val !== 'string') return null
+  const s = val.trim()
+  const ddmmyyyy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/)
+  if (ddmmyyyy) {
+    const d = new Date(parseInt(ddmmyyyy[3], 10), parseInt(ddmmyyyy[2], 10) - 1, parseInt(ddmmyyyy[1], 10), 23, 59, 59)
+    if (!isNaN(d.getTime())) return d
+  }
+  const ddMonYear = s.match(/^(\d{1,2})\s+([A-Za-z]+)\s*,?\s*(\d{4})$/)
+  if (ddMonYear) {
+    const mKey = ddMonYear[2].toLowerCase()
+    if (MONTH_MAP[mKey] !== undefined) {
+      const d = new Date(parseInt(ddMonYear[3], 10), MONTH_MAP[mKey], parseInt(ddMonYear[1], 10), 23, 59, 59)
+      if (!isNaN(d.getTime())) return d
+    }
+  }
+  const yyyymmdd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/)
+  if (yyyymmdd) {
+    const d = new Date(parseInt(yyyymmdd[1], 10), parseInt(yyyymmdd[2], 10) - 1, parseInt(yyyymmdd[3], 10), 23, 59, 59)
+    if (!isNaN(d.getTime())) return d
+  }
+  const d = new Date(s)
+  return isNaN(d.getTime()) ? null : d
+}
+
+function getLastDateFromJob(job) {
+  let rawDateStr = ''
+  const dates = job.importantDates
+  if (Array.isArray(dates)) {
+    const entry = dates.find((item) => {
+      const lbl = String(item?.label || '').toLowerCase()
+      return lbl.includes('last date') || lbl.includes('close') || lbl.includes('end date') || lbl.includes('closing') || lbl.includes('apply end') || lbl.includes('registration end')
+    })
+    if (entry?.value) rawDateStr = entry.value
+    if (!rawDateStr) {
+      const fallback = dates.find((item) => {
+        const lbl = String(item?.label || '').toLowerCase()
+        return lbl.includes('last') || lbl.includes('end')
+      })
+      if (fallback?.value) rawDateStr = fallback.value
+    }
+  }
+  if (!rawDateStr && job.endDate) rawDateStr = job.endDate
+  if (!rawDateStr && job.lastDate) rawDateStr = job.lastDate
+  return parseDateRobust(rawDateStr)
+}
+
+/** GET /api/jobs/archive - jobs in the archive category (last date passed). */
+export const archive = asyncHandler(async (req, res) => {
+  const rows = await Job.findAll({
+    where: { category: 'archive' },
+    order: NEWEST_FIRST,
+  })
+
+  const limit = parseLimit(req.query.limit, undefined)
+  const result = limit ? rows.slice(0, limit) : rows
+  res.json(serialize(result))
+})
+export default { list, trending, ticker, recent, search, byId, registerView, create, update, remove, bulkRemove, stats, archive }
+

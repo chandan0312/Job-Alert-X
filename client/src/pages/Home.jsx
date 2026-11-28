@@ -3,10 +3,13 @@ import SectionHeader from '../components/SectionHeader.jsx'
 import HeroBanner from '../components/HeroBanner.jsx'
 import JobCategoryCards from '../components/JobCategoryCards.jsx'
 import RecentJobsTable from '../components/RecentJobsTable.jsx'
+import HomeArticlesSection from '../components/HomeArticlesSection.jsx'
+import AttentionCard from '../components/AttentionCard.jsx'
 import RightSidebar from '../components/RightSidebar.jsx'
 import SEOHead from '../components/SEOHead.jsx'
-import { getTrending, getRecentlyPosted, getJobsByCategory } from '../services/api.js'
-import { Clock, Sparkles, Landmark, Scale, TrainFront, Shield, Building2 } from 'lucide-react'
+import { Skeleton } from '../components/Skeleton.jsx'
+import { getTrending, getRecentlyPosted, getJobsByCategory, getArchivedJobs } from '../services/api.js'
+import { Clock, Sparkles, Archive } from 'lucide-react'
 
 
 function ComingSoonBlock({ icon: Icon, label }) {
@@ -23,14 +26,24 @@ function ComingSoonBlock({ icon: Icon, label }) {
   )
 }
 
+const CATEGORY_CONFIG = [
+  { key: 'jpsc', title: 'JPSC Recruitment 2026', viewAllTo: '/category/jpsc', viewAllText: 'View All JPSC Jobs' },
+  { key: 'jssc', title: 'JSSC Recruitment 2026', viewAllTo: '/category/jssc', viewAllText: 'View All JSSC Jobs' },
+  { key: 'rojgar-mela', title: 'Rojgar Mela & Camps', viewAllTo: '/category/rojgar-mela', viewAllText: 'View All Rojgar Mela' },
+  { key: 'private', title: 'Private Sector Jobs', viewAllTo: '/category/private', viewAllText: 'View All Private Jobs' },
+  { key: 'banking', title: 'Bank Jobs', viewAllTo: '/category/banking', viewAllText: 'View All Bank Jobs' },
+  { key: 'ssc', title: 'SSC Jobs', viewAllTo: '/category/ssc', viewAllText: 'View All SSC Jobs' },
+  { key: 'railway', title: 'Railway Jobs', viewAllTo: '/category/railway', viewAllText: 'View All Railway Jobs' },
+  { key: 'defence', title: 'Defence Jobs', viewAllTo: '/category/defence', viewAllText: 'View All Defence Jobs' },
+  { key: 'upsc', title: 'UPSC Jobs', viewAllTo: '/category/upsc', viewAllText: 'View All UPSC Jobs' },
+]
+
 export default function Home() {
   const [trending, setTrending] = useState(null)
   const [recentlyPosted, setRecentlyPosted] = useState(null)
-  const [bankJobs, setBankJobs] = useState(null)
-  const [sscJobs, setSscJobs] = useState(null)
-  const [railwayJobs, setRailwayJobs] = useState(null)
-  const [defenceJobs, setDefenceJobs] = useState(null)
-  const [upscJobs, setUpscJobs] = useState(null)
+  const [categoryJobs, setCategoryJobs] = useState({})
+  const [loadingCategories, setLoadingCategories] = useState(true)
+  const [archivedJobs, setArchivedJobs] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -45,30 +58,31 @@ export default function Home() {
       .then((data) => active && setRecentlyPosted(data || []))
       .catch(() => active && setRecentlyPosted([]))
 
-    // 3. Bank Jobs (3 latest recruitment jobs)
-    getJobsByCategory('banking', 3, 'job')
-      .then((data) => active && setBankJobs(data || []))
-      .catch(() => active && setBankJobs([]))
+    // 4. Archived/expired jobs
+    getArchivedJobs(5)
+      .then((data) => active && setArchivedJobs(data || []))
+      .catch(() => active && setArchivedJobs([]))
 
-    // 4. SSC Jobs (3 latest recruitment jobs)
-    getJobsByCategory('ssc', 3, 'job')
-      .then((data) => active && setSscJobs(data || []))
-      .catch(() => active && setSscJobs([]))
-
-    // 5. Railway Jobs (3 latest recruitment jobs)
-    getJobsByCategory('railway', 3, 'job')
-      .then((data) => active && setRailwayJobs(data || []))
-      .catch(() => active && setRailwayJobs([]))
-
-    // 6. Defence Jobs (3 latest recruitment jobs)
-    getJobsByCategory('defence', 3, 'job')
-      .then((data) => active && setDefenceJobs(data || []))
-      .catch(() => active && setDefenceJobs([]))
-
-    // 7. UPSC Jobs (3 latest recruitment jobs)
-    getJobsByCategory('upsc', 3, 'job')
-      .then((data) => active && setUpscJobs(data || []))
-      .catch(() => active && setUpscJobs([]))
+    // 3. Category Jobs
+    Promise.allSettled(
+      CATEGORY_CONFIG.map((cat) =>
+        getJobsByCategory(cat.key, 3, 'job').then((jobs) => ({ key: cat.key, jobs: jobs || [] }))
+      )
+    )
+      .then((results) => {
+        if (!active) return
+        const map = {}
+        for (const res of results) {
+          if (res.status === 'fulfilled' && res.value) {
+            map[res.value.key] = res.value.jobs
+          }
+        }
+        setCategoryJobs(map)
+        setLoadingCategories(false)
+      })
+      .catch(() => {
+        if (active) setLoadingCategories(false)
+      })
 
     return () => { active = false }
   }, [])
@@ -78,26 +92,35 @@ export default function Home() {
       '@type': 'WebSite',
       name: 'Job Alert X',
       url: 'https://jobalertx.com/',
-      description: 'Free Job Alert 2026 — India\'s #1 Govt Jobs Notification, Sarkari Naukri & Sarkari Result Portal. Latest government job vacancy 2026 across SSC, Railway, Banking, Police, UPSC.',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: 'https://jobalertx.com/search?q={search_term_string}',
-        'query-input': 'required name=search_term_string',
-      },
+      description: 'Job Alert X 2026 — India\'s #1 Govt Jobs Notification, Sarkari Naukri & Sarkari Result Portal. Latest government job vacancy 2026 across SSC, Railway, Banking, Police, UPSC.',
     },
     {
       '@type': 'Organization',
       name: 'Job Alert X',
       url: 'https://jobalertx.com/',
       logo: 'https://jobalertx.com/favicon.svg',
+      description: "Job Alert X is India's free government job notification portal covering SSC, UPSC, Railway, Banking, Defence, Police, Teaching and State PSC recruitment notifications, admit cards, results, answer keys, and syllabus.",
+      contactPoint: {
+        '@type': 'ContactPoint',
+        email: 'jobalertx365@gmail.com',
+        telephone: '+91-8789862771',
+        contactType: 'customer support',
+        areaServed: 'IN',
+        availableLanguage: ['English', 'Hindi'],
+      },
+      sameAs: [
+        'https://t.me/jobalertx',
+        'https://youtube.com/@jobalertx',
+        'https://twitter.com/jobalertx',
+      ],
     },
   ]
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_336px]">
       <SEOHead
-        title="Free Job Alert 2026 — Latest Govt Jobs, Sarkari Naukri, Admit Card & Result"
-        description="Free Job Alert 2026 — Get latest government job vacancy 2026, new recruitment notifications, online application forms, admit cards, results and answer keys for SSC, Railway RRB, Banking IBPS SBI, Police, Defence, UPSC across all states of India."
+        title="Job Alert X 2026 — Latest Govt Jobs, Sarkari Naukri, Admit Card & Result"
+        description="Job Alert X 2026 — Get latest government job vacancy 2026, new recruitment notifications, online application forms, admit cards, results and answer keys for SSC, Railway RRB, Banking IBPS SBI, Police, Defence, UPSC across all states of India."
         keywords="free job alert, free job alert 2026, government job vacancy 2026, new job vacancy 2026, govt job notification 2026, latest govt jobs, latest notification, job notification 2026, new vacancy 2026, govt jobs 2026, sarkari job alert, govt job alert, central govt jobs, latest job notification, free job alert odisha, free job alert punjab, free job alert bihar, free job alert rajasthan, free job alert hp, free job alert cg, free job alert jharkhand, free job alert mp, sarkari naukri, sarkari result 2026, admit card 2026, answer key, 12th pass govt job, forest guard recruitment 2026, free job alert ssc, free job alert railway, defence job alert, nursing job alert, job alert x"
         canonical="https://jobalertx.com/"
         jsonLd={homeSchemas}
@@ -126,7 +149,7 @@ export default function Home() {
 
               <h1 className="text-sm sm:text-base md:text-lg font-extrabold leading-snug tracking-tight text-ink">
                 <span className="bg-gradient-to-r from-orange-600 via-amber-600 to-indigo-600 dark:from-orange-400 dark:via-amber-300 dark:to-purple-400 bg-clip-text text-transparent font-black">
-                  Free Job Alert 2026 — Latest Govt Jobs, Sarkari Naukri & New Vacancy
+                  Job Alert X 2026 — Latest Govt Jobs, Sarkari Naukri & New Vacancy
                 </span>
                 <span className="mx-2 hidden text-hairline md:inline font-light" aria-hidden="true">|</span>
                 <span className="block text-xs sm:text-sm font-bold text-ink-muted mt-0.5 md:mt-0 md:inline tracking-normal">
@@ -147,9 +170,7 @@ export default function Home() {
         <section>
           <SectionHeader title="Trending This Week" />
           {trending === null ? (
-            <div className="flex h-48 items-center justify-center text-[14px] text-ink-muted">
-              Loading…
-            </div>
+            <Skeleton.Hero />
           ) : trending.length === 0 ? (
             <ComingSoonBlock icon={Sparkles} label="trending posts" />
           ) : (
@@ -157,93 +178,58 @@ export default function Home() {
           )}
         </section>
 
-        {/* 2. Job Categories in Professional Cards */}
+        {/* 2. Browse by Category */}
         <section>
           <JobCategoryCards />
         </section>
 
-        {/* 3. Recently Posted Jobs (5 latest) */}
-        <section>
-          <SectionHeader title="Recently Posted Jobs" viewAllTo="/latest/job" />
-          {recentlyPosted === null ? (
-            <div className="flex h-32 items-center justify-center text-[14px] text-ink-muted">
-              Loading…
-            </div>
-          ) : recentlyPosted.length === 0 ? (
-            <ComingSoonBlock icon={Clock} label="recent jobs" />
-          ) : (
+        {/* 3. Attention Card — visible only on mobile, placed just below hero and browse category */}
+        <section className="xl:hidden">
+          <AttentionCard />
+        </section>
+
+        {/* 4. Recently Posted Jobs (hidden entirely when no jobs available) */}
+        {recentlyPosted === null ? (
+          <section>
+            <SectionHeader title="Recently Posted Jobs" viewAllTo="/latest/job" />
+            <Skeleton.Table rows={4} cols={3} />
+          </section>
+        ) : recentlyPosted.length > 0 ? (
+          <section>
+            <SectionHeader title="Recently Posted Jobs" viewAllTo="/latest/job" />
             <RecentJobsTable jobs={recentlyPosted} viewAllTo="/latest/job" viewAllText="View All Latest Jobs" />
-          )}
-        </section>
+          </section>
+        ) : null}
 
-        {/* 3. Bank Jobs (3 latest) */}
-        <section>
-          <SectionHeader title="Bank Jobs" viewAllTo="/category/banking" />
-          {bankJobs === null ? (
-            <div className="flex h-28 items-center justify-center text-[14px] text-ink-muted">
-              Loading…
-            </div>
-          ) : bankJobs.length === 0 ? (
-            <ComingSoonBlock icon={Landmark} label="bank notifications" />
-          ) : (
-            <RecentJobsTable jobs={bankJobs} viewAllTo="/category/banking" viewAllText="View All Bank Jobs" />
-          )}
-        </section>
+        {/* 5. Category Job Sections (only shown when jobs exist) */}
+        {loadingCategories ? (
+          <Skeleton.Table rows={3} cols={3} />
+        ) : (
+          CATEGORY_CONFIG.filter(
+            (cat) => categoryJobs[cat.key] && categoryJobs[cat.key].length > 0
+          ).map((cat) => (
+            <section key={cat.key}>
+              <SectionHeader title={cat.title} viewAllTo={cat.viewAllTo} />
+              <RecentJobsTable
+                jobs={categoryJobs[cat.key]}
+                viewAllTo={cat.viewAllTo}
+                viewAllText={cat.viewAllText}
+              />
+            </section>
+          ))
+        )}
 
-        {/* 4. SSC Jobs (3 latest) */}
-        <section>
-          <SectionHeader title="SSC Jobs" viewAllTo="/category/ssc" />
-          {sscJobs === null ? (
-            <div className="flex h-28 items-center justify-center text-[14px] text-ink-muted">
-              Loading…
-            </div>
-          ) : sscJobs.length === 0 ? (
-            <ComingSoonBlock icon={Building2} label="SSC notifications" />
-          ) : (
-            <RecentJobsTable jobs={sscJobs} viewAllTo="/category/ssc" viewAllText="View All SSC Jobs" />
-          )}
-        </section>
+        {/* 6. Archived / Expired Jobs (only when available) */}
+        {archivedJobs !== null && archivedJobs.length > 0 && (
+          <section>
+            <SectionHeader title="Archived — Last Date Over" viewAllTo="/category/archive" />
+            <RecentJobsTable jobs={archivedJobs} viewAllTo="/category/archive" viewAllText="View All Archived Jobs" />
+          </section>
+        )}
 
-        {/* 5. Railway Jobs (3 latest) */}
+        {/* 7. Career Articles & Guides (at the bottom) */}
         <section>
-          <SectionHeader title="Railway Jobs" viewAllTo="/category/railway" />
-          {railwayJobs === null ? (
-            <div className="flex h-28 items-center justify-center text-[14px] text-ink-muted">
-              Loading…
-            </div>
-          ) : railwayJobs.length === 0 ? (
-            <ComingSoonBlock icon={TrainFront} label="railway notifications" />
-          ) : (
-            <RecentJobsTable jobs={railwayJobs} viewAllTo="/category/railway" viewAllText="View All Railway Jobs" />
-          )}
-        </section>
-
-        {/* 6. Defence Jobs (3 latest) */}
-        <section>
-          <SectionHeader title="Defence Jobs" viewAllTo="/category/defence" />
-          {defenceJobs === null ? (
-            <div className="flex h-28 items-center justify-center text-[14px] text-ink-muted">
-              Loading…
-            </div>
-          ) : defenceJobs.length === 0 ? (
-            <ComingSoonBlock icon={Shield} label="defence notifications" />
-          ) : (
-            <RecentJobsTable jobs={defenceJobs} viewAllTo="/category/defence" viewAllText="View All Defence Jobs" />
-          )}
-        </section>
-
-        {/* 7. UPSC Jobs (3 latest) */}
-        <section>
-          <SectionHeader title="UPSC Jobs" viewAllTo="/category/upsc" />
-          {upscJobs === null ? (
-            <div className="flex h-28 items-center justify-center text-[14px] text-ink-muted">
-              Loading…
-            </div>
-          ) : upscJobs.length === 0 ? (
-            <ComingSoonBlock icon={Scale} label="UPSC notifications" />
-          ) : (
-            <RecentJobsTable jobs={upscJobs} viewAllTo="/category/upsc" viewAllText="View All UPSC Jobs" />
-          )}
+          <HomeArticlesSection />
         </section>
       </main>
 

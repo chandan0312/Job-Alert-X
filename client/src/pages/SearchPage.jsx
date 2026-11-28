@@ -3,11 +3,13 @@ import { useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import JobCard from '../components/JobCard.jsx'
 import SEOHead from '../components/SEOHead.jsx'
+import { Skeleton } from '../components/Skeleton.jsx'
 import { searchJobs } from '../services/api.js'
 
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()
-  const query = params.get('q') || ''
+  const rawQuery = params.get('q') || ''
+  const query = rawQuery.replace(/\{search_term_string\}|%7Bsearch_term_string%7D/gi, '').trim()
   const [input, setInput] = useState(query)
   const [results, setResults] = useState(null)
 
@@ -48,12 +50,28 @@ export default function SearchPage() {
     ],
   }
 
+  // SearchAction schema for site search
+  const searchActionSchema = {
+    '@type': 'WebSite',
+    name: 'Job Alert X',
+    url: 'https://jobalertx.com/',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://jobalertx.com/search?q={search_term_string}',
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  }
+
   return (
     <div className="mx-auto max-w-3xl animate-fade-in">
       <SEOHead
         title={query ? `Search Results for "${query}"` : 'Search Sarkari Jobs, Results & Admit Cards'}
         description="Search government job vacancies, admit cards, results, and answer keys on Job Alert X."
         noIndex={true}
+        jsonLd={[searchBreadcrumbs, searchActionSchema]}
       />
 
       <h1 className="text-2xl font-extrabold tracking-tight text-ink">Search</h1>
@@ -80,7 +98,12 @@ export default function SearchPage() {
         {!query ? (
           <p className="text-[13.5px] text-ink-muted">Enter a keyword to begin.</p>
         ) : results === null ? (
-          <p className="text-[13.5px] text-ink-muted">Searching…</p>
+          <div className="space-y-4" aria-hidden="true">
+            <Skeleton.Text lines={1} width="36px" />
+            {[1, 2, 3].map((i) => (
+              <Skeleton.Card key={i} withImage={true} withMeta={true} variant="horizontal" />
+            ))}
+          </div>
         ) : results.length === 0 ? (
           <div className="card p-10 text-center">
             <p className="text-[15px] font-semibold text-ink">No matches for “{query}”</p>

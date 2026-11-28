@@ -7,12 +7,16 @@ import multer from 'multer'
 import path from 'path'
 import fs from 'fs'
 import { fileURLToPath } from 'url'
-import { authRequired } from '../middleware/auth.js'
+import { authRequired, requireRole } from '../middleware/auth.js'
+import { fileTypeFromBuffer } from 'file-type'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const router = Router()
+
+// Admin only middleware
+const adminOnly = [authRequired, requireRole('admin')]
 
 // Upload storage directory
 const uploadDir = path.resolve(__dirname, '../../uploads/docs')
@@ -37,6 +41,14 @@ const storage = multer.diskStorage({
   },
 })
 
+const allowedDocMimes = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'image/jpeg',
+  'image/png',
+]
+
 const fileFilter = (req, file, cb) => {
   const allowed = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png']
   const ext = path.extname(file.originalname).toLowerCase()
@@ -55,11 +67,31 @@ const upload = multer({
   },
 })
 
+// Magic byte validation middleware
+const validateFileType = async (req, res, next) => {
+  if (!req.file) return next()
+  try {
+    const buffer = await fs.promises.readFile(req.file.path)
+    const type = await fileTypeFromBuffer(buffer)
+    if (!type || !allowedDocMimes.includes(type.mime)) {
+      await fs.promises.unlink(req.file.path).catch(() => {})
+      return res.status(400).json({ error: 'Invalid file type. File content does not match allowed types.' })
+    }
+    next()
+  } catch (err) {
+    console.error('File type validation error:', err)
+    if (req.file?.path) {
+      await fs.promises.unlink(req.file.path).catch(() => {})
+    }
+    return res.status(500).json({ error: 'File validation failed.' })
+  }
+}
+
 /**
  * POST /api/upload/pdf
  * Upload official notification PDF, admit card instructions, syllabus, or merit list.
  */
-router.post('/pdf', authRequired, upload.single('file'), (req, res) => {
+router.post('/pdf', adminOnly, upload.single('file'), validateFileType, (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded. Please attach a valid PDF document.' })
   }
@@ -102,6 +134,15 @@ const imageStorage = multer.diskStorage({
   },
 })
 
+const allowedImageMimes = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/svg+xml',
+  'image/avif',
+]
+
 const imageFilter = (req, file, cb) => {
   const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg', '.avif']
   const ext = path.extname(file.originalname).toLowerCase()
@@ -120,11 +161,31 @@ const imageUpload = multer({
   },
 })
 
+// Magic byte validation for images
+const validateImageType = async (req, res, next) => {
+  if (!req.file) return next()
+  try {
+    const buffer = await fs.promises.readFile(req.file.path)
+    const type = await fileTypeFromBuffer(buffer)
+    if (!type || !allowedImageMimes.includes(type.mime)) {
+      await fs.promises.unlink(req.file.path).catch(() => {})
+      return res.status(400).json({ error: 'Invalid image type. File content does not match allowed image types.' })
+    }
+    next()
+  } catch (err) {
+    console.error('Image type validation error:', err)
+    if (req.file?.path) {
+      await fs.promises.unlink(req.file.path).catch(() => {})
+    }
+    return res.status(500).json({ error: 'Image validation failed.' })
+  }
+}
+
 /**
  * POST /api/upload/image
  * Upload inline images for blog posts and rich descriptions (Admin only).
  */
-router.post('/image', authRequired, imageUpload.single('image'), (req, res) => {
+router.post('/image', adminOnly, imageUpload.single('image'), validateImageType, (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No image uploaded. Please attach a valid image file.' })
   }

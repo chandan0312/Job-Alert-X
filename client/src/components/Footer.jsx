@@ -8,7 +8,6 @@ import {
   Youtube,
   Twitter,
   Linkedin,
-  Github,
   MessageCircle,
   ExternalLink,
 } from 'lucide-react'
@@ -26,110 +25,219 @@ const CATEGORY_LINKS = [
 
 const QUICK_LINKS = [
   { label: 'Latest Jobs', to: '/latest/job', badge: 'Hot' },
+  { label: 'Career Guides', to: '/articles', badge: 'New' },
   { label: 'Admit Cards', to: '/latest/admit-card' },
   { label: 'Exam Results', to: '/latest/result' },
   { label: 'Answer Keys', to: '/latest/answer-key' },
   { label: 'Syllabus & Pattern', to: '/latest/syllabus' },
-  { label: 'Articles & Blog', to: '/articles', badge: 'New' },
   { label: 'All Exam Categories', to: '/exams' },
 ]
 
 const COMPANY_LINKS = [
   { label: 'About Us', to: '/about' },
   { label: 'Contact Us', to: '/contact' },
-  { label: 'Feedback & Suggestions', to: '/feedback' },
+  { label: 'Feedback', to: '/feedback' },
   { label: 'Privacy Policy', to: '/privacy' },
   { label: 'Terms of Service', to: '/terms' },
   { label: 'Disclaimer', to: '/disclaimer' },
 ]
 
+const SOCIALS = [
+  { href: 'https://t.me/jobalertx', label: 'Telegram', icon: <Send size={13} /> },
+  { href: 'https://youtube.com/@jobalertx', label: 'YouTube', icon: <Youtube size={14} /> },
+  { href: 'https://whatsapp.com/channel/jobalertx', label: 'WhatsApp', icon: <MessageCircle size={13} /> },
+  { href: 'https://twitter.com/jobalertx', label: 'Twitter/X', icon: <Twitter size={13} /> },
+  { href: 'https://linkedin.com/company/jobalertx', label: 'LinkedIn', icon: <Linkedin size={13} /> },
+]
+
+function FooterLink({ to, children, isExternal }) {
+  const cls = `
+    inline-flex items-center gap-1 text-[12px] transition-colors duration-150
+    hover:translate-x-0.5
+  `
+  if (isExternal) {
+    return (
+      <a
+        href={to}
+        target="_blank"
+        rel="noreferrer"
+        className={cls}
+        style={{ color: 'var(--text-2)' }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.color = 'var(--accent, var(--brand-primary))'
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.color = 'var(--text-2)'
+        }}
+      >
+        {children}
+        <ExternalLink size={10} aria-hidden="true" className="opacity-50" />
+      </a>
+    )
+  }
+  return (
+    <Link
+      to={to}
+      className={cls}
+      style={{ color: 'var(--text-2)' }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.color = 'var(--accent, var(--brand-primary))'
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.color = 'var(--text-2)'
+      }}
+    >
+      {children}
+    </Link>
+  )
+}
+
+function FooterSection({ title, dotColor, children, className = '' }) {
+  return (
+    <div className={className}>
+      <h3
+        className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider"
+        style={{ color: 'var(--text)' }}
+      >
+        <span
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ background: dotColor || 'var(--accent, #1b6f81)' }}
+          aria-hidden="true"
+        />
+        {title}
+      </h3>
+      {children}
+    </div>
+  )
+}
+
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
+  const year = new Date().getFullYear()
 
   return (
-    <footer className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 pt-2 pb-6">
-      {/* Compact Floating Card Design */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.08] bg-[#070c1a] shadow-xl text-slate-300">
-        {/* Subtle Ambient Glow */}
-        <div
-          className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-600/10 to-transparent blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full bg-gradient-to-tl from-sky-500/10 via-indigo-500/10 to-transparent blur-3xl"
-          aria-hidden="true"
-        />
+    <footer className="w-full mt-10" aria-label="Site footer">
+      {/* Main footer body */}
+      <div
+        className="relative overflow-hidden"
+        style={{
+          background: 'var(--surface)',
+          borderTop: '1px solid var(--border)',
+        }}
+      >
+        {/* Geometric line pattern */}
+        <div className="footer-geo-pattern" aria-hidden="true" />
 
-        <div className="relative z-10 p-5 sm:p-6 lg:px-8 lg:py-6">
-          {/* Main Content Grid */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-            
-            {/* === LEFT BRAND & CONTACT INFO (5 Cols) === */}
-            <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
-              <div>
-                {/* Brand Logo & Title */}
-                <Link
-                  to="/"
-                  className="group inline-flex items-center gap-2.5 transition-transform duration-200 hover:scale-[1.01]"
-                  aria-label="Job Alert X Homepage"
-                >
-                  <SarkariEmblem size={34} />
-                  <div className="flex flex-col">
-                    <div className="flex items-center text-[18px] font-black tracking-wider leading-none text-white">
-                      <span>JOB</span>
-                      <span className="text-orange-400 ml-1 drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]">
-                        ALERT
-                      </span>
-                      <span className="ml-1 text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.7)]">
-                        X
-                      </span>
-                    </div>
-                    <span className="mt-0.5 text-[9px] font-bold tracking-[0.14em] uppercase text-slate-400">
-                      Govt Job Alerts &amp; Exams Portal
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Brand + Contact (5 cols) */}
+            <div className="lg:col-span-5 flex flex-col gap-5">
+              {/* Logo */}
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2.5 transition-transform hover:scale-[1.01]"
+                aria-label="Job Alert X home"
+              >
+                <SarkariEmblem size={32} />
+                <div className="flex flex-col leading-none">
+                  <div className="flex items-baseline gap-1">
+                    <span
+                      className="text-[17px] font-black tracking-tight"
+                      style={{ color: 'var(--text)' }}
+                    >
+                      JobAlert
+                    </span>
+                    <span
+                      className="text-[19px] font-black"
+                      style={{ color: 'var(--brand-flame, #f97316)' }}
+                    >
+                      X
                     </span>
                   </div>
-                </Link>
-
-                {/* Brief bio */}
-                <p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-400">
-                  Instant, 100% verified government job notifications, admit cards, results, and syllabus updates across India.
-                </p>
-
-                {/* Compact Contact Pills */}
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                  <a
-                    href="mailto:jobalerx365@gmail.com"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-slate-300 hover:border-orange-500/40 hover:text-white transition-colors"
+                  <span
+                    className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.12em]"
+                    style={{ color: 'var(--text-muted)' }}
                   >
-                    <Mail size={12} className="text-orange-400" />
-                    <span>jobalerx365@gmail.com</span>
-                  </a>
-                  <a
-                    href="tel:8789862771"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-slate-300 hover:border-purple-500/40 hover:text-white transition-colors"
-                  >
-                    <Phone size={12} className="text-purple-400" />
-                    <span>+91 8789862771</span>
-                  </a>
+                    Govt Job Alerts &amp; Exams Portal
+                  </span>
                 </div>
+              </Link>
+
+              {/* Bio */}
+              <p className="max-w-sm text-[13px] leading-relaxed" style={{ color: 'var(--text-2)' }}>
+                India's premier 100% verified government job alerts portal. Instant alerts for SSC, UPSC,
+                Railways, Banking, State PSCs, Admit Cards, Results, and Answer Keys.
+              </p>
+
+              {/* Contact pills */}
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href="mailto:jobalertx365@gmail.com"
+                  className="inline-flex items-center gap-1.5 rounded-row px-3 py-1.5 text-[12px] font-medium transition-colors"
+                  style={{
+                    background: 'var(--surface-2)',
+                    color: 'var(--text-2)',
+                    border: '1px solid var(--border)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--accent, #1b6f81)'
+                    e.currentTarget.style.color = 'var(--accent, #1b6f81)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border)'
+                    e.currentTarget.style.color = 'var(--text-2)'
+                  }}
+                >
+                  <Mail size={12} aria-hidden="true" />
+                  jobalertx365@gmail.com
+                </a>
+                <a
+                  href="tel:8789862771"
+                  className="inline-flex items-center gap-1.5 rounded-row px-3 py-1.5 text-[12px] font-medium transition-colors"
+                  style={{
+                    background: 'var(--surface-2)',
+                    color: 'var(--text-2)',
+                    border: '1px solid var(--border)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--accent, #1b6f81)'
+                    e.currentTarget.style.color = 'var(--accent, #1b6f81)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border)'
+                    e.currentTarget.style.color = 'var(--text-2)'
+                  }}
+                >
+                  <Phone size={12} aria-hidden="true" />
+                  +91 8789862771
+                </a>
               </div>
 
-              {/* Social Channels Row */}
-              <div className="flex items-center gap-1.5 pt-0.5">
-                {[
-                  { href: 'https://t.me/jobalertx', label: 'Telegram', icon: <Send size={13} /> },
-                  { href: 'https://youtube.com/@jobalertx', label: 'YouTube', icon: <Youtube size={14} /> },
-                  { href: 'https://whatsapp.com/channel/jobalertx', label: 'WhatsApp', icon: <MessageCircle size={13} /> },
-                  { href: 'https://twitter.com/jobalertx', label: 'Twitter / X', icon: <Twitter size={13} /> },
-                  { href: 'https://linkedin.com/company/jobalertx', label: 'LinkedIn', icon: <Linkedin size={13} /> },
-                ].map(({ href, label, icon }) => (
+              {/* Social icons */}
+              <div className="flex items-center gap-1.5">
+                {SOCIALS.map(({ href, label, icon }) => (
                   <a
                     key={label}
                     href={href}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={label}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all"
+                    title={label}
+                    className="flex h-8 w-8 items-center justify-center rounded-btn transition-all duration-150"
+                    style={{
+                      background: 'var(--surface-2)',
+                      color: 'var(--text-muted)',
+                      border: '1px solid var(--border)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'var(--accent-soft)'
+                      e.currentTarget.style.color = 'var(--accent, #1b6f81)'
+                      e.currentTarget.style.borderColor = 'var(--accent-strong, #1b6f81)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'var(--surface-2)'
+                      e.currentTarget.style.color = 'var(--text-muted)'
+                      e.currentTarget.style.borderColor = 'var(--border)'
+                    }}
                   >
                     {icon}
                   </a>
@@ -137,120 +245,142 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* === RIGHT 3 COLUMNS OF NAVIGATION LINKS (7 Cols) === */}
-            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-5 sm:gap-6">
-              
-              {/* Column 1: Exam Categories */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-1.5 text-white">
-                  <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
-                  Categories
-                </h3>
-                <ul className="space-y-1.5">
+            {/* Navigation columns (7 cols) */}
+            <div className="lg:col-span-7 grid grid-cols-2 gap-6 sm:grid-cols-3">
+              <FooterSection title="Categories" dotColor="var(--accent, #1b6f81)">
+                <ul className="space-y-2">
                   {CATEGORY_LINKS.map((item) => (
                     <li key={item.label}>
-                      <Link
-                        to={item.to}
-                        className="text-xs text-slate-400 hover:text-orange-400 transition-colors inline-block hover:translate-x-0.5"
-                      >
-                        {item.label}
-                      </Link>
+                      <FooterLink to={item.to}>{item.label}</FooterLink>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </FooterSection>
 
-              {/* Column 2: Quick Links */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-1.5 text-white">
-                  <span className="h-1.5 w-1.5 rounded-full bg-purple-400" />
-                  Quick Links
-                </h3>
-                <ul className="space-y-1.5">
+              <FooterSection title="Quick Links" dotColor="var(--brand-flame, #f97316)">
+                <ul className="space-y-2">
                   {QUICK_LINKS.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        to={item.to}
-                        className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-purple-400 transition-colors hover:translate-x-0.5"
-                      >
-                        <span>{item.label}</span>
-                        {item.badge && (
-                          <span className="rounded px-1 py-0.2 text-[9px] font-bold border bg-orange-500/20 text-orange-400 border-orange-500/30">
-                            {item.badge}
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Column 3: Company & Help */}
-              <div className="col-span-2 sm:col-span-1">
-                <h3 className="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-1.5 text-white">
-                  <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
-                  Company &amp; Info
-                </h3>
-                <ul className="space-y-1.5">
-                  {COMPANY_LINKS.map((item) => (
-                    <li key={item.label}>
-                      {item.isExternal ? (
-                        <a
-                          href={item.to}
-                          className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-indigo-300 transition-colors hover:translate-x-0.5"
+                    <li key={item.label} className="flex items-center gap-1.5">
+                      <FooterLink to={item.to}>{item.label}</FooterLink>
+                      {item.badge && (
+                        <span
+                          className="rounded-badge px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                          style={{
+                            background: 'var(--accent-soft)',
+                            color: 'var(--accent, #1b6f81)',
+                            border: '1px solid var(--accent-strong, #1b6f81)',
+                          }}
                         >
-                          <span>{item.label}</span>
-                          <ExternalLink size={10} className="opacity-60" />
-                        </a>
-                      ) : (
-                        <Link
-                          to={item.to}
-                          className="text-xs text-slate-400 hover:text-indigo-300 transition-colors inline-block hover:translate-x-0.5"
-                        >
-                          {item.label}
-                        </Link>
+                          {item.badge}
+                        </span>
                       )}
                     </li>
                   ))}
                 </ul>
-              </div>
+              </FooterSection>
 
+              <FooterSection
+                title="Company"
+                dotColor="var(--success)"
+                className="col-span-2 sm:col-span-1"
+              >
+                <ul className="space-y-2">
+                  {COMPANY_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <FooterLink to={item.to} isExternal={item.isExternal}>
+                        {item.label}
+                      </FooterLink>
+                    </li>
+                  ))}
+                </ul>
+              </FooterSection>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* === BOTTOM ROW === */}
-          <div className="mt-5 pt-3.5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs border-t border-white/[0.08] text-slate-400">
-            {/* Copyright */}
-            <div className="text-center md:text-left">
-              <span>© {currentYear} </span>
-              <span className="font-bold text-white">Job Alert X</span>
-              <span>. All rights reserved.</span>
-            </div>
+      {/* Thin bottom bar */}
+      <div
+        className="relative overflow-hidden"
+        style={{
+          background: 'var(--header-bg)',
+          borderTop: '1px solid var(--border)',
+        }}
+      >
+        <div className="footer-geo-pattern" aria-hidden="true" />
 
-            {/* Legal links */}
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs text-slate-400">
-              <Link to="/privacy" className="transition-colors hover:text-slate-200">Privacy</Link>
-              <span className="text-slate-700">•</span>
-              <Link to="/terms" className="transition-colors hover:text-slate-200">Terms</Link>
-              <span className="text-slate-700">•</span>
-              <Link to="/disclaimer" className="transition-colors hover:text-slate-200">Disclaimer</Link>
-              <span className="text-slate-700">•</span>
-              <Link to="/about" className="transition-colors hover:text-slate-200">About</Link>
-              <span className="text-slate-700">•</span>
-              <Link to="/contact" className="transition-colors hover:text-slate-200">Contact</Link>
-            </div>
+        <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-4 py-3 text-[12px] md:flex-row sm:px-6 lg:px-8">
+          {/* Left: org logo + copyright */}
+          <div className="flex items-center gap-2">
+            <SarkariEmblem size={20} />
+            <span style={{ color: 'var(--text-muted)' }}>
+              &copy; {year}{' '}
+              <span className="font-semibold" style={{ color: 'var(--text)' }}>
+                JobAlert X
+              </span>
+              . All rights reserved.
+            </span>
+          </div>
 
-            {/* Trust badges */}
-            <div className="flex items-center gap-2">
-              <div className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-white/[0.04] border border-white/[0.08] text-slate-300">
-                <ShieldCheck size={11} className="text-emerald-400" />
-                <span>100% Free</span>
-              </div>
-              <div className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-white/[0.04] border border-white/[0.08] text-slate-300">
-                <CheckCircle2 size={11} className="text-orange-400" />
-                <span>Verified</span>
-              </div>
-            </div>
+          {/* Center: legal links */}
+          <div
+            className="flex flex-wrap items-center justify-center gap-3"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {[
+              { to: '/privacy', label: 'Privacy' },
+              { to: '/terms', label: 'Terms' },
+              { to: '/disclaimer', label: 'Disclaimer' },
+              { to: '/about', label: 'About' },
+              { to: '/contact', label: 'Contact' },
+            ].map((item, idx, arr) => (
+              <span key={item.to} className="flex items-center gap-3">
+                <Link
+                  to={item.to}
+                  className="transition-colors"
+                  style={{ color: 'var(--text-muted)' }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = 'var(--text)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = 'var(--text-muted)'
+                  }}
+                >
+                  {item.label}
+                </Link>
+                {idx < arr.length - 1 && (
+                  <span style={{ color: 'var(--border-strong)' }} aria-hidden="true">
+                    &bull;
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+
+          {/* Right: trust badges */}
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-semibold"
+              style={{
+                background: 'var(--success-bg)',
+                color: 'var(--success)',
+                border: '1px solid color-mix(in srgb, var(--success) 20%, transparent)',
+              }}
+            >
+              <ShieldCheck size={11} aria-hidden="true" />
+              100% Free
+            </span>
+            <span
+              className="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-semibold"
+              style={{
+                background: 'rgba(249, 115, 22, 0.08)',
+                color: 'var(--brand-flame, #f97316)',
+                border: '1px solid rgba(249, 115, 22, 0.2)',
+              }}
+            >
+              <CheckCircle2 size={11} aria-hidden="true" />
+              Verified
+            </span>
           </div>
         </div>
       </div>

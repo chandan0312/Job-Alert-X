@@ -19,27 +19,34 @@ const LoginPage     = lazy(() => import('./pages/LoginPage.jsx'))
 const SignUpPage    = lazy(() => import('./pages/SignUpPage.jsx'))
 const FeedbackPage  = lazy(() => import('./pages/FeedbackPage.jsx'))
 const Placeholder   = lazy(() => import('./pages/Placeholder.jsx'))
+const NotFound      = lazy(() => import('./pages/NotFound.jsx'))
 
 // Articles & Blog
 const ArticlesPage      = lazy(() => import('./pages/ArticlesPage.jsx'))
 const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage.jsx'))
 
 // Trust & Legal pages (new standalone pages replacing /exams stubs)
-const AboutPage      = lazy(() => import('./pages/AboutPage.jsx'))
-const ContactPage    = lazy(() => import('./pages/ContactPage.jsx'))
-const PrivacyPage    = lazy(() => import('./pages/PrivacyPage.jsx'))
-const TermsPage      = lazy(() => import('./pages/TermsPage.jsx'))
-const DisclaimerPage = lazy(() => import('./pages/DisclaimerPage.jsx'))
+const AboutPage            = lazy(() => import('./pages/AboutPage.jsx'))
+const ContactPage          = lazy(() => import('./pages/ContactPage.jsx'))
+const PrivacyPage          = lazy(() => import('./pages/PrivacyPage.jsx'))
+const TermsPage            = lazy(() => import('./pages/TermsPage.jsx'))
+const DisclaimerPage       = lazy(() => import('./pages/DisclaimerPage.jsx'))
+const EditorialPolicyPage  = lazy(() => import('./pages/EditorialPolicyPage.jsx'))
+const FactCheckingPolicyPage = lazy(() => import('./pages/FactCheckingPolicyPage.jsx'))
+const CorrectionsPolicyPage = lazy(() => import('./pages/CorrectionsPolicyPage.jsx'))
+
+// Tools page
+const ToolsPage = lazy(() => import('./pages/ToolsPage.jsx'))
 
 // Lazy-loaded Admin Pages (isolated from public users)
-const AdminLogin     = lazy(() => import('./pages/AdminLogin.jsx'))
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'))
-const AdminPosts     = lazy(() => import('./pages/AdminPosts.jsx'))
-const AdminPostForm  = lazy(() => import('./pages/AdminPostForm.jsx'))
-const AdminArticles  = lazy(() => import('./pages/AdminArticles.jsx'))
+const AdminLogin       = lazy(() => import('./pages/AdminLogin.jsx'))
+const AdminDashboard   = lazy(() => import('./pages/AdminDashboard.jsx'))
+const AdminPosts       = lazy(() => import('./pages/AdminPosts.jsx'))
+const AdminPostForm    = lazy(() => import('./pages/AdminPostForm.jsx'))
+const AdminArticles    = lazy(() => import('./pages/AdminArticles.jsx'))
 const AdminArticleForm = lazy(() => import('./pages/AdminArticleForm.jsx'))
-const AdminFeedback  = lazy(() => import('./pages/AdminFeedback.jsx'))
-const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics.jsx'))
+const AdminFeedback    = lazy(() => import('./pages/AdminFeedback.jsx'))
+const AdminAnalytics   = lazy(() => import('./pages/AdminAnalytics.jsx'))
 
 /** Sleek, low-overhead fallback loader for route transitions */
 function PageLoader() {
@@ -111,6 +118,12 @@ function AppRoutes() {
           <Route path="privacy"           element={<PrivacyPage />} />
           <Route path="terms"             element={<TermsPage />} />
           <Route path="disclaimer"        element={<DisclaimerPage />} />
+          <Route path="editorial-policy"  element={<EditorialPolicyPage />} />
+          <Route path="fact-checking-policy" element={<FactCheckingPolicyPage />} />
+          <Route path="corrections-policy" element={<CorrectionsPolicyPage />} />
+
+          {/* Tools page — free calculators and utilities for govt job aspirants */}
+          <Route path="tools"             element={<ToolsPage />} />
 
           {/* Feedback — noindex (form page, not a search landing page) */}
           <Route path="feedback"          element={<FeedbackPage />} />
@@ -127,7 +140,7 @@ function AppRoutes() {
           <Route path="logout"            element={<Placeholder />} />
 
           {/* 404 Catch-all */}
-          <Route path="*"                 element={<Placeholder />} />
+          <Route path="*"                 element={<NotFound />} />
         </Route>
       </Routes>
     </Suspense>

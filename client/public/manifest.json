@@ -1,0 +1,52 @@
+{
+  "name": "Job Alert X — Latest Govt Jobs, Sarkari Naukri & Results",
+  "short_name": "Job Alert X",
+  "description": "Job Alert X 2026 — India's #1 Govt Jobs Notification, Sarkari Naukri & Sarkari Result Portal. Latest government job vacancy 2026 across SSC, Railway, Banking, Police, UPSC.",
+  "theme_color": "#050814",
+  "background_color": "#eef4fc",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "start_url": "/",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["news", "education", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Latest Jobs",
+      "short_name": "Jobs",
+      "description": "View latest government job notifications",
+      "url": "/latest/job",
+      "icons": [{ "src": "/favicon.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "Admit Cards",
+      "short_name": "Admit Cards",
+      "description": "Download admit cards for upcoming exams",
+      "url": "/latest/admit-card",
+      "icons": [{ "src": "/favicon.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "Results",
+      "short_name": "Results",
+      "description": "Check latest exam results and cutoffs",
+      "url": "/latest/result",
+      "icons": [{ "src": "/favicon.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "Free Tools",
+      "short_name": "Tools",
+      "description": "Age calculator, eligibility checker, fee summary, document checklist",
+      "url": "/tools",
+      "icons": [{ "src": "/favicon.svg", "sizes": "96x96" }]
+    }
+  ]
+}

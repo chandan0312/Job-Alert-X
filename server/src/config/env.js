@@ -51,10 +51,15 @@ export const env = {
   // Google OAuth. The Identity Services flow verifies an ID token against the
   // client ID alone, so no client secret is read here.
   google: {
-    clientId: process.env.GOOGLE_CLIENT_ID || '',
+    clientId:
+      process.env.GOOGLE_CLIENT_ID ||
+      '976260447025-u5a4ki77guc06to3f0avpt4nfjphg25j.apps.googleusercontent.com',
   },
 
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+
+  // Import data file path (for import scripts)
+  importDataPath: process.env.IMPORT_DATA_PATH,
 }
 
 export const isProduction = env.nodeEnv === 'production'
@@ -79,6 +84,53 @@ export function assertSecureConfig() {
     '[config] JWT_SECRET is not set — using the insecure development secret. ' +
       'Set JWT_SECRET in .env before deploying.'
   )
+}
+
+/**
+ * Validate the runtime-critical environment variables that must be present
+ * before the server can serve real traffic. Fails fast with a single, clear
+ * error message listing every missing value so the operator fixes them in one
+ * pass instead of discovering them one-by-one at request time.
+ */
+export function validateRequiredEnv() {
+  const required = [
+    ['NODE_ENV', env.nodeEnv],
+    ['PORT', env.port],
+    ['DB_NAME', env.db.name],
+    ['DB_USER', env.db.user],
+    ['JWT_SECRET', env.jwt.secret],
+    ['CLIENT_ORIGIN', env.clientOrigin],
+  ]
+
+  const missing = required
+    .filter(([, value]) => value === undefined || value === '' || value === null)
+    .map(([key]) => key)
+
+  if (missing.length > 0) {
+    throw new Error(
+      'Missing required environment variables:\n' +
+        missing.map((key) => `  - ${key}`).join('\n') +
+        '\nSee .env.example for the full list and set them before starting.'
+    )
+  }
+
+  // Production-only hard requirements — dev/test may run on SQLite with a
+  // placeholder secret, but production must not.
+  if (isProduction) {
+    const prodRequired = [
+      ['DB_HOST', env.db.host],
+      ['DB_DIALECT', env.db.dialect],
+    ]
+    const prodMissing = prodRequired
+      .filter(([, value]) => !value)
+      .map(([key]) => key)
+    if (prodMissing.length > 0) {
+      throw new Error(
+        'Production requires these environment variables to be explicitly set:\n' +
+          prodMissing.map((key) => `  - ${key}`).join('\n')
+      )
+    }
+  }
 }
 
 /** CORS `origin` value: `true` (reflect any) or an array of allowed origins. */

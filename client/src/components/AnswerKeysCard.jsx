@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { KeyRound, ArrowRight, ArrowUpRight } from 'lucide-react'
 import BrandIcon from './BrandIcon.jsx'
 import { getJobsByKind } from '../services/api.js'
+import { Skeleton } from './Skeleton.jsx'
 
 export default function AnswerKeysCard({ viewAllTo = '/latest/answer-key' }) {
   const [keys, setKeys] = useState(null)
@@ -16,7 +17,7 @@ export default function AnswerKeysCard({ viewAllTo = '/latest/answer-key' }) {
   }, [])
 
   return (
-    <section className="card overflow-hidden">
+    <section className="card overflow-hidden transition-shadow duration-200 hover:shadow-md will-change-transform">
       {/* ── Card Header ── */}
       <div className="flex items-center justify-between border-b border-hairline px-4 py-3 bg-subtle/50 text-ink">
         <div className="flex items-center gap-2">
@@ -36,8 +37,10 @@ export default function AnswerKeysCard({ viewAllTo = '/latest/answer-key' }) {
 
       {/* ── Content ── */}
       {keys === null ? (
-        <div className="flex h-32 items-center justify-center text-[13px] text-ink-muted">
-          Loading…
+        <div className="divide-y divide-hairline" aria-hidden="true">
+          {[1, 2, 3].map((i) => (
+            <Skeleton.ListItem key={i} withIcon={true} lines={2} className="p-3.5" />
+          ))}
         </div>
       ) : keys.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
@@ -105,6 +108,16 @@ export default function AnswerKeysCard({ viewAllTo = '/latest/answer-key' }) {
               ))}
             </tbody>
           </table>
+          {/* ── Card Footer ── */}
+          <div className="border-t border-hairline bg-subtle/30 px-3 py-2.5 text-center">
+            <Link
+              to={viewAllTo}
+              className="inline-flex min-h-[32px] items-center justify-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 transition-colors"
+            >
+              Check All Answer Keys
+              <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
         </>
       )}
     </section>

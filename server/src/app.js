@@ -10,15 +10,23 @@ import cors from 'cors'
 import morgan from 'morgan'
 import compression from 'compression'
 
+import { fileURLToPath } from 'node:url'
+
 import { env, corsOrigin } from './config/env.js'
 import apiRoutes from './routes/index.js'
 import { notFound, errorHandler } from './middleware/error.js'
+import { securityHeaders } from './middleware/security.js'
+import { sitemapLimiter } from './middleware/rateLimit.js'
 import * as sitemap from './controllers/sitemapController.js'
 
 export function createApp() {
   const app = express()
 
   app.disable('x-powered-by')
+
+  // Helmet + CSP + Permissions-Policy (must run before other middleware so
+  // the security headers are set on every response, including errors)
+  securityHeaders(app)
 
   // Gzip compression for all JSON and static responses
   app.use(compression())
@@ -31,12 +39,30 @@ export function createApp() {
     app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'))
   }
 
+  // Middleware to add Link headers for agent discovery
+  app.use((req, res, next) => {
+    res.set('Link', '<https://jobalertx.com/llms.txt>; rel="alternate"; type="text/plain", <https://jobalertx.com/>; rel="canonical"')
+    next()
+  })
+
   app.get('/', (req, res) => {
     res.json({
       name: 'Job Alert X API',
       status: 'ok',
       docs: '/api',
     })
+  })
+
+  // Serve llms.txt as plain text
+  app.get('/llms.txt', (req, res) => {
+    res.type('text/plain')
+    res.sendFile('llms.txt', { root: 'client/public' })
+  })
+
+  // Serve MCP Server Card from well-known location
+  app.get('/.well-known/mcp/server-card.json', (req, res) => {
+    res.type('application/json')
+    res.sendFile('.well-known/mcp/server-card.json', { root: 'client/public' })
   })
 
   app.use('/api', apiRoutes)
@@ -47,17 +73,16 @@ export function createApp() {
   // the client/public directory by the frontend host (Nginx/CDN).
   // These dynamic endpoints cover all individual post pages.
   // ---------------------------------------------------------------------------
-  app.get('/sitemap-jobs.xml',        sitemap.jobsSitemap)
-  app.get('/sitemap-admit-cards.xml', sitemap.admitCardsSitemap)
-  app.get('/sitemap-results.xml',     sitemap.resultsSitemap)
-  app.get('/sitemap-answer-keys.xml', sitemap.answerKeysSitemap)
-  app.get('/sitemap-syllabus.xml',    sitemap.syllabusSitemap)
+  app.get('/sitemap-jobs.xml',        sitemapLimiter, sitemap.jobsSitemap)
+  app.get('/sitemap-admit-cards.xml', sitemapLimiter, sitemap.admitCardsSitemap)
+  app.get('/sitemap-results.xml',     sitemapLimiter, sitemap.resultsSitemap)
+  app.get('/sitemap-answer-keys.xml', sitemapLimiter, sitemap.answerKeysSitemap)
+  app.get('/sitemap-syllabus.xml',    sitemapLimiter, sitemap.syllabusSitemap)
+  app.get('/sitemap-articles.xml',    sitemapLimiter, sitemap.articlesSitemap)
 
   // Serve uploaded documents statically
-  const uploadDir = new URL('../uploads', import.meta.url).pathname
-  // Normalize windows leading slash if present in pathname
-  const normalizedUploadDir = process.platform === 'win32' && uploadDir.startsWith('/') ? uploadDir.slice(1) : uploadDir
-  app.use('/uploads', express.static(normalizedUploadDir))
+  const uploadDir = fileURLToPath(new URL('../uploads', import.meta.url))
+  app.use('/uploads', express.static(uploadDir))
 
   // Order matters: 404 for unmatched routes, then the central error handler.
   app.use(notFound)

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Ticket, ArrowRight, ArrowUpRight } from 'lucide-react'
 import BrandIcon from './BrandIcon.jsx'
 import { getJobsByKind } from '../services/api.js'
+import { Skeleton } from './Skeleton.jsx'
 
 export default function AdmitCardsCard({ viewAllTo = '/latest/admit-card' }) {
   const [admitCards, setAdmitCards] = useState(null)
@@ -16,7 +17,7 @@ export default function AdmitCardsCard({ viewAllTo = '/latest/admit-card' }) {
   }, [])
 
   return (
-    <section className="card overflow-hidden">
+    <section className="card overflow-hidden transition-shadow duration-200 hover:shadow-md will-change-transform">
       {/* ── Card Header ── */}
       <div className="flex items-center justify-between border-b border-hairline px-4 py-3 bg-subtle/50 text-ink">
         <div className="flex items-center gap-2">
@@ -36,8 +37,10 @@ export default function AdmitCardsCard({ viewAllTo = '/latest/admit-card' }) {
 
       {/* ── Content ── */}
       {admitCards === null ? (
-        <div className="flex h-32 items-center justify-center text-[13px] text-ink-muted">
-          Loading…
+        <div className="divide-y divide-hairline" aria-hidden="true">
+          {[1, 2, 3].map((i) => (
+            <Skeleton.ListItem key={i} withIcon={true} lines={2} className="p-3.5" />
+          ))}
         </div>
       ) : admitCards.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
@@ -65,8 +68,8 @@ export default function AdmitCardsCard({ viewAllTo = '/latest/admit-card' }) {
                   <td className="py-3 pl-4 pr-2 align-middle">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <BrandIcon
-                        icon={card.logo.icon}
-                        color={card.logo.color}
+                        icon={card.logo?.icon || 'ticket'}
+                        color={card.logo?.color || '#f43f5e'}
                         size={30}
                         square
                         className="shrink-0"

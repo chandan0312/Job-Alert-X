@@ -6,26 +6,58 @@ import Footer from '../components/Footer.jsx'
 
 export default function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
-  // Expand sidebar by default on desktop so text labels are persistent (Issue 13)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('sidebar_collapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
   const { pathname } = useLocation()
 
-  // Close the mobile drawer + smoothly reset scroll whenever the route changes
+  // Close the mobile drawer + reset scroll on route change
   useEffect(() => {
     setMenuOpen(false)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
 
   const handleToggleCollapse = () => {
-    setSidebarCollapsed((prev) => !prev)
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('sidebar_collapsed', String(next))
+      } catch {}
+      return next
+    })
   }
 
-  return (
-    <div className="min-h-screen bg-page text-ink antialiased selection:bg-brand-500 selection:text-white">
-      {/* Fixed Full-Width Top Header Bar */}
-      <Header onMenuClick={() => setMenuOpen((o) => !o)} />
+  const handleMenuClick = () => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      handleToggleCollapse()
+    } else {
+      setMenuOpen((o) => !o)
+    }
+  }
 
-      {/* Collapsible Left Navigation Menu (Below Header) */}
+  const sidebarWidth = sidebarCollapsed ? 72 : 260
+
+  return (
+    <div
+      className="min-h-screen"
+      style={{ background: 'var(--bg)', color: 'var(--text)' }}
+    >
+      {/* Skip-to-content link — WCAG 2.1 2.4.1 (Bypass Blocks) */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:items-center focus:gap-2 focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white focus:text-sm focus:font-medium focus:shadow-lg focus:outline-none"
+      >
+        Skip to main content
+      </a>
+
+      {/* Fixed top header (64px) */}
+      <Header onMenuClick={handleMenuClick} />
+
+      {/* Left sidebar */}
       <Sidebar
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
@@ -33,24 +65,30 @@ export default function MainLayout() {
         onToggleCollapse={handleToggleCollapse}
       />
 
-      {/* Main Content Area — dynamically adjusting padding */}
+      {/* Main content — offset for header + sidebar */}
       <div
-        className="layout-transition flex min-h-screen flex-col pt-[72px]"
-        style={{ paddingLeft: '' }}
+        className="layout-transition flex min-h-screen flex-col"
+        style={{
+          paddingTop: 'var(--header-height, 64px)',
+        }}
       >
-        {/* Dynamic left padding for desktop sidebar with hardware acceleration */}
+        {/* Responsive desktop sidebar offset */}
         <style>{`
           @media (min-width: 1024px) {
             .layout-transition {
-              padding-left: ${sidebarCollapsed ? '72px' : '260px'};
+              padding-left: ${sidebarWidth}px !important;
             }
           }
         `}</style>
-        
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-5 sm:py-6 lg:px-6">
+
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-5 sm:px-5 sm:py-6 lg:px-6"
+          tabIndex={-1}
+        >
           <Outlet />
         </main>
-        
+
         <Footer />
       </div>
     </div>

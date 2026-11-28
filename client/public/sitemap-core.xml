@@ -1,208 +1,370 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
   <!-- ===== HOMEPAGE ===== -->
   <url>
     <loc>https://jobalertx.com/</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>hourly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/" />
   </url>
 
   <!-- ===== CONTENT-TYPE INDEXES ===== -->
   <url>
     <loc>https://jobalertx.com/latest/job</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/latest/job" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/latest/job" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/latest/job" />
+  </url>
+  <url>
+    <loc>https://jobalertx.com/articles</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/articles" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/articles" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/articles" />
   </url>
   <url>
     <loc>https://jobalertx.com/latest/admit-card</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/latest/admit-card" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/latest/admit-card" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/latest/admit-card" />
   </url>
   <url>
     <loc>https://jobalertx.com/latest/result</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/latest/result" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/latest/result" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/latest/result" />
   </url>
   <url>
     <loc>https://jobalertx.com/latest/answer-key</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/latest/answer-key" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/latest/answer-key" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/latest/answer-key" />
   </url>
   <url>
     <loc>https://jobalertx.com/latest/syllabus</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/latest/syllabus" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/latest/syllabus" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/latest/syllabus" />
   </url>
   <url>
     <loc>https://jobalertx.com/exams</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/exams" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/exams" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/exams" />
   </url>
 
   <!-- ===== CATEGORY PAGES ===== -->
   <url>
     <loc>https://jobalertx.com/category/ssc</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/ssc" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/ssc" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/ssc" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/banking</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/banking" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/banking" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/banking" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/railway</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/railway" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/railway" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/railway" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/upsc</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/upsc" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/upsc" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/upsc" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/defence</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/defence" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/defence" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/defence" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/police</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/police" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/police" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/police" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/teaching</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/teaching" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/teaching" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/teaching" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/nursing</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/nursing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/nursing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/nursing" />
+  </url>
+  <url>
+    <loc>https://jobalertx.com/category/jpsc</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/jpsc" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/jpsc" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/jpsc" />
+  </url>
+  <url>
+    <loc>https://jobalertx.com/category/jssc</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/jssc" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/jssc" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/jssc" />
   </url>
   <!-- State categories -->
   <url>
     <loc>https://jobalertx.com/category/odisha</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/odisha" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/odisha" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/odisha" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/punjab</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/punjab" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/punjab" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/punjab" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/bihar</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/bihar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/bihar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/bihar" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/rajasthan</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/rajasthan" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/rajasthan" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/rajasthan" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/hp</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.78</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/hp" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/hp" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/hp" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/cg</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.78</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/cg" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/cg" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/cg" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/jharkhand</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.78</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/jharkhand" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/jharkhand" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/jharkhand" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/mp</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.78</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/mp" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/mp" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/mp" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/haryana</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.78</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/haryana" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/haryana" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/haryana" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/karnataka</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.78</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/karnataka" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/karnataka" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/karnataka" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/ap</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.78</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/ap" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/ap" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/ap" />
   </url>
   <url>
     <loc>https://jobalertx.com/category/assam</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.78</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/category/assam" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/category/assam" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/category/assam" />
   </url>
 
-  <!-- ===== TRUST PAGES ===== -->
+  <!-- ===== TOOLS PAGE (high-value user utility) ===== -->
+  <url>
+    <loc>https://jobalertx.com/tools</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/tools" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/tools" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/tools" />
+  </url>
+
+  <!-- ===== TRUST & EDITORIAL PAGES (key E-E-A-T signals for AdSense) ===== -->
   <url>
     <loc>https://jobalertx.com/about</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.60</priority>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/about" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/about" />
   </url>
   <url>
     <loc>https://jobalertx.com/contact</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.55</priority>
+    <priority>0.65</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/contact" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/contact" />
   </url>
   <url>
     <loc>https://jobalertx.com/privacy</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>yearly</changefreq>
-    <priority>0.40</priority>
+    <priority>0.50</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/privacy" />
   </url>
   <url>
     <loc>https://jobalertx.com/terms</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>yearly</changefreq>
-    <priority>0.40</priority>
+    <priority>0.50</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/terms" />
   </url>
   <url>
     <loc>https://jobalertx.com/disclaimer</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>yearly</changefreq>
-    <priority>0.40</priority>
+    <priority>0.50</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/disclaimer" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/disclaimer" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/disclaimer" />
+  </url>
+  <url>
+    <loc>https://jobalertx.com/editorial-policy</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.65</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/editorial-policy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/editorial-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/editorial-policy" />
+  </url>
+  <url>
+    <loc>https://jobalertx.com/fact-checking-policy</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.65</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/fact-checking-policy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/fact-checking-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/fact-checking-policy" />
+  </url>
+  <url>
+    <loc>https://jobalertx.com/corrections-policy</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.65</priority>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://jobalertx.com/corrections-policy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobalertx.com/corrections-policy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jobalertx.com/corrections-policy" />
   </url>
 
-  <!-- NOTE: /search, /feedback, /login, /signup, /recent, /saved are intentionally excluded -->
-  <!-- NOTE: individual job posts are served from server-generated sitemaps (sitemap-jobs.xml, etc.) -->
+  <!-- NOTE: /search, /feedback, /login, /signup, /recent, /saved are intentionally excluded (noindex pages) -->
+  <!-- NOTE: individual job posts are served from server-generated sitemaps -->
+  <!-- NOTE: articles are served from sitemap-articles.xml -->
 
 </urlset>

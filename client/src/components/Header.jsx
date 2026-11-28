@@ -1,21 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Menu,
+  X,
   Sun,
   MoonStar,
   MessageSquarePlus,
   User,
   Flame,
   ArrowRight,
-  ChevronRight,
+  BookOpen,
+  Search,
+  LogOut,
+  Settings,
+  ChevronDown,
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getTickerJobs } from '../services/api.js'
 import SarkariEmblem from './SarkariEmblem.jsx'
 import TextLoop from '@/components/ui/text-loop'
-
 
 function useClickOutside(ref, onOutside) {
   useEffect(() => {
@@ -27,150 +31,261 @@ function useClickOutside(ref, onOutside) {
   }, [ref, onOutside])
 }
 
+// Focus trap hook for mobile menu accessibility
+function useFocusTrap(isActive, containerRef) {
+  useEffect(() => {
+    if (!isActive || !containerRef.current) return
+
+    const container = containerRef.current
+    const focusableElements = container.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    )
+    const firstElement = focusableElements[0]
+    const lastElement = focusableElements[focusableElements.length - 1]
+
+    const handleKeyDown = (e) => {
+      if (e.key !== 'Tab') return
+
+      if (e.shiftKey) {
+        if (document.activeElement === firstElement) {
+          e.preventDefault()
+          lastElement?.focus()
+        }
+      } else {
+        if (document.activeElement === lastElement) {
+          e.preventDefault()
+          firstElement?.focus()
+        }
+      }
+    }
+
+    container.addEventListener('keydown', handleKeyDown)
+    firstElement?.focus()
+
+    return () => {
+      container.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isActive, containerRef])
+}
+
 export default function Header({ onMenuClick = () => {} }) {
   const { isDark, toggleTheme } = useTheme()
   const { user, isAuthenticated, logout, isAdmin } = useAuth()
   const [userOpen, setUserOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [tickerItems, setTickerItems] = useState([])
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 768)
   const userRef = useRef(null)
+  const mobileMenuRef = useRef(null)
 
   useClickOutside(userRef, () => setUserOpen(false))
 
-  // Live job ticker items fetched directly from DB
+  // Focus trap for mobile menu
+  useFocusTrap(mobileMenuOpen, mobileMenuRef)
+
+  // Close mobile menu on escape key
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false)
+        onMenuClick?.()
+      }
+    }
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
+  }, [onMenuClick])
+
+  // Keep the live ticker mounted only on desktop so mobile users never pay
+  // the layout shift / extra JS cost of a marquee they can't see.
+  useEffect(() => {
+    let active = true
+    const update = () => { if (active) setIsDesktop(window.innerWidth >= 768) }
+    update()
+    window.addEventListener('resize', update)
+    return () => { active = false; window.removeEventListener('resize', update) }
+  }, [])
+
   useEffect(() => {
     let active = true
     getTickerJobs()
       .then((data) => {
-        if (active && Array.isArray(data) && data.length > 0) {
-          setTickerItems(data)
-        }
+        if (active && Array.isArray(data) && data.length > 0) setTickerItems(data)
       })
       .catch(() => {})
     return () => { active = false }
   }, [])
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 h-[72px] px-2 py-2 sm:px-4 sm:py-2.5 transition-all duration-300 bg-[#050814]/95 backdrop-blur-md">
-      {/* Main Top Header Container */}
-      <div className="relative mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-3 rounded-2xl px-3 sm:px-4 transition-all duration-300 bg-[#080d1e] border border-cyan-500/20 shadow-[0_0_20px_rgba(0,180,255,0.08)] backdrop-blur-2xl">
-        
-        {/* === LEFT: BRAND LOGO + TITLE === */}
-        <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-          {/* Mobile hamburger button */}
+    <header
+      ref={mobileMenuRef}
+      className="fixed top-0 left-0 right-0 z-50 h-16 flex items-center justify-between px-3 sm:px-5 gap-3 sm:gap-4 transition-colors"
+      style={{
+        background: 'var(--header-bg)',
+        borderBottom: '1px solid var(--border)',
+      }}
+      role="banner"
+      id="mobile-navigation"
+    >
+
+        {/* === LEFT: BRAND === */}
+        <div className="flex shrink-0 items-center gap-2.5">
           <button
             type="button"
-            onClick={onMenuClick}
-            className="rounded-lg p-1.5 transition-colors lg:hidden text-slate-400 hover:bg-white/10 hover:text-white"
-            aria-label="Open menu"
+            onClick={() => {
+              setMobileMenuOpen(prev => !prev)
+              onMenuClick()
+            }}
+            className="btn-icon min-h-[48px] min-w-[48px] flex items-center justify-center"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            title={mobileMenuOpen ? 'Close sidebar' : 'Open sidebar'}
           >
-            <Menu size={22} />
+            {mobileMenuOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
           </button>
 
-          {/* Logo & JOB ALERT X Branding */}
+          {/* Logo */}
           <Link
             to="/"
-            className="group/brand flex items-center gap-2.5 sm:gap-3 pr-2 transition-transform duration-200 hover:scale-[1.02]"
-            aria-label="Job Alert X Home"
+            className="group/brand flex items-center gap-2.5 transition-transform duration-200 hover:scale-[1.015]"
+            aria-label="Job Alert X — Home"
           >
-            <SarkariEmblem size={44} />
+            <SarkariEmblem size={40} />
 
             <div className="flex flex-col">
               <div className="flex items-center text-lg sm:text-xl font-black tracking-wider leading-none">
-                <span className="text-white">JOB</span>
-                <span className="ml-1.5 text-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]">
+                <span style={{ color: 'var(--text)' }}>JOB</span>
+                <span
+                  className="ml-1.5"
+                  style={{ color: 'var(--brand-flame)' }}
+                >
                   ALERT
                 </span>
-                <span className="ml-1 text-purple-500 drop-shadow-[0_0_8px_rgba(168,85,247,0.7)]">
+                <span
+                  className="ml-1"
+                  style={{ color: 'var(--brand-primary)' }}
+                >
                   X
                 </span>
               </div>
               <div className="mt-1 flex items-center h-[18px]">
-                {/* SEO semantic keywords for search engines and screen readers */}
                 <span className="sr-only">
                   Latest Govt Jobs, Sarkari Results, Exams, Admit Cards, Answer Keys &amp; Alerts | सरकारी नौकरी
                 </span>
-
                 <TextLoop
                   staticText="Govt"
                   rotatingTexts={[
-                    "Jobs & Alerts",
-                    "सरकारी नौकरी",
-                    "Exams & Results",
-                    "भर्ती व परिणाम",
-                    "Admit Cards",
+                    'Jobs & Alerts',
+                    'सरकारी नौकरी',
+                    'Exams & Results',
+                    'भर्ती व परिणाम',
+                    'Admit Cards',
                   ]}
                   interval={2500}
-                  className="text-[10.5px] sm:text-xs font-bold tracking-wider text-slate-300 leading-none"
-                  staticTextClassName="text-slate-300 font-bold mr-1.5 leading-none"
-                  rotatingTextClassName="bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-400 bg-clip-text text-transparent font-extrabold leading-none"
+                  className="text-[10.5px] sm:text-xs font-bold tracking-wider leading-none"
+                  staticTextClassName="text-slate-600 dark:text-slate-300 font-bold mr-1.5 leading-none"
+                  rotatingTextClassName="bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400 dark:from-orange-400 dark:via-amber-300 dark:to-yellow-400 bg-clip-text text-transparent font-extrabold leading-none"
                   backgroundClassName="hidden"
-                  cursorClassName="w-[1.5px] bg-orange-400 h-[1em]"
+                  cursorClassName="w-[1.5px] bg-orange-500 dark:bg-orange-400 h-[1em]"
                 />
               </div>
             </div>
           </Link>
         </div>
 
-        {/* === CENTER: SLIDER BOX WITH SLIDING TEXT & FIRE SYMBOL === */}
-        <div className="hidden min-w-0 flex-1 items-center md:flex px-3 lg:px-6">
-          <div className="relative flex h-11 w-full items-center overflow-hidden rounded-full bg-[#0d1326] border border-white/10 shadow-inner pl-1.5 pr-4">
-            
-            {/* Left Fire Symbol Badge */}
-            <div className="relative z-10 flex shrink-0 items-center justify-center h-8 w-8 rounded-full bg-gradient-to-tr from-orange-600 via-amber-500 to-orange-400 text-white shadow-md shadow-orange-500/30">
-              <Flame size={17} className="animate-pulse text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" aria-hidden="true" />
+        {/* === CENTER: LIVE TICKER === */}
+        {/* aria-live="polite" so screen readers announce new live jobs */}
+        {isDesktop && (
+        <div className="min-w-0 flex-1 items-center px-4 lg:px-6" aria-live="polite" aria-atomic="true">
+          <div
+            className="relative flex h-10 w-full items-center overflow-hidden rounded-full pl-1.5 pr-4"
+            style={{
+              background: 'var(--surface-2)',
+              border: '1px solid var(--border)',
+            }}
+          >
+            {/* Flame badge */}
+            <div
+              className="relative z-10 flex shrink-0 h-7 w-7 items-center justify-center rounded-full text-white shadow-sm"
+              style={{ background: 'linear-gradient(135deg, #f97316, #f59e0b)' }}
+              aria-hidden="true"
+            >
+              <Flame size={15} className="animate-pulse" />
             </div>
 
-            {/* Left Edge Gradient Fade */}
-            <div className="pointer-events-none absolute left-10 top-0 bottom-0 z-10 w-6 bg-gradient-to-r from-[#0d1326] to-transparent" />
+            {/* Left fade */}
+            <div
+              className="pointer-events-none absolute left-9 top-0 bottom-0 z-10 w-5"
+              style={{ background: 'linear-gradient(to right, var(--surface-2), transparent)' }}
+              aria-hidden="true"
+            />
 
-            {/* Right-to-Left Continuous Moving Ticker Track */}
+            {/* Ticker track */}
             <div className="flex overflow-hidden w-full cursor-pointer select-none">
-              <div className="animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] motion-reduce:animate-none flex items-center gap-6 py-1">
-                {/* Loop 1 */}
+              <div className="animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none flex items-center gap-6 py-1">
+                {/* Pass 1 */}
                 {tickerItems.map((item, idx) => {
-                  const badge = item.badge || item.orgShort || item.org || item.category?.toUpperCase() || 'LIVE'
-                  const highlight = item.highlight || item.tagline || (item.vacancies ? `${Number(item.vacancies).toLocaleString('en-IN')} Posts` : 'Apply Online')
+                  const badge = item.badge || item.orgShort || item.category?.toUpperCase() || 'LIVE'
+                  const highlight = item.highlight || (item.vacancies ? `${Number(item.vacancies).toLocaleString('en-IN')} Posts` : 'Apply Now')
                   return (
                     <Link
                       key={`t1-${item.id || idx}`}
                       to={`/job/${item.id}`}
-                      className="group/item flex shrink-0 items-center gap-2 text-xs transition-colors text-slate-200 hover:text-orange-400"
+                      className="group/item flex shrink-0 items-center gap-2 text-xs transition-colors"
+                      style={{ color: 'var(--text-2)' }}
                     >
-                      <span className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                      <span
+                        className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold"
+                        style={{
+                          background: 'rgba(249, 115, 22, 0.1)',
+                          color: 'var(--brand-flame)',
+                          border: '1px solid rgba(249, 115, 22, 0.2)',
+                        }}
+                      >
                         {badge}
                       </span>
-                      <span className="font-semibold text-slate-200 group-hover/item:text-orange-400 group-hover/item:underline underline-offset-2">
+                      <span
+                        className="font-semibold group-hover/item:underline underline-offset-2 transition-colors group-hover/item:text-[color:var(--brand-flame)]"
+                      >
                         {item.title}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 text-xs font-bold text-orange-500 group-hover/item:text-orange-400">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold" style={{ color: 'var(--brand-primary)' }}>
                         [{highlight}]
-                        <ArrowRight size={12} className="transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
+                        <ArrowRight size={11} className="transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
                       </span>
-                      <span className="mx-2 text-slate-600" aria-hidden="true">•</span>
+                      <span className="mx-1.5" style={{ color: 'var(--border-strong)' }} aria-hidden="true">•</span>
                     </Link>
                   )
                 })}
-                {/* Loop 2 (for continuous smooth scroll) */}
+                {/* Pass 2 (seamless loop) */}
                 {tickerItems.map((item, idx) => {
-                  const badge = item.badge || item.orgShort || item.org || item.category?.toUpperCase() || 'LIVE'
-                  const highlight = item.highlight || item.tagline || (item.vacancies ? `${Number(item.vacancies).toLocaleString('en-IN')} Posts` : 'Apply Online')
+                  const badge = item.badge || item.orgShort || item.category?.toUpperCase() || 'LIVE'
+                  const highlight = item.highlight || (item.vacancies ? `${Number(item.vacancies).toLocaleString('en-IN')} Posts` : 'Apply Now')
                   return (
                     <Link
                       key={`t2-${item.id || idx}`}
                       to={`/job/${item.id}`}
-                      className="group/item flex shrink-0 items-center gap-2 text-xs transition-colors text-slate-200 hover:text-orange-400"
+                      className="group/item flex shrink-0 items-center gap-2 text-xs transition-colors"
+                      style={{ color: 'var(--text-2)' }}
                     >
-                      <span className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                      <span
+                        className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold"
+                        style={{
+                          background: 'rgba(249, 115, 22, 0.1)',
+                          color: 'var(--brand-flame)',
+                          border: '1px solid rgba(249, 115, 22, 0.2)',
+                        }}
+                      >
                         {badge}
                       </span>
-                      <span className="font-semibold text-slate-200 group-hover/item:text-orange-400 group-hover/item:underline underline-offset-2">
+                      <span className="font-semibold group-hover/item:underline underline-offset-2 transition-colors group-hover/item:text-[color:var(--brand-flame)]">
                         {item.title}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 text-xs font-bold text-orange-500 group-hover/item:text-orange-400">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold" style={{ color: 'var(--brand-primary)' }}>
                         [{highlight}]
-                        <ArrowRight size={12} className="transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
+                        <ArrowRight size={11} className="transition-transform group-hover/item:translate-x-0.5" aria-hidden="true" />
                       </span>
-                      <span className="mx-2 text-slate-600" aria-hidden="true">•</span>
+                      <span className="mx-1.5" style={{ color: 'var(--border-strong)' }} aria-hidden="true">•</span>
                     </Link>
                   )
                 })}
@@ -178,106 +293,167 @@ export default function Header({ onMenuClick = () => {} }) {
             </div>
           </div>
         </div>
+        )}
 
-        {/* === RIGHT: ACTIONS + THEME TOGGLE + USER PILL === */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          {/* Quick Feedback Button */}
+        {/* === RIGHT: UTILITIES === */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+
+          {/* Articles */}
           <Link
-            to="/feedback"
-            className="group flex items-center gap-1.5 rounded-full px-3 py-2 transition-all shadow-sm bg-[#111628] text-slate-300 border border-white/10 hover:border-orange-500/40 hover:text-orange-300"
-            title="Send Feedback or Suggestion"
+            to="/articles"
+            className="btn-icon min-h-[48px] min-w-[48px] flex items-center justify-center"
+            aria-label="Career Guides & Strategy"
+            title="Guides & Strategy"
           >
-            <MessageSquarePlus size={17} className="transition-colors text-orange-400 group-hover:text-orange-300" />
-            <span className="hidden text-xs font-bold lg:inline">Feedback</span>
+            <BookOpen size={20} aria-hidden="true" />
           </Link>
 
-          {/* Theme Toggle Button */}
+          {/* Search */}
+          <Link
+            to="/search"
+            className="btn-icon min-h-[48px] min-w-[48px] flex items-center justify-center"
+            aria-label="Search jobs"
+            title="Search jobs"
+          >
+            <Search size={20} aria-hidden="true" />
+          </Link>
+
+          {/* Feedback */}
+          <Link
+            to="/feedback"
+            className="btn-icon min-h-[48px] min-w-[48px] flex items-center justify-center"
+            aria-label="Send feedback"
+            title="Feedback"
+          >
+            <MessageSquarePlus size={20} aria-hidden="true" />
+          </Link>
+
+          {/* Theme Toggle */}
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-10 w-10 items-center justify-center rounded-full transition-all shadow-sm bg-[#111628] text-slate-300 border border-white/10 hover:border-amber-400/40 hover:text-amber-400"
-            aria-label="Toggle theme"
+            className="btn-icon min-h-[48px] min-w-[48px] flex items-center justify-center"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-pressed={isDark}
+            title={isDark ? 'Light mode' : 'Dark mode'}
           >
-            {isDark ? <MoonStar size={17} className="text-indigo-400" /> : <Sun size={17} className="text-amber-400" />}
+            {isDark
+              ? <Sun size={20} aria-hidden="true" />
+              : <MoonStar size={20} aria-hidden="true" />
+            }
           </button>
 
-          {/* Login / Profile Gradient Pill Button */}
+          {/* User Account */}
           <div ref={userRef} className="relative">
             {isAuthenticated ? (
               <button
                 type="button"
                 onClick={() => setUserOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8b5cf6] via-[#7c3aed] to-[#4f46e5] px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-purple-600/30 hover:shadow-purple-500/40 hover:brightness-110 transition-all"
+                className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-white transition-all hover:brightness-110 min-h-[48px]"
+                style={{
+                  background: 'linear-gradient(135deg, var(--brand-primary), var(--brand-dark))',
+                  boxShadow: '0 2px 12px rgba(27, 111, 129, 0.30)',
+                }}
               >
                 {user?.avatar ? (
                   <img src={user.avatar} alt={user.name} className="h-5 w-5 rounded-full object-cover" />
                 ) : (
-                  <User size={15} className="text-white" />
+                  <User size={15} />
                 )}
-                <span className="max-w-[100px] truncate">{user?.name?.split(' ')[0] || 'Account'}</span>
+                <span className="hidden max-w-[80px] truncate sm:inline">{user?.name?.split(' ')[0] || 'Account'}</span>
+                <ChevronDown size={13} className={`transition-transform ${userOpen ? 'rotate-180' : ''}`} />
               </button>
             ) : (
               <Link
                 to="/login"
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-orange-500/30 hover:shadow-orange-500/50 hover:brightness-110 transition-all"
+                className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-white transition-all hover:brightness-110 min-h-[48px]"
+                style={{
+                  background: 'linear-gradient(135deg, #f97316, #f59e0b)',
+                  boxShadow: '0 2px 12px rgba(249, 115, 22, 0.28)',
+                }}
               >
-                <User size={15} className="text-white" />
+                <User size={15} />
                 <span>Sign In</span>
               </Link>
             )}
 
+            {/* Dropdown */}
             {userOpen && isAuthenticated && (
-              <div className="absolute right-0 top-full mt-3 w-56 overflow-hidden rounded-xl border border-white/10 bg-[#0d1326] p-2 shadow-2xl backdrop-blur-xl animate-fade-in z-50 text-white">
+              <div
+                className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-xl p-1.5 shadow-2xl z-50 animate-fade-in"
+                style={{
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  boxShadow: 'var(--shadow-lg)',
+                }}
+              >
+                {/* User info */}
                 <div className="px-3 py-2.5">
                   <div className="flex items-center justify-between">
-                    <p className="text-[13px] font-bold text-white truncate">{user?.name || 'User'}</p>
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-orange-400">
+                    <p className="text-[13px] font-bold truncate" style={{ color: 'var(--text)' }}>{user?.name || 'User'}</p>
+                    <span
+                      className="rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider"
+                      style={{
+                        background: 'rgba(27, 111, 129, 0.12)',
+                        color: 'var(--brand-primary)',
+                        border: '1px solid rgba(27, 111, 129, 0.2)',
+                      }}
+                    >
                       {user?.role || 'Member'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5">{user?.email}</p>
+                  <p className="text-[11px] truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>{user?.email}</p>
                 </div>
-                <div className="my-1 h-px bg-white/10" />
-                <Link
-                  to="/profile"
-                  onClick={() => setUserOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
-                >
-                  Your Profile
-                </Link>
-                <Link
-                  to="/bookmarked"
-                  onClick={() => setUserOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
-                >
-                  Bookmarked Jobs
-                </Link>
+                <div className="my-1 h-px" style={{ background: 'var(--border)' }} />
+                {[
+                  { to: '/profile', label: 'Your Profile' },
+                  { to: '/bookmarked', label: 'Bookmarked Jobs' },
+                ].map(({ to, label }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    rel="nofollow"
+                    onClick={() => setUserOpen(false)}
+                    className="flex items-center rounded-lg px-3 py-3 text-[13px] font-medium transition-colors min-h-[48px]"
+                    style={{ color: 'var(--text-2)' }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--surface-2)'; e.currentTarget.style.color = 'var(--text)' }}
+                    onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'var(--text-2)' }}
+                  >
+                    {label}
+                  </Link>
+                ))}
                 {isAdmin && (
                   <Link
                     to="/admin"
+                    rel="nofollow"
                     onClick={() => setUserOpen(false)}
-                    className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-semibold text-orange-400 hover:bg-orange-500/20 transition-colors"
+                    className="flex items-center justify-between rounded-lg px-3 py-3 text-[13px] font-semibold transition-colors min-h-[48px]"
+                    style={{ color: 'var(--brand-flame)' }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(249, 115, 22, 0.08)' }}
+                    onMouseLeave={e => { e.currentTarget.style.background = '' }}
                   >
                     <span>Admin Control Panel</span>
-                    <span className="h-2 w-2 rounded-full bg-orange-500 shadow-[0_0_6px_#f97316]" />
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ background: 'var(--brand-flame)', boxShadow: '0 0 6px var(--brand-flame)' }}
+                    />
                   </Link>
                 )}
-                <div className="my-1 h-px bg-white/10" />
+                <div className="my-1 h-px" style={{ background: 'var(--border)' }} />
                 <button
                   type="button"
-                  onClick={() => {
-                    setUserOpen(false)
-                    logout()
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                  onClick={() => { setUserOpen(false); logout() }}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[13px] font-medium transition-colors min-h-[48px]"
+                  style={{ color: 'var(--danger)' }}
+                  onMouseEnter={e => { e.currentTarget.style.background = 'var(--danger-bg)' }}
+                  onMouseLeave={e => { e.currentTarget.style.background = '' }}
                 >
+                  <LogOut size={14} />
                   Sign Out
                 </button>
               </div>
             )}
-          </div>
         </div>
-
       </div>
     </header>
   )

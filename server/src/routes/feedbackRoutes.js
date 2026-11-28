@@ -5,6 +5,7 @@
 import { Router } from 'express'
 import * as feedback from '../controllers/feedbackController.js'
 import { authRequired, requireRole } from '../middleware/auth.js'
+import { feedbackLimiter } from '../middleware/rateLimit.js'
 
 const router = Router()
 
@@ -14,7 +15,7 @@ const router = Router()
 const adminOnly = [authRequired, requireRole('admin', 'editor')]
 
 // Public route: submit feedback & suggestions
-router.post('/', feedback.submit)
+router.post('/', feedbackLimiter, feedback.submit)
 
 // Admin-only protected routes
 router.get('/stats', adminOnly, feedback.stats)

@@ -24,7 +24,16 @@ export const Feedback = defineFeedback(sequelize)
 export const PageView = definePageView(sequelize)
 export const Article = defineArticle(sequelize)
 
-export { JOB_KINDS, USER_ROLES, FEEDBACK_TYPES, FEEDBACK_STATUSES, NOW_PLAYING_ID, ARTICLE_CATEGORIES, ARTICLE_CATEGORY_LABELS, sequelize }
+export {
+  JOB_KINDS,
+  USER_ROLES,
+  FEEDBACK_TYPES,
+  FEEDBACK_STATUSES,
+  NOW_PLAYING_ID,
+  ARTICLE_CATEGORIES,
+  ARTICLE_CATEGORY_LABELS,
+  sequelize,
+}
 
 export const models = { Job, Category, Recruiter, Course, NowPlaying, User, Feedback, PageView, Article }
 
@@ -57,6 +66,36 @@ async function ensureMissingColumns() {
       await qi.addColumn('jobs', 'isArchived', { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false })
       console.log('  [migrate] Added column jobs.isArchived')
     }
+    if (!tableInfo.location) {
+      await qi.addColumn('jobs', 'location', { type: DataTypes.STRING(200), allowNull: true })
+    }
+    if (!tableInfo.advertisementNumber) {
+      await qi.addColumn('jobs', 'advertisementNumber', { type: DataTypes.STRING(100), allowNull: true })
+    }
+    if (!tableInfo.selectionProcess) {
+      await qi.addColumn('jobs', 'selectionProcess', { type: DataTypes.JSON, allowNull: true })
+    }
+    if (!tableInfo.applicationProcedure) {
+      await qi.addColumn('jobs', 'applicationProcedure', { type: DataTypes.JSON, allowNull: true })
+    }
+    if (!tableInfo.requiredDocuments) {
+      await qi.addColumn('jobs', 'requiredDocuments', { type: DataTypes.JSON, allowNull: true })
+    }
+    if (!tableInfo.importantInstructions) {
+      await qi.addColumn('jobs', 'importantInstructions', { type: DataTypes.JSON, allowNull: true })
+    }
+    if (!tableInfo.sourceUrl) {
+      await qi.addColumn('jobs', 'sourceUrl', { type: DataTypes.STRING(1000), allowNull: true })
+    }
+    if (!tableInfo.sourceType) {
+      await qi.addColumn('jobs', 'sourceType', { type: DataTypes.STRING(50), allowNull: true })
+    }
+    if (!tableInfo.verifiedAt) {
+      await qi.addColumn('jobs', 'verifiedAt', { type: DataTypes.DATE, allowNull: true })
+    }
+    if (!tableInfo.status) {
+      await qi.addColumn('jobs', 'status', { type: DataTypes.ENUM('draft', 'published'), allowNull: false, defaultValue: 'published' })
+    }
   } catch {
     // Table does not exist yet — sequelize.sync() will create it from scratch.
   }
@@ -73,7 +112,14 @@ export async function initDb({ sync = true, alter = true } = {}) {
   await sequelize.authenticate()
   if (sync) {
     await ensureMissingColumns()
-    await sequelize.sync({ alter })
+    console.log('[db] Starting sequelize.sync...')
+    try {
+      await sequelize.sync({ alter })
+      console.log('[db] sequelize.sync completed')
+    } catch (err) {
+      console.error('[db] sequelize.sync failed:', err.message)
+      throw err
+    }
   }
   return sequelize
 }

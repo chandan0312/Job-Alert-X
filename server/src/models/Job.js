@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Job — the core dataset (jobs, admit cards, results, answer keys, syllabus).
+// Job â€” the core dataset (jobs, admit cards, results, answer keys, syllabus).
 // ---------------------------------------------------------------------------
 // Column strategy: scalar columns for everything the API filters, searches or
 // sorts on; JSON columns for the nested, display-only structures
@@ -20,7 +20,7 @@ export default function defineJob(sequelize) {
     'Job',
     {
       // The human-readable slug from the frontend (e.g. "ssc-cgl-2024") is the
-      // primary key — the UI routes on it (/job/:id), so there is no separate
+      // primary key â€” the UI routes on it (/job/:id), so there is no separate
       // surrogate id to leak into responses.
       id: {
         type: DataTypes.STRING(120),
@@ -54,8 +54,8 @@ export default function defineJob(sequelize) {
       notificationPdfUrl: DataTypes.STRING(1000),
       officialWebsiteUrl: DataTypes.STRING(1000),
       eligibility: DataTypes.TEXT,
-      // Short label for card/list views (≤ 28 chars), e.g. "B.Tech / B.E", "Any Graduate".
-      // Full eligibility text is in `eligibility` above — shown only on the detail page.
+      // Short label for card/list views (â‰¤ 28 chars), e.g. "B.Tech / B.E", "Any Graduate".
+      // Full eligibility text is in `eligibility` above â€” shown only on the detail page.
       eligibilityShort: DataTypes.STRING(80),
 
       // Display strings, kept verbatim from the source notification rather than
@@ -81,25 +81,36 @@ export default function defineJob(sequelize) {
       posts: DataTypes.JSON, //          [{ name, total, eligibility }]
       links: DataTypes.JSON, //          [{ label, href, primary? }]
 
-      // Pay scale / salary — displayed on job detail page, important for E-E-A-T
-      // Stored as plain text, e.g. "Pay Level 4 (₹25,500 – ₹81,100) as per 7th CPC"
+      // Pay scale / salary â€” displayed on job detail page, important for E-E-A-T
+      // Stored as plain text, e.g. "Pay Level 4 (â‚¹25,500 â€“ â‚¹81,100) as per 7th CPC"
       salary: DataTypes.STRING(500),
 
-      // ---------------------------------------------------------------------------
-      // Archive / Expiry support
-      // ---------------------------------------------------------------------------
-      // ISO-8601 date string (YYYY-MM-DD) for the last date to apply / exam date.
-      // When this date is in the past the job is considered expired and is
-      // automatically excluded from homepage and active listing queries but is
-      // still accessible via /job/:id and the archive category page.
-      //
-      // Set by the admin when creating/editing a post. The server derives
-      // `isArchived` dynamically from this value at query time so we never need
-      // a background job to flip a flag.
       lastDateIso: DataTypes.DATEONLY, // YYYY-MM-DD  (nullable — means "no expiry")
 
       // Manual override: an admin can force-archive a post regardless of date.
       isArchived: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+
+      // Location / state or city for this posting (e.g. "All India", "Delhi")
+      location: DataTypes.STRING(200),
+
+      // --- Professional content structure fields ---
+      advertisementNumber: DataTypes.STRING(100),
+      selectionProcess: DataTypes.JSON, // [{ stage, description, weightage?, details? }]
+      applicationProcedure: DataTypes.JSON, // [{ step, title, description, url?, screenshot? }]
+      requiredDocuments: DataTypes.JSON, // [{ document, description, mandatory, format?, sizeLimit? }]
+      importantInstructions: DataTypes.JSON, // [{ instruction, category? }]
+
+      // Source verification metadata
+      sourceUrl: DataTypes.STRING(1000),
+      sourceType: DataTypes.STRING(50),
+      verifiedAt: DataTypes.DATE,
+
+      // Content quality status — only 'published' posts appear in sitemaps and public APIs
+      status: {
+        type: DataTypes.ENUM('draft', 'published'),
+        allowNull: false,
+        defaultValue: 'published',
+      },
     },
     {
       tableName: 'jobs',
@@ -111,6 +122,7 @@ export default function defineJob(sequelize) {
         { fields: ['createdAt'] },
         { fields: ['lastDateIso'] },
         { fields: ['isArchived'] },
+        { fields: ['verifiedAt'] },
       ],
     }
   )

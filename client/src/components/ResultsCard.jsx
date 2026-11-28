@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Award, ArrowRight, ArrowUpRight } from 'lucide-react'
 import BrandIcon from './BrandIcon.jsx'
 import { getJobsByKind } from '../services/api.js'
+import { Skeleton } from './Skeleton.jsx'
 
 export default function ResultsCard({ viewAllTo = '/latest/result' }) {
   const [results, setResults] = useState(null)
@@ -16,7 +17,7 @@ export default function ResultsCard({ viewAllTo = '/latest/result' }) {
   }, [])
 
   return (
-    <section className="card overflow-hidden">
+    <section className="card overflow-hidden transition-shadow duration-200 hover:shadow-md will-change-transform">
       {/* ── Card Header ── */}
       <div className="flex items-center justify-between border-b border-hairline px-4 py-3 bg-subtle/50 text-ink">
         <div className="flex items-center gap-2">
@@ -36,8 +37,10 @@ export default function ResultsCard({ viewAllTo = '/latest/result' }) {
 
       {/* ── Content ── */}
       {results === null ? (
-        <div className="flex h-32 items-center justify-center text-[13px] text-ink-muted">
-          Loading…
+        <div className="divide-y divide-hairline" aria-hidden="true">
+          {[1, 2, 3].map((i) => (
+            <Skeleton.ListItem key={i} withIcon={true} lines={2} className="p-3.5" />
+          ))}
         </div>
       ) : results.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
@@ -65,8 +68,8 @@ export default function ResultsCard({ viewAllTo = '/latest/result' }) {
                   <td className="py-3 pl-4 pr-2 align-middle">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <BrandIcon
-                        icon={res.logo.icon}
-                        color={res.logo.color}
+                        icon={res.logo?.icon || 'award'}
+                        color={res.logo?.color || '#10b981'}
                         size={30}
                         square
                         className="shrink-0"
@@ -94,7 +97,7 @@ export default function ResultsCard({ viewAllTo = '/latest/result' }) {
                   <td className="py-2.5 pr-3.5 pl-1 text-right align-middle whitespace-nowrap">
                     <Link
                       to={`/job/${res.id}`}
-                      className="btn-primary-sm"
+                      className="btn-primary-sm transition-transform duration-150 active:scale-95"
                       aria-label={`View result for ${res.title}`}
                     >
                       View

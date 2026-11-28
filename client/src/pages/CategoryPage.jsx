@@ -4,7 +4,8 @@ import { Layers, Search } from 'lucide-react'
 import BrandIcon from '../components/BrandIcon.jsx'
 import RecentJobsTable from '../components/RecentJobsTable.jsx'
 import SEOHead from '../components/SEOHead.jsx'
-import { getJobsByCategory, getJobsByKind, getKindLabel, getCategories } from '../services/api.js'
+import { Skeleton } from '../components/Skeleton.jsx'
+import { getJobsByCategory, getJobsByKind, getKindLabel, getCategories, getArchivedJobs } from '../services/api.js'
 
 // Static kind labels used for facet chips (matches server /api/kinds)
 const KIND_LABELS = {
@@ -33,10 +34,11 @@ function Chip({ active, onClick, children }) {
 
 export default function CategoryPage() {
   const { slug, kind } = useParams()
+  const isArchive = slug === 'archive'
   const mode = slug ? 'category' : 'kind'
 
   const [jobs, setJobs] = useState(null)
-  const [filter, setFilter] = useState(mode === 'category' ? 'job' : 'all')
+  const [filter, setFilter] = useState(isArchive ? 'all' : mode === 'category' ? 'job' : 'all')
   const [search, setSearch] = useState('')
   const [categories, setCategories] = useState([])
 
@@ -52,24 +54,44 @@ export default function CategoryPage() {
   useEffect(() => {
     let active = true
     setJobs(null)
-    setFilter(mode === 'category' ? 'job' : 'all')
+    setFilter(isArchive ? 'all' : mode === 'category' ? 'job' : 'all')
     setSearch('')
-    const load = mode === 'category' ? getJobsByCategory(slug, undefined, 'all') : getJobsByKind(kind)
+    const load = isArchive
+      ? getArchivedJobs()
+      : mode === 'category'
+      ? getJobsByCategory(slug, undefined, 'all')
+      : getJobsByKind(kind)
     load
       .then((data) => active && setJobs(data || []))
       .catch(() => active && setJobs([]))
     return () => {
       active = false
     }
-  }, [slug, kind, mode])
+  }, [slug, kind, mode, isArchive])
 
   const category = categories.find((c) => c.slug === slug)
 
   // Header content
-  const heading =
-    mode === 'category'
-      ? { title: category?.name || slug?.toUpperCase(), subtitle: category?.fullName || 'Latest notifications in this category', icon: category?.icon, color: category?.color || '#5558e6' }
-      : { title: KIND_LABELS[kind] || 'Latest Posts', subtitle: 'Freshly published notifications across all departments', icon: null, color: '#5558e6' }
+  const heading = isArchive
+    ? {
+        title: 'Archived Jobs (Last Date Over)',
+        subtitle: 'Government recruitment notifications whose application last date has expired',
+        icon: 'archive',
+        color: '#ef4444',
+      }
+    : mode === 'category'
+    ? {
+        title: category?.name || slug?.toUpperCase(),
+        subtitle: category?.fullName || 'Latest notifications in this category',
+        icon: category?.icon,
+        color: category?.color || '#5558e6',
+      }
+    : {
+        title: KIND_LABELS[kind] || 'Latest Posts',
+        subtitle: 'Freshly published notifications across all departments',
+        icon: null,
+        color: '#5558e6',
+      }
 
   // Sub-filter facet: in category mode we filter by kind; in kind mode by category.
   const facets = useMemo(() => {
@@ -126,6 +148,20 @@ export default function CategoryPage() {
     ],
   }
 
+  // ItemList schema for job listings (helps Google understand the collection)
+  const itemListSchema = jobs && jobs.length > 0 ? {
+    '@type': 'ItemList',
+    itemListElement: jobs.slice(0, 50).map((job, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': job.kind === 'job' ? 'JobPosting' : 'Article',
+        name: job.title,
+        url: `https://jobalertx.com/job/${job.id}`,
+      },
+    })),
+  } : null
+
   // Per-category keyword maps using high-volume, low-difficulty keywords from SEO data
   const CATEGORY_KEYWORD_MAP = {
     ssc: 'free job alert ssc, ssc cgl recruitment 2026, ssc chsl 2026, ssc mts 2026, govt job notification 2026, new vacancy 2026, 12th pass govt job, central govt jobs, latest govt jobs, free job alert 2026, sarkari job alert, job alert x',
@@ -167,14 +203,14 @@ export default function CategoryPage() {
     <div className="animate-fade-in space-y-6">
       <SEOHead
         title={mode === 'category'
-          ? `${heading.title} Jobs 2026 — Free Job Alert, New Vacancy & Recruitment Notification`
-          : `${heading.title} 2026 — Free Job Alert, Latest Govt Notifications`}
+          ? `${heading.title} Jobs 2026 — Job Alert X, New Vacancy & Recruitment Notification`
+          : `${heading.title} 2026 — Job Alert X, Latest Govt Notifications`}
         description={mode === 'category'
-          ? `Free Job Alert — Latest ${heading.title} recruitment 2026, new vacancy notifications, online application form, admit card, result and answer key. Get instant govt job notification 2026 on Job Alert X.`
-          : `Latest ${heading.title} 2026 — Free job alert for all govt exam notifications, download links, eligibility details and important dates on Job Alert X.`}
+          ? `Job Alert X — Latest ${heading.title} recruitment 2026, new vacancy notifications, online application form, admit card, result and answer key. Get instant govt job notification 2026 on Job Alert X.`
+          : `Latest ${heading.title} 2026 — Job Alert X for all govt exam notifications, download links, eligibility details and important dates on Job Alert X.`}
         keywords={categoryKeywords}
         canonical={`https://jobalertx.com/${mode === 'category' ? `category/${slug}` : `latest/${kind}`}`}
-        jsonLd={[categoryBreadcrumbs]}
+        jsonLd={[categoryBreadcrumbs, ...(itemListSchema ? [itemListSchema] : [])]}
       />
 
       {/* Header */}
@@ -227,7 +263,7 @@ export default function CategoryPage() {
 
       {/* Results in Professional Tabular Format */}
       {jobs === null ? (
-        <div className="flex h-48 items-center justify-center text-[14px] text-ink-muted">Loading posts…</div>
+        <Skeleton.Table rows={5} cols={3} />
       ) : visible.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-hairline bg-subtle/40 py-16 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-600/15 dark:text-brand-300">

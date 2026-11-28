@@ -3,6 +3,29 @@ import React, { useMemo } from 'react'
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
 /**
+ * Generate responsive image srcset for different screen densities
+ */
+function generateSrcSet(baseSrc) {
+  // For uploaded images, we can't generate multiple sizes server-side without processing
+  // But we can provide the original with density descriptors for high-DPI screens
+  // In production, you'd use an image CDN or build-time processing for true responsive images
+  if (baseSrc.startsWith('http') || baseSrc.startsWith('/uploads/')) {
+    // Return original for 1x and 2x (browser will use same image but this helps with caching)
+    return `${baseSrc} 1x, ${baseSrc} 2x`
+  }
+  return ''
+}
+
+/**
+ * Convert image URL to WebP/AVIF if supported via image CDN or accept header
+ * This is a placeholder - in production you'd use a proper image optimization service
+ */
+function getOptimizedImageUrl(src, format) {
+  // For now, return original - would be replaced with actual image optimization pipeline
+  return src
+}
+
+/**
  * Clean & sanitize HTML string while enhancing tables, images, links and callouts.
  * Strips executable scripts, event handlers, and unsafe protocols.
  */
@@ -70,14 +93,41 @@ function sanitizeAndFormatHtml(rawHtml) {
     })
 
     // 4. Format and enhance <img> elements
-    doc.querySelectorAll('img').forEach((img) => {
+    doc.querySelectorAll('img').forEach((img, index) => {
       let src = img.getAttribute('src') || ''
       if (src.startsWith('/uploads/')) {
         src = `${API_BASE}${src}`
         img.setAttribute('src', src)
       }
+
+      // Add responsive srcset for high-DPI displays
+      const srcset = generateSrcSet(src)
+      if (srcset) {
+        img.setAttribute('srcset', srcset)
+      }
+
+      // Add width/height to prevent CLS (Cumulative Layout Shift)
+      // We don't have actual dimensions, but we can add placeholder attributes
+      // that will be replaced by the browser once the image loads
+      if (!img.getAttribute('width')) {
+        img.setAttribute('width', '800')  // Reasonable default, will be overridden by CSS max-w-full
+      }
+      if (!img.getAttribute('height')) {
+        img.setAttribute('height', '450')  // 16:9 aspect ratio default
+      }
+
+      // For the first image (likely LCP), add fetchpriority="high"
+      if (index === 0) {
+        img.setAttribute('fetchpriority', 'high')
+      }
+
+      // Add decoding="async" for non-critical images
+      if (index > 0) {
+        img.setAttribute('decoding', 'async')
+      }
+
       img.classList.add('max-w-full', 'h-auto', 'rounded-xl', 'border', 'border-hairline', 'shadow-sm', 'my-3', 'mx-auto', 'block')
-      img.setAttribute('loading', 'lazy')
+      img.setAttribute('loading', index === 0 ? 'eager' : 'lazy')  // First image eager, rest lazy
       if (!img.getAttribute('alt')) {
         img.setAttribute('alt', 'Notification detail image')
       }

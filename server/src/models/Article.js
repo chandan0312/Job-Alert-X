@@ -16,6 +16,13 @@ export const ARTICLE_CATEGORIES = [
   'current-affairs',
   'interview-tips',
   'success-stories',
+  'job-guide',
+  'how-to-apply',
+  'how-to-download',
+  'strategy',
+  'syllabus',
+  'result',
+  'documentation',
   'general',
 ]
 
@@ -27,6 +34,13 @@ export const ARTICLE_CATEGORY_LABELS = {
   'current-affairs': 'Current Affairs',
   'interview-tips': 'Interview Tips',
   'success-stories': 'Success Stories',
+  'job-guide': 'Job & Career Guides',
+  'how-to-apply': 'How to Apply',
+  'how-to-download': 'How to Download',
+  strategy: 'Exam Strategy & Tips',
+  syllabus: 'Syllabus Breakdown',
+  result: 'Results & Cut-off',
+  documentation: 'Document Verification',
   general: 'General',
 }
 
@@ -73,6 +87,11 @@ export default function defineArticle(sequelize) {
         allowNull: false,
         defaultValue: 'Job Alert X Team',
       },
+      authorRole: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+        defaultValue: 'Recruitment & Career Expert',
+      },
       // Estimated read time in minutes
       readTime: {
         type: DataTypes.INTEGER,
@@ -89,6 +108,15 @@ export default function defineArticle(sequelize) {
       metaTitle: DataTypes.STRING(200),
       metaDescription: DataTypes.STRING(500),
       metaKeywords: DataTypes.TEXT,
+
+      // Source verification metadata
+      sourceUrl: DataTypes.STRING(1000),
+      sourceType: {
+        type: DataTypes.STRING(100),
+        allowNull: true,
+        defaultValue: 'original',
+      },
+      verifiedAt: DataTypes.DATE,
     },
     {
       tableName: 'articles',
