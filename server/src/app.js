@@ -24,6 +24,10 @@ export function createApp() {
 
   app.disable('x-powered-by')
 
+  // Trust the first reverse proxy hop (Hostinger / Nginx / Cloudflare) so
+  // `req.ip` and `express-rate-limit` accurately read `X-Forwarded-For`.
+  app.set('trust proxy', 1)
+
   // Helmet + CSP + Permissions-Policy (must run before other middleware so
   // the security headers are set on every response, including errors)
   securityHeaders(app)

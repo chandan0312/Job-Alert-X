@@ -123,10 +123,11 @@ export const list = asyncHandler(async (req, res) => {
  *  Excludes jobs whose application last date has passed.
  */
 export const trending = asyncHandler(async (req, res) => {
+  const requestedLimit = parseLimit(req.query.limit, 6)
   let rows = await Job.findAll({
     where: { featured: true, kind: 'job', status: 'published', category: { [Op.ne]: 'archive' }, ...notArchivedClause() },
     order: NEWEST_FIRST,
-    limit: parseLimit(req.query.limit, undefined),
+    limit: req.query.limit ? requestedLimit : undefined,
   })
   // Filter out expired jobs (last date has passed)
   const now = new Date()
@@ -135,21 +136,28 @@ export const trending = asyncHandler(async (req, res) => {
     const lastDate = getLastDateFromJob(row)
     return !lastDate || lastDate >= now
   })
-  if (activeRows.length === 0) {
-    rows = await Job.findAll({
-      where: { kind: 'job', status: 'published', category: { [Op.ne]: 'archive' }, ...notArchivedClause() },
-      order: NEWEST_FIRST,
-      limit: parseLimit(req.query.limit, 6),
-    })
-    // Also filter expired jobs from fallback
-    const filteredRows = rows.filter((row) => {
-      const lastDate = getLastDateFromJob(row)
-      return !lastDate || lastDate >= now
-    })
-    res.json(serialize(filteredRows))
-  } else {
-    res.json(serialize(activeRows))
+  if (activeRows.length > 0) {
+    return res.json(serialize(activeRows))
   }
+
+  // Fallback to latest non-archived jobs if no featured active jobs exist
+  const fallbackRows = await Job.findAll({
+    where: { kind: 'job', status: 'published', category: { [Op.ne]: 'archive' }, ...notArchivedClause() },
+    order: NEWEST_FIRST,
+    limit: Math.max(requestedLimit * 5, 30),
+  })
+  const filteredFallback = fallbackRows.filter((row) => {
+    const lastDate = getLastDateFromJob(row)
+    return !lastDate || lastDate >= now
+  })
+
+  if (filteredFallback.length > 0) {
+    return res.json(serialize(filteredFallback.slice(0, requestedLimit)))
+  }
+
+  // Final fallback: return latest non-archived jobs (respecting lastDateIso/isArchived)
+  const finalRows = rows.length > 0 ? rows : fallbackRows
+  res.json(serialize(finalRows.slice(0, requestedLimit)))
 })
 
 /** GET /api/jobs/ticker — posts displayed in the moving header marquee ticker.
