@@ -20,7 +20,7 @@ const BASE_URL = 'https://jobalertx.com';
 const XHTML_NS = 'xmlns:xhtml="http://www.w3.org/1999/xhtml"';
 
 const KINDS = [
-  { kind: 'job', file: 'sitemap-jobs.xml', changefreq: 'weekly', priority: '0.90', excludeExpired: true },
+  { kind: 'job', file: 'sitemap-jobs.xml', changefreq: 'weekly', priority: '0.90' },
   { kind: 'admit-card', file: 'sitemap-admit-cards.xml', changefreq: 'daily', priority: '0.85' },
   { kind: 'result', file: 'sitemap-results.xml', changefreq: 'daily', priority: '0.85' },
   { kind: 'answer-key', file: 'sitemap-answer-keys.xml', changefreq: 'weekly', priority: '0.80' },
@@ -166,14 +166,16 @@ async function run() {
       // Special handling for archive category: filter by category='archive', not kind
       if (item.categoryOnly) {
         posts = await Job.findAll({
-          where: { category: 'archive' },
+          where: { category: 'archive', status: 'published', isArchived: true },
           attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category'],
           order: [['updatedAt', 'DESC']],
         });
       } else {
         posts = await Job.findAll({
-          where: { kind: item.kind },
-          attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category'],
+          // Only published, non-archived posts reach a sitemap — drafts and
+          // manually archived items are excluded so crawlers never see them.
+          where: { kind: item.kind, status: 'published', isArchived: false },
+          attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category', 'lastDateIso'],
           order: [['updatedAt', 'DESC']],
         });
       }
@@ -188,16 +190,19 @@ async function run() {
       });
 
       // Filter out expired jobs and jobs in archive category from main sitemap (not from archive sitemap)
-      if (item.excludeExpired) {
+      if (!item.categoryOnly) {
         const beforeCount = validPosts.length;
         validPosts = validPosts.filter((p) => {
           // Exclude jobs that are already in the archive category
           if (p.category === 'archive') return false;
+          // lastDateIso column check (authoritative, indexed)
+          if (p.lastDateIso && String(p.lastDateIso).slice(0, 10) < today) return false;
+          // Fallback: dates parsed from the notification's importantDates
           const lastDate = getLastDateFromJob(p);
           return !lastDate || lastDate >= now;
         });
         const filteredCount = beforeCount - validPosts.length;
-        console.log(`[sitemaps] Filtered out ${filteredCount} expired/archived jobs from sitemap-jobs.xml`);
+        console.log(`[sitemaps] Filtered out ${filteredCount} expired/archived posts from ${item.file}`);
       }
 
       const entries = validPosts.map((p) =>

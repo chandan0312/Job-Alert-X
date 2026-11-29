@@ -42,7 +42,12 @@ function buildSitemap(urlEntries) {
 async function generateKindSitemap(res, kind, changefreq, priority) {
   try {
     const posts = await Job.findAll({
-      where: { kind, status: 'published' },
+      where: {
+        kind,
+        status: 'published',
+        isArchived: false,
+        [Op.or]: [{ lastDateIso: null }, { lastDateIso: { [Op.gte]: new Date().toISOString().slice(0, 10) } }],
+      },
       attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl'],
       order: [['updatedAt', 'DESC']],
     })

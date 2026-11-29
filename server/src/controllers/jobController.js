@@ -46,6 +46,21 @@ function notArchivedClause(showArchived = false) {
   }
 }
 
+/**
+ * Computes whether a single job row is expired (archived, or its application
+ * last date has passed). Exposed to the API as `expired: true` so the
+ * frontend can noindex dead pages without duplicating expiry logic.
+ */
+export function isExpiredJob(row) {
+  if (!row) return false
+  if (row.isArchived || row.category === 'archive') return true
+  if (row.lastDateIso) {
+    const today = new Date().toISOString().slice(0, 10)
+    if (String(row.lastDateIso).slice(0, 10) < today) return true
+  }
+  return false
+}
+
 /** Parse and clamp a `?limit=` value. Returns undefined when absent. */
 function parseLimit(raw, fallback) {
   if (raw === undefined || raw === '') return fallback
@@ -243,7 +258,10 @@ export const search = asyncHandler(async (req, res) => {
 export const byId = asyncHandler(async (req, res) => {
   const job = await Job.findByPk(req.params.id)
   if (!job) throw notFoundError(`No post found with id "${req.params.id}"`)
-  res.json(serialize(job))
+  const serialized = serialize(job)
+  // Signal expiration to the client so it can noindex dead pages.
+  serialized.expired = isExpiredJob(job)
+  res.json(serialized)
 })
 
 /**

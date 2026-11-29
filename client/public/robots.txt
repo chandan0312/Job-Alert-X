@@ -1,12 +1,22 @@
 # robots.txt — Job Alert X (https://jobalertx.com)
-# Updated: 2026-11-15
-#
-# Default behaviour is Allow, so we only list paths that must NOT be crawled.
-# No Crawl-delay: the directive is deprecated and a 10s delay would throttle
-# Googlebot to ~6 requests/minute, suppressing reach for no benefit.
-# No Host directive: it is Apache-only and ignored by Googlebot.
+# Updated: 2026-11-29
 
 User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
 Allow: /
 
 User-agent: *

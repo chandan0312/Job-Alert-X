@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -41,6 +41,17 @@ function safeDate(val) {
   if (!val) return null
   const d = new Date(val)
   return isNaN(d.getTime()) ? null : d
+}
+
+/** Extract a salary min/max range from free-text pay scales (e.g. "₹25,500 – ₹81,100"). */
+function salaryRange(text) {
+  if (!text) return null
+  const found = text.match(/\d[\d,]{2,9}/g)
+  if (!found) return null
+  const nums = found.map((n) => Number(n.replace(/,/g, ''))).filter((n) => !Number.isNaN(n) && n > 0)
+  if (nums.length === 0) return null
+  const sample = nums.slice(0, 2)
+  return { minValue: Math.min(...sample), maxValue: Math.max(...sample) }
 }
 
 /** Format ISO date string to human-readable DD Mon YYYY */
@@ -172,13 +183,40 @@ export default function JobDetails() {
   // Determine primary action URL (either applyUrl or the primary link)
   const primaryActionUrl = job.applyUrl || job.links?.find((l) => l.primary && l.href && l.href !== '#')?.href
 
+  // Expiration detection — server-authoritative flag with client-side fallback
+  const isExpired = useMemo(() => {
+    if (job.expired) return true
+    if (job.isArchived || job.category === 'archive') return true
+    if (job.lastDateIso) {
+      const today = new Date().toISOString().slice(0, 10)
+      if (String(job.lastDateIso).slice(0, 10) < today) return true
+    }
+    const lastDateEntry = job.importantDates?.find(
+      (d) => d.label?.toLowerCase().includes('last') || d.label?.toLowerCase().includes('close') || d.label?.toLowerCase().includes('end')
+    )
+    if (lastDateEntry?.value) {
+      const d = safeDate(lastDateEntry.value)
+      if (d) {
+        d.setHours(23, 59, 59, 999)
+        if (d < new Date()) return true
+      }
+    }
+    return false
+  }, [job])
+
   // Find expiration date from important dates if present (only use actual dates from official notification)
   const lastDateEntry = job.importantDates?.find(
     (d) => d.label?.toLowerCase().includes('last') || d.label?.toLowerCase().includes('close')
   )
-  const parsedLastDate = lastDateEntry?.value ? safeDate(lastDateEntry.value) : null
-  // Only include validThrough when we have a real last date from official source - no fabricated dates
-  const validThroughDate = parsedLastDate ? parsedLastDate.toISOString().split('T')[0] : undefined
+  const parsedLastDate = job.lastDateIso ? safeDate(job.lastDateIso) : (lastDateEntry?.value ? safeDate(lastDateEntry.value) : null)
+  // validThrough: prefer the real last date from the notification. When a
+  // recruitment post has no stated deadline, Google's Jobs rich results still
+  // require a future validThrough — fall back to ~120 days from posting.
+  const validThroughDate = parsedLastDate
+    ? parsedLastDate.toISOString().split('T')[0]
+    : job.kind === 'job'
+      ? (() => { const d = new Date(); d.setDate(d.getDate() + 120); return d.toISOString().split('T')[0] })()
+      : undefined
 
   // ── Structured Data ────────────────────────────────────────────────────────
   // JobPosting schema is ONLY valid for actual job recruitment posts.
@@ -217,11 +255,25 @@ export default function JobDetails() {
         },
         jobLocation: {
           '@type': 'Place',
-          address: {
-            '@type': 'PostalAddress',
-            addressCountry: 'IN',
-          },
+          ...(job.location && job.location.trim()
+            ? {
+                name: job.location.trim() === 'remote' || job.location.trim().toLowerCase() === 'remote'
+                  ? 'Remote (All India)'
+                  : job.location.trim(),
+                address: {
+                  '@type': 'PostalAddress',
+                  addressLocality: job.location.trim().toLowerCase() === 'remote' ? undefined : job.location.trim(),
+                  addressCountry: 'IN',
+                },
+              }
+            : {
+                address: {
+                  '@type': 'PostalAddress',
+                  addressCountry: 'IN',
+                },
+              }),
         },
+        ...(job.salary ? { baseSalary: { '@type': 'MonetaryAmount', currency: 'INR', ...(salaryRange(job.salary) || {}) } } : {}),
         totalJobOpenings: Number(job.vacancies) || undefined,
       }
     : {
@@ -334,20 +386,41 @@ export default function JobDetails() {
 
   const allSchemas = [mainSchema, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])]
 
+  // Location-aware meta title + H1: "[Job Title] in [Location] | Job Alert X"
+  const locationLabel = typeof job.location === 'string' && job.location.trim() && job.location.trim().toLowerCase() !== 'all india'
+    ? job.location.trim()
+    : null
+  const pageTitle = locationLabel ? `${job.title} in ${locationLabel}` : job.title
+
   const keywords = `${job.title}, ${job.org}, ${job.orgShort || ''}, ${category?.name || ''} recruitment 2026, free job alert 2026, government job vacancy 2026, new vacancy 2026, govt job notification 2026, online application form, sarkari result, admit card, latest notification, sarkari naukri, latest govt jobs, job alert x`
 
   return (
     <div className="animate-fade-in">
       <SEOHead
-        title={`${job.title} — ${job.org}`}
-        description={`${job.title} ${job.kind === 'job' ? 'recruitment' : ''} by ${job.org}. ${job.vacancies ? `Total vacancies: ${Number(job.vacancies).toLocaleString('en-IN')}. ` : ''}Eligibility: ${job.eligibilityShort || 'Check Details'}. Download notification PDF, admit card, results and answer keys on Job Alert X.`}
+        title={`${pageTitle} — ${job.org}`}
+        description={`${job.title} ${job.kind === 'job' ? 'recruitment' : ''} by ${job.org}${locationLabel ? ` in ${locationLabel}` : ''}. ${job.vacancies ? `Total vacancies: ${Number(job.vacancies).toLocaleString('en-IN')}. ` : ''}Eligibility: ${job.eligibilityShort || 'Check Details'}. Download notification PDF, admit card, results and answer keys on Job Alert X.`}
         keywords={keywords}
         canonical={pageUrl}
         ogType={job.kind === 'job' ? 'website' : 'article'}
         jsonLd={allSchemas}
+        noIndex={isExpired}
         datePublished={datePostedIso}
         dateModified={updatedAtIso}
       />
+
+      {isExpired && (
+        <div className="card mb-4 border-amber-500/30 bg-amber-500/10 p-4 text-center">
+          <p className="text-[14px] font-bold text-amber-800 dark:text-amber-200">
+            This position has been filled.
+          </p>
+          <p className="mt-1 text-[13px] text-amber-700/80 dark:text-amber-300/80">
+            The application deadline for {job.title} has passed.
+          </p>
+          <Link to={`/category/${job.category}`} className="mt-3 inline-block text-xs font-semibold text-brand-600 hover:underline">
+            View active vacancies in this category
+          </Link>
+        </div>
+      )}
 
       {/* Breadcrumb */}
       <nav className="mb-4 flex flex-wrap items-center gap-1 text-[12.5px] text-ink-faint">
@@ -376,7 +449,7 @@ export default function JobDetails() {
                   {getKindLabel(job.kind)}
                 </span>
                 <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-ink">
-                  {job.title}
+                  {pageTitle}
                 </h1>
                 <p className="mt-1 text-[14px] text-ink-muted">{job.org}</p>
               </div>

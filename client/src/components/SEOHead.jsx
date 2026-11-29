@@ -13,8 +13,21 @@
 import { useEffect } from 'react'
 
 const SITE_NAME = 'Job Alert X'
+const SITE_ORIGIN = 'https://jobalertx.com'
 const DEFAULT_DESCRIPTION =
   'Job Alert X — India\'s Government Jobs Portal. Latest sarkari naukri, SSC, UPSC, Railway, Banking jobs, admit cards, results, answer keys and syllabus updates 2026.'
+
+/**
+ * Self-referencing canonical derived from the current route, so every
+ * indexable page always serves a clean canonical even when a page forgets
+ * to pass one. Query strings are stripped; noindex pages are left without
+ * a canonical (canonical + noindex conflict).
+ */
+function selfReferencingCanonical(noIndex) {
+  if (typeof window === 'undefined' || noIndex) return null
+  const path = window.location.pathname
+  return `${SITE_ORIGIN}${path === '/' ? '' : path}`
+}
 
 /**
  * @param {object} props
@@ -47,6 +60,9 @@ export default function SEOHead({
       ? `${title} | ${SITE_NAME}`
       : `${SITE_NAME} — Latest Govt Jobs, Sarkari Naukri, Admit Card & Result`
     document.title = fullTitle
+
+    // Self-referencing canonical fallback (indexable pages only)
+    const effectiveCanonical = canonical || selfReferencingCanonical(noIndex)
 
     // ── Helper: set or create a meta tag ────────────────────────────────────
     const setMeta = (attr, key, content) => {
@@ -81,7 +97,7 @@ export default function SEOHead({
     setMeta('property', 'og:type', ogType)
     setMeta('property', 'og:site_name', SITE_NAME)
     setMeta('property', 'og:locale', 'en_IN')
-    if (canonical) setMeta('property', 'og:url', canonical)
+    if (effectiveCanonical) setMeta('property', 'og:url', effectiveCanonical)
     if (ogImage) setMeta('property', 'og:image', ogImage)
 
     // ── Twitter Card ─────────────────────────────────────────────────────────
@@ -94,17 +110,18 @@ export default function SEOHead({
     if (datePublished) setMeta('property', 'article:published_time', datePublished)
     if (dateModified) setMeta('property', 'article:modified_time', dateModified)
 
-    // ── Canonical ────────────────────────────────────────────────────────────
+    // ── Canonical (self-referencing fallback for indexable pages) ────────────
     let canonicalEl = document.querySelector('link[rel="canonical"]')
-    if (canonical) {
+    if (effectiveCanonical) {
       if (!canonicalEl) {
         canonicalEl = document.createElement('link')
         canonicalEl.setAttribute('rel', 'canonical')
         document.head.appendChild(canonicalEl)
       }
-      canonicalEl.setAttribute('href', canonical)
-    } else if (canonicalEl) {
-      // No canonical specified for this page — remove any stale one
+      canonicalEl.setAttribute('href', effectiveCanonical)
+    } else if (canonicalEl && !noIndex) {
+      // Only indexable pages without a canonical (noindex pages keep it
+      // removed — noindex + canonical is contradictory).
       canonicalEl.remove()
     }
 

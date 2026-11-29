@@ -87,35 +87,8 @@ export default function Home() {
     return () => { active = false }
   }, [])
 
-  const homeSchemas = [
-    {
-      '@type': 'WebSite',
-      name: 'Job Alert X',
-      url: 'https://jobalertx.com/',
-      description: 'Job Alert X 2026 — India\'s #1 Govt Jobs Notification, Sarkari Naukri & Sarkari Result Portal. Latest government job vacancy 2026 across SSC, Railway, Banking, Police, UPSC.',
-    },
-    {
-      '@type': 'Organization',
-      name: 'Job Alert X',
-      url: 'https://jobalertx.com/',
-      logo: 'https://jobalertx.com/favicon.svg',
-      description: "Job Alert X is India's free government job notification portal covering SSC, UPSC, Railway, Banking, Defence, Police, Teaching and State PSC recruitment notifications, admit cards, results, answer keys, and syllabus.",
-      contactPoint: {
-        '@type': 'ContactPoint',
-        email: 'jobalertx365@gmail.com',
-        telephone: '+91-8789862771',
-        contactType: 'customer support',
-        areaServed: 'IN',
-        availableLanguage: ['English', 'Hindi'],
-      },
-      sameAs: [
-        'https://t.me/jobalertx',
-        'https://youtube.com/@jobalertx',
-        'https://twitter.com/jobalertx',
-      ],
-    },
-  ]
-
+  // WebSite + Organization JSON-LD ships in index.html (static, first-paint)
+  // so it is present on every route without a per-page copy here.
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_336px]">
       <SEOHead
@@ -123,7 +96,6 @@ export default function Home() {
         description="Job Alert X 2026 — Get latest government job vacancy 2026, new recruitment notifications, online application forms, admit cards, results and answer keys for SSC, Railway RRB, Banking IBPS SBI, Police, Defence, UPSC across all states of India."
         keywords="free job alert, free job alert 2026, government job vacancy 2026, new job vacancy 2026, govt job notification 2026, latest govt jobs, latest notification, job notification 2026, new vacancy 2026, govt jobs 2026, sarkari job alert, govt job alert, central govt jobs, latest job notification, free job alert odisha, free job alert punjab, free job alert bihar, free job alert rajasthan, free job alert hp, free job alert cg, free job alert jharkhand, free job alert mp, sarkari naukri, sarkari result 2026, admit card 2026, answer key, 12th pass govt job, forest guard recruitment 2026, free job alert ssc, free job alert railway, defence job alert, nursing job alert, job alert x"
         canonical="https://jobalertx.com/"
-        jsonLd={homeSchemas}
       />
 
       {/* Main column */}
