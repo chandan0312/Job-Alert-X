@@ -50,6 +50,10 @@ function notArchivedClause(showArchived = false) {
  * Computes whether a single job row is expired (archived, or its application
  * last date has passed). Exposed to the API as `expired: true` so the
  * frontend can noindex dead pages without duplicating expiry logic.
+ *
+ * Date source of truth: the `lastDateIso` column when present, plus the
+ * notification's JSON `importantDates` (via `getLastDateFromJob`) for actual
+ * jobs — most imported rows carry their deadline only in JSON.
  */
 export function isExpiredJob(row) {
   if (!row) return false
@@ -58,7 +62,42 @@ export function isExpiredJob(row) {
     const today = new Date().toISOString().slice(0, 10)
     if (String(row.lastDateIso).slice(0, 10) < today) return true
   }
+  // Only real job notifications have a meaningful application deadline;
+  // admit-card / result / answer-key / syllabus posts never "expire" this way.
+  if (!row.kind || row.kind === 'job') {
+    const lastDate = getLastDateFromJob(row)
+    if (lastDate) {
+      const now = new Date()
+      now.setHours(0, 0, 0, 0)
+      if (lastDate < now) return true
+    }
+  }
   return false
+}
+
+/**
+ * A post is "active" when it is not expired/archived. Used to feed only
+ * live posts into the hero carousel and header ticker.
+ */
+export function isActiveJob(row) {
+  return !isExpiredJob(row)
+}
+
+/**
+ * Stable-partitions `rows` (plain serialized objects) so active posts come
+ * first and expired posts sink to the end, preserving the original
+ * (newest-first) order inside each group. Stamps each row with an
+ * `expired` boolean for client-side handling.
+ */
+function activeFirst(rows) {
+  const active = []
+  const expired = []
+  for (const row of rows) {
+    const isExpired = isExpiredJob(row)
+    row.expired = isExpired
+    ;(isExpired ? expired : active).push(row)
+  }
+  return [...active, ...expired]
 }
 
 /** Parse and clamp a `?limit=` value. Returns undefined when absent. */
@@ -89,21 +128,53 @@ function searchClause(query) {
 }
 
 /**
+ * Fetch `where`-matching posts (which already carries the public exclusions)
+ * and return them ordered "active first, old at the end". The window is sized
+ * as a multiple of `limit` so that, when a page is requested, active posts
+ * are preferred and expired posts only backfill unused slots. Expiry is
+ * judged in JS via `isExpiredJob` because the authoritative last date usually
+ * lives in the JSON `importantDates` column, not `lastDateIso`.
+ */
+async function activeFirstList(where, limit) {
+  const windowSize = limit ? Math.max(limit * 5, 50) : undefined
+  const rows = await Job.findAll({ where, order: NEWEST_FIRST, limit: windowSize })
+
+  const active = []
+  const expired = []
+  for (const row of rows) {
+    ;(isExpiredJob(row) ? expired : active).push(row)
+  }
+
+  if (!limit) return [...active, ...expired]
+  return [...active, ...expired].slice(0, limit)
+}
+
+/**
  * GET /api/jobs
  * Query: ?category= &kind= &featured= &q= &limit= &offset= &archived=
+ *
+ * Without `offset` (front-end listing): returns active posts first and old
+ * (last-date-passed) posts at the end, up to `limit`.
+ * With `offset` (admin pagination): returns the raw page, still flagged.
  */
 export const list = asyncHandler(async (req, res) => {
   const { category, kind, featured, inTicker, q, limit, offset, archived } = req.query
 
   const showArchived = parseBool(archived) === true
-  const where = { status: 'published', ...notArchivedClause(showArchived) }
+  const where = { status: 'published' }
 
-  // Handle category filtering
+  // Handling of "hidden" posts:
+  //  - Admin archive view (archived=true) sees everything untouched.
+  //  - Public views drop manually archived + 'archive'-category posts.
+  if (!showArchived) {
+    where.isArchived = false
+  }
+
+  // Category filtering
   const categoryValue = category ? String(category).toLowerCase() : null
   if (categoryValue) {
     where.category = categoryValue
   } else if (!showArchived) {
-    // Exclude archived jobs from listing when no category specified
     where.category = { [Op.ne]: 'archive' }
   }
 
@@ -124,65 +195,78 @@ export const list = asyncHandler(async (req, res) => {
   const trimmed = String(q ?? '').trim()
   if (trimmed) Object.assign(where, searchClause(trimmed))
 
-  const rows = await Job.findAll({
-    where,
-    order: NEWEST_FIRST,
-    limit: parseLimit(limit, undefined),
-    offset: offset ? Number.parseInt(offset, 10) || 0 : undefined,
-  })
+  const hasOffset = offset !== undefined && offset !== ''
+  let rows
+  if (hasOffset) {
+    // Admin pagination — keep the raw page order, just flag expiry.
+    rows = await Job.findAll({
+      where,
+      order: NEWEST_FIRST,
+      limit: parseLimit(limit, undefined),
+      offset: Number.parseInt(offset, 10) || 0,
+    })
+  } else {
+    // Front-end — active first, old at the end (admin archive view keeps raw order).
+    rows = showArchived
+      ? await Job.findAll({ where, order: NEWEST_FIRST, limit: parseLimit(limit, undefined) })
+      : await activeFirstList(where, parseLimit(limit, undefined))
+  }
 
-  res.json(serialize(rows))
+  res.json(activeFirst(serialize(rows)))
 })
 
 /** GET /api/jobs/trending — featured posts for the home-page hero carousel.
- *  Excludes jobs whose application last date has passed.
+ *  Returns ACTIVE jobs only — anything whose application last date has passed
+ *  (or that is archived) is excluded, and there is no expired fallback.
  */
 export const trending = asyncHandler(async (req, res) => {
   const requestedLimit = parseLimit(req.query.limit, 6)
+
+  const activeWhere = {
+    kind: 'job',
+    status: 'published',
+    category: { [Op.ne]: 'archive' },
+    ...notArchivedClause(),
+  }
+
+  // 1. Preferred: featured active jobs.
   let rows = await Job.findAll({
-    where: { featured: true, kind: 'job', status: 'published', category: { [Op.ne]: 'archive' }, ...notArchivedClause() },
+    where: { ...activeWhere, featured: true },
     order: NEWEST_FIRST,
     limit: req.query.limit ? requestedLimit : undefined,
   })
-  // Filter out expired jobs (last date has passed)
+
+  // 2. Fallback: latest active (non-archived) jobs if no featured ones exist.
+  if (rows.length === 0) {
+    rows = await Job.findAll({
+      where: activeWhere,
+      order: NEWEST_FIRST,
+      limit: Math.max(requestedLimit * 5, 30),
+    })
+  }
+
+  // Keep only genuinely active posts; never surface an expired last date.
   const now = new Date()
   now.setHours(0, 0, 0, 0)
-  const activeRows = rows.filter((row) => {
-    const lastDate = getLastDateFromJob(row)
-    return !lastDate || lastDate >= now
-  })
-  if (activeRows.length > 0) {
-    return res.json(serialize(activeRows))
-  }
+  const activeRows = rows
+    .filter((row) => {
+      const lastDate = getLastDateFromJob(row)
+      return !lastDate || lastDate >= now
+    })
+    .slice(0, requestedLimit)
 
-  // Fallback to latest non-archived jobs if no featured active jobs exist
-  const fallbackRows = await Job.findAll({
-    where: { kind: 'job', status: 'published', category: { [Op.ne]: 'archive' }, ...notArchivedClause() },
-    order: NEWEST_FIRST,
-    limit: Math.max(requestedLimit * 5, 30),
-  })
-  const filteredFallback = fallbackRows.filter((row) => {
-    const lastDate = getLastDateFromJob(row)
-    return !lastDate || lastDate >= now
-  })
-
-  if (filteredFallback.length > 0) {
-    return res.json(serialize(filteredFallback.slice(0, requestedLimit)))
-  }
-
-  // Final fallback: return latest non-archived jobs (respecting lastDateIso/isArchived)
-  const finalRows = rows.length > 0 ? rows : fallbackRows
-  res.json(serialize(finalRows.slice(0, requestedLimit)))
+  res.json(serialize(activeRows))
 })
 
 /** GET /api/jobs/ticker — posts displayed in the moving header marquee ticker.
- *  Excludes jobs whose application last date has passed.
+ *  Returns ACTIVE jobs only — anything whose application last date has passed
+ *  (or that is archived) is excluded; there is no expired fallback.
  */
 export const ticker = asyncHandler(async (req, res) => {
   const now = new Date()
   now.setHours(0, 0, 0, 0)
 
-  // Helper to filter expired jobs and archived jobs
+  // Keep only active (non-expired, non-archived) jobs.
   const filterActive = (jobs) => jobs.filter((row) => {
     if (row.category === 'archive') return false
     const lastDate = getLastDateFromJob(row)
@@ -190,26 +274,26 @@ export const ticker = asyncHandler(async (req, res) => {
   })
 
   let rows = await Job.findAll({
-    where: { inTicker: true, status: 'published', ...notArchivedClause() },
+    where: { inTicker: true, kind: 'job', status: 'published', ...notArchivedClause() },
     order: NEWEST_FIRST,
     limit: parseLimit(req.query.limit, 10),
   })
   let activeRows = filterActive(rows)
 
-  // Fallback to featured if no active inTicker jobs
+  // Fallback to featured active jobs
   if (activeRows.length === 0) {
     rows = await Job.findAll({
-      where: { featured: true, status: 'published', ...notArchivedClause() },
+      where: { featured: true, kind: 'job', status: 'published', ...notArchivedClause() },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 10),
     })
     activeRows = filterActive(rows)
   }
 
-  // Final fallback to recent jobs
+  // Final fallback to latest active jobs
   if (activeRows.length === 0) {
     rows = await Job.findAll({
-      where: { status: 'published', kind: 'job', ...notArchivedClause() },
+      where: { kind: 'job', status: 'published', ...notArchivedClause() },
       order: NEWEST_FIRST,
       limit: parseLimit(req.query.limit, 10),
     })
@@ -219,9 +303,22 @@ export const ticker = asyncHandler(async (req, res) => {
   res.json(serialize(activeRows))
 })
 
-/** GET /api/jobs/recent — "Recently Posted Jobs" strip. */
+/** GET /api/jobs/recent — "Recently Posted Jobs" strip.
+ *  Returns ACTIVE jobs only — anything whose application last date has passed
+ *  (or that is archived) is excluded.
+ */
 export const recent = asyncHandler(async (req, res) => {
-  const rows = await Job.findAll({
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+
+  const requestedLimit = parseLimit(req.query.limit, DEFAULT_RECENT_LIMIT)
+  const filterActive = (jobs) => jobs.filter((row) => {
+    if (row.category === 'archive' || row.isArchived) return false
+    const lastDate = getLastDateFromJob(row)
+    return !lastDate || lastDate >= now
+  })
+
+  let rows = await Job.findAll({
     where: {
       kind: 'job',
       status: 'published',
@@ -229,9 +326,27 @@ export const recent = asyncHandler(async (req, res) => {
       ...notArchivedClause(),
     },
     order: NEWEST_FIRST,
-    limit: parseLimit(req.query.limit, DEFAULT_RECENT_LIMIT),
+    limit: requestedLimit * 3,
   })
-  res.json(serialize(rows))
+  let activeRows = filterActive(rows)
+
+  // Refill from a wider window if filtering drained the first page.
+  if (activeRows.length < requestedLimit) {
+    const more = await Job.findAll({
+      where: {
+        kind: 'job',
+        status: 'published',
+        category: { [Op.ne]: 'archive' },
+        ...notArchivedClause(),
+      },
+      order: NEWEST_FIRST,
+      limit: requestedLimit * 10,
+      offset: rows.length,
+    })
+    activeRows = activeRows.concat(filterActive(more))
+  }
+
+  res.json(serialize(activeRows.slice(0, requestedLimit)))
 })
 
 /** GET /api/search?q= — free-text search across all post kinds. */

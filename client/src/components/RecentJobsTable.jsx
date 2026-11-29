@@ -154,6 +154,17 @@ export default function RecentJobsTable({
 }) {
   const activeKind = kind || (jobs.length > 0 ? jobs[0]?.kind : 'job') || 'job'
 
+  // A small marker shown on rows whose application last date has passed.
+  const ExpiredBadge = () => (
+    <span
+      className="ml-2 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+      style={{ background: 'var(--danger-bg)', color: 'var(--danger)', border: '1px solid color-mix(in srgb, var(--danger) 25%, transparent)' }}
+      title="Last date to apply has passed"
+    >
+      Last Date Over
+    </span>
+  )
+
   // Dynamic action button text
   const actionLabel =
     activeKind === 'admit-card'
@@ -194,6 +205,7 @@ export default function RecentJobsTable({
               <Link to={`/job/${job.id}`} className="block text-sm font-bold leading-snug text-ink hover:text-brand-600 transition-colors line-clamp-2">
                 {getShortTitle(job)}
               </Link>
+              {job.expired && activeKind === 'job' && <ExpiredBadge />}
 
               {/* Key Details on Mobile */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
@@ -360,13 +372,13 @@ export default function RecentJobsTable({
                         <Link to={`/job/${job.id}`} className="rjt-job-title" title={job.title}>
                           {getShortTitle(job)}
                         </Link>
+                        {job.expired && activeKind === 'job' && <ExpiredBadge />}
                         <span className="rjt-job-org" title={job.org}>
                           {getShortOrg(job)}
                         </span>
                       </div>
                     </div>
                   </td>
-
                   {/* KIND-SPECIFIC COLUMNS */}
                   {activeKind === 'job' && (
                     <>
