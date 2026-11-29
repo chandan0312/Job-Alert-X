@@ -448,6 +448,7 @@ export default function AdminPosts() {
                 <th className="px-3 py-3.5">Type</th>
                 <th className="px-3 py-3.5 text-center">Trending Carousel</th>
                 <th className="px-3 py-3.5 text-center">Header Ticker</th>
+                <th className="px-3 py-3.5">Views</th>
                 <th className="px-3 py-3.5">Vacancies</th>
                 <th className="px-3 py-3.5">Posted On</th>
                 <th className="py-3.5 pl-3 pr-5 text-right">Actions</th>
@@ -457,7 +458,7 @@ export default function AdminPosts() {
             <tbody className="divide-y divide-hairline">
               {paginated.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="py-12 text-center text-ink-muted">
+                  <td colSpan="10" className="py-12 text-center text-ink-muted">
                     No posts matched your filters.
                   </td>
                 </tr>
@@ -550,6 +551,11 @@ export default function AdminPosts() {
                           <Zap size={13} className={post.inTicker ? 'text-white' : 'text-ink-faint'} />
                           {post.inTicker ? 'In Ticker' : 'Off'}
                         </button>
+                      </td>
+
+                      {/* Views */}
+                      <td className="px-3 py-4 whitespace-nowrap font-bold text-ink tabular-nums">
+                        {(post.views || 0).toLocaleString('en-IN')}
                       </td>
 
                       {/* Vacancies */}

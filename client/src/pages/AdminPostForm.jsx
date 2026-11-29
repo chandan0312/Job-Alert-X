@@ -290,9 +290,17 @@ export default function AdminPostForm() {
             <ArrowLeft size={18} />
           </Link>
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
-              {isEdit ? 'Edit Notification' : 'Create Notification'}
-            </h1>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
+                {isEdit ? 'Edit Notification' : 'Create Notification'}
+              </h1>
+              {isEdit && form.views !== undefined && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 px-3 py-0.5 text-xs font-bold text-cyan-600 dark:text-cyan-300">
+                  <Eye size={13} />
+                  {(form.views || 0).toLocaleString('en-IN')} views
+                </span>
+              )}
+            </div>
             <p className="mt-0.5 text-xs text-ink-muted">
               {isEdit ? `Updating post ID: ${id} on Job Alert X` : 'Fill in the official details to publish live on Job Alert X.'}
             </p>
