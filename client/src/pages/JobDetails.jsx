@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -52,6 +52,33 @@ function salaryRange(text) {
   if (nums.length === 0) return null
   const sample = nums.slice(0, 2)
   return { minValue: Math.min(...sample), maxValue: Math.max(...sample) }
+}
+
+/**
+ * Expiration detection — server-authoritative `expired` flag first, then
+ * client-side fallbacks (archived / archive category / lastDateIso /
+ * importantDates parsing). Plain function (NOT a hook) so it can be called
+ * safely after the loading/not-found early returns in the component.
+ */
+function isExpiredJob(job) {
+  if (!job) return false
+  if (job.expired) return true
+  if (job.isArchived || job.category === 'archive') return true
+  if (job.lastDateIso) {
+    const today = new Date().toISOString().slice(0, 10)
+    if (String(job.lastDateIso).slice(0, 10) < today) return true
+  }
+  const entry = job.importantDates?.find(
+    (d) => d.label?.toLowerCase().includes('last') || d.label?.toLowerCase().includes('close') || d.label?.toLowerCase().includes('end')
+  )
+  if (entry?.value) {
+    const d = safeDate(entry.value)
+    if (d) {
+      d.setHours(23, 59, 59, 999)
+      if (d < new Date()) return true
+    }
+  }
+  return false
 }
 
 /** Format ISO date string to human-readable DD Mon YYYY */
@@ -183,26 +210,9 @@ export default function JobDetails() {
   // Determine primary action URL (either applyUrl or the primary link)
   const primaryActionUrl = job.applyUrl || job.links?.find((l) => l.primary && l.href && l.href !== '#')?.href
 
-  // Expiration detection — server-authoritative flag with client-side fallback
-  const isExpired = useMemo(() => {
-    if (job.expired) return true
-    if (job.isArchived || job.category === 'archive') return true
-    if (job.lastDateIso) {
-      const today = new Date().toISOString().slice(0, 10)
-      if (String(job.lastDateIso).slice(0, 10) < today) return true
-    }
-    const lastDateEntry = job.importantDates?.find(
-      (d) => d.label?.toLowerCase().includes('last') || d.label?.toLowerCase().includes('close') || d.label?.toLowerCase().includes('end')
-    )
-    if (lastDateEntry?.value) {
-      const d = safeDate(lastDateEntry.value)
-      if (d) {
-        d.setHours(23, 59, 59, 999)
-        if (d < new Date()) return true
-      }
-    }
-    return false
-  }, [job])
+  // Expiration — server-authoritative flag + client-side fallbacks (plain
+  // function: safe after early returns, no Rules-of-Hooks issue)
+  const isExpired = isExpiredJob(job)
 
   // Find expiration date from important dates if present (only use actual dates from official notification)
   const lastDateEntry = job.importantDates?.find(
