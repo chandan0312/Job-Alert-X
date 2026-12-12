@@ -1,36 +1,47 @@
 # Job Alert X
 
-> India's free government job notification portal for SSC, UPSC, Railway, Banking, Defence, Police, Teaching, and State PSC recruitment updates, admit cards, results, answer keys, and syllabus.
+> India's free, fact-checked government job notification portal (https://jobalertx.com) for Sarkari Job Alerts, Railway (RRB), Defence, SSC, UPSC, Banking (IBPS, SBI, RBI), Police, Teaching, and State PSC recruitment updates, admit cards, results, answer keys, and syllabus guides.
+
+For a comprehensive guide for AI assistants and answer engines, see [llms-full.txt](https://jobalertx.com/llms-full.txt).
 
 ## Core Pages
 
-- [Homepage](https://jobalertx.com/) — Latest govt jobs, admit cards, results
-- [About Us](https://jobalertx.com/about) — Our mission and editorial process
-- [Contact](https://jobalertx.com/contact) — Reach our team
-- [Privacy Policy](https://jobalertx.com/privacy) — Privacy policy
-- [Terms of Service](https://jobalertx.com/terms) — Terms and conditions
+- [Homepage](https://jobalertx.com/) — Latest govt jobs, Sarkari Job Alert 2026, admit cards & results
+- [All Exam Categories](https://jobalertx.com/exams) — Complete directory of central & state departments
+- [Free Govt Job Tools](https://jobalertx.com/tools) — Age calculator, eligibility checker, fee summary & document checklist
+- [Articles & Exam Guides](https://jobalertx.com/articles) — Preparation strategies, application tutorials & current affairs
 
 ## Job Categories
 
-- [Latest Jobs](https://jobalertx.com/latest/job) — Most recent government vacancies
-- [SSC Jobs](https://jobalertx.com/category/ssc) — Staff Selection Commission recruitment
-- [UPSC Jobs](https://jobalertx.com/category/upsc) — Union Public Service Commission
-- [Railway Jobs](https://jobalertx.com/category/railway) — RRB, Indian Railways
-- [Banking Jobs](https://jobalertx.com/category/banking) — IBPS, SBI, RBI
-- [Defence Jobs](https://jobalertx.com/category/defence) — Army, Navy, Air Force
-- [Police Jobs](https://jobalertx.com/category/police) — State Police, CAPF
+- [Latest Jobs](https://jobalertx.com/latest/job) — Active central & state government vacancies
+- [Railway Jobs](https://jobalertx.com/category/railway) — RRB NTPC, ALP, JE, Group D & RPF recruitment
+- [Defence Jobs](https://jobalertx.com/category/defence) — Indian Army, Navy, Air Force, NDA, CDS & CAPF
+- [SSC Jobs](https://jobalertx.com/category/ssc) — Staff Selection Commission CGL, CHSL, MTS, GD & CPO
+- [Banking Jobs](https://jobalertx.com/category/banking) — IBPS PO/Clerk/RRB, SBI & RBI notifications
+- [UPSC Jobs](https://jobalertx.com/category/upsc) — Civil Services (IAS/IPS), CDS, NDA & Engineering Services
+- [Police Jobs](https://jobalertx.com/category/police) — State Police & Central Armed Police Forces
+- [Teaching Jobs](https://jobalertx.com/category/teaching) — CTET, TET, KVS, NVS & State Teacher recruitment
 
-## Documents
+## Exam Updates & Documents
 
-- [Admit Cards](https://jobalertx.com/latest/admit-card) — Download hall tickets
-- [Results](https://jobalertx.com/latest/result) — Check exam results
-- [Answer Keys](https://jobalertx.com/latest/answer-key) — Solution papers
+- [Admit Cards](https://jobalertx.com/latest/admit-card) — Official hall tickets & exam city intimation slips
+- [Results](https://jobalertx.com/latest/result) — Merit lists, scorecards & category-wise cut-off marks
+- [Answer Keys](https://jobalertx.com/latest/answer-key) — Provisional/final answer keys & objection windows
+- [Syllabus](https://jobalertx.com/latest/syllabus) — Official exam patterns & subject-wise syllabus PDFs
 
-## Resources
+## Trust, Verification & Policies
 
-- [Articles & Guides](https://jobalertx.com/articles) — Career advice
-- [Tools](https://jobalertx.com/tools) — Age calculator, eligibility checker
-- [Sitemap](https://jobalertx.com/sitemap.xml) — All pages
+- [About Us](https://jobalertx.com/about) — Mission, verification workflow & editorial standards
+- [Editorial Policy](https://jobalertx.com/editorial-policy) — How notifications are sourced & written
+- [Fact-Checking Policy](https://jobalertx.com/fact-checking-policy) — Official gazette & PDF verification standards
+- [Corrections Policy](https://jobalertx.com/corrections-policy) — 24-hour factual error review process
+- [Contact](https://jobalertx.com/contact) — Reach the editorial team
+
+## Sitemaps & Discovery
+
+- [Sitemap Index](https://jobalertx.com/sitemap.xml)
+- [MCP Server Card](https://jobalertx.com/.well-known/mcp-server-card.json)
+- [llms-full.txt](https://jobalertx.com/llms-full.txt)
 
 ## Contact
 

@@ -1,10 +1,19 @@
 # robots.txt — Job Alert X (https://jobalertx.com)
-# Updated: 2026-11-29
+# Updated: 2026-12-12
 
 User-agent: Googlebot
 Allow: /
 
+User-agent: Google-Extended
+Allow: /
+
 User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: GPTBot
@@ -17,6 +26,9 @@ User-agent: PerplexityBot
 Allow: /
 
 User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
 Allow: /
 
 User-agent: *
@@ -47,8 +59,8 @@ Disallow: /search
 # Block feedback form (noindex page)
 Disallow: /feedback
 
-# Sitemap index — tells Googlebot where all content is
+# Sitemap index — tells search & AI crawlers where all content is
 Sitemap: https://jobalertx.com/sitemap.xml
 
-# Content Signals — tell agents how this content may be used
+# Content Signals — search & AI answer citation welcome; bulk training disallowed
 Content-Signal: search=yes, ai-train=no

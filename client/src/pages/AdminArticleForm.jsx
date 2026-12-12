@@ -123,7 +123,7 @@ export default function AdminArticleForm() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <SEOHead title={`${isEdit ? 'Edit Article' : 'New Article'} | Job Alert X Admin`} />
+      <SEOHead title={`${isEdit ? 'Edit Article' : 'New Article'} | Job Alert X Admin`} noIndex={true} />
 
       {/* Top action bar */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

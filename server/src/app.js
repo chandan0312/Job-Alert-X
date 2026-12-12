@@ -11,6 +11,7 @@ import morgan from 'morgan'
 import compression from 'compression'
 
 import { fileURLToPath } from 'node:url'
+import path from 'node:path'
 
 import { env, corsOrigin } from './config/env.js'
 import apiRoutes from './routes/index.js'
@@ -57,16 +58,22 @@ export function createApp() {
     })
   })
 
-  // Serve llms.txt as plain text
+  const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/public')
+
+  // Serve llms.txt & llms-full.txt as plain text (GEO)
   app.get('/llms.txt', (req, res) => {
     res.type('text/plain')
-    res.sendFile('llms.txt', { root: 'client/public' })
+    res.sendFile(path.join(publicDir, 'llms.txt'))
+  })
+  app.get('/llms-full.txt', (req, res) => {
+    res.type('text/plain')
+    res.sendFile(path.join(publicDir, 'llms-full.txt'))
   })
 
-  // Serve MCP Server Card from well-known location
-  app.get('/.well-known/mcp/server-card.json', (req, res) => {
+  // Serve MCP Server Card from well-known locations
+  app.get(['/.well-known/mcp-server-card.json', '/.well-known/mcp/server-card.json'], (req, res) => {
     res.type('application/json')
-    res.sendFile('.well-known/mcp/server-card.json', { root: 'client/public' })
+    res.sendFile(path.join(publicDir, '.well-known/mcp-server-card.json'))
   })
 
   app.use('/api', apiRoutes)

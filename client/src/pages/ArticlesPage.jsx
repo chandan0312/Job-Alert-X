@@ -188,12 +188,19 @@ export default function ArticlesPage() {
   return (
     <div className="animate-fade-in space-y-6">
       <SEOHead
-        title="Articles & Blog — Exam Tips, Career Guidance & Study Material | Job Alert X"
-        description="Read expert articles on exam preparation, career guidance, study material, current affairs, and interview tips for government job aspirants. Free job alert blog by Job Alert X."
+        title="Exam Guides, Preparation Tips & Study Material 2026"
+        description="Read practical govt exam guides, SSC & Railway preparation roadmaps, current affairs, and document checklists on Job Alert X."
         keywords="exam tips, career guidance, study material, current affairs competitive exams, interview tips, government job preparation, free job alert blog, job alert x articles"
         canonical="https://jobalertx.com/articles"
         jsonLd={[breadcrumbs]}
       />
+
+      {/* Semantic Breadcrumb Navigation */}
+      <nav className="mb-4 flex items-center gap-1.5 text-[12.5px] text-ink-faint" aria-label="Breadcrumb">
+        <Link to="/" className="hover:text-brand-600 transition-colors">Discover</Link>
+        <ChevronRight size={13} />
+        <span className="text-ink-muted font-medium">Articles &amp; Blog</span>
+      </nav>
 
       {/* Page Header with Search */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import SEOHead from '../components/SEOHead.jsx'
 import RichContentRenderer from '../components/RichContentRenderer.jsx'
+import FactVerificationBlock from '../components/FactVerificationBlock.jsx'
 import { getArticleBySlug, registerArticleView, getRecentArticles } from '../services/api.js'
 
 const CATEGORY_ICONS = {
@@ -102,8 +103,17 @@ export default function ArticleDetailPage() {
   }, [slug])
 
   if (loading) {
+    const fallbackTitle = slug
+      ? slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+      : 'Career Guide'
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
+        <SEOHead
+          title={fallbackTitle}
+          description={`Read ${fallbackTitle} — expert government exam preparation guide on Job Alert X.`}
+          canonical={`https://jobalertx.com/article/${slug}`}
+          ogType="article"
+        />
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
       </div>
     )
@@ -112,6 +122,11 @@ export default function ArticleDetailPage() {
   if (error || !article) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-20 text-center animate-fade-in">
+        <SEOHead
+          title="Article Not Found"
+          description="The requested article could not be found on Job Alert X."
+          noIndex={true}
+        />
         <BookOpen size={48} className="text-ink-faint" />
         <h2 className="text-xl font-bold text-ink">Article Not Found</h2>
         <p className="text-sm text-ink-muted">The article you're looking for doesn't exist or has been removed.</p>
@@ -141,12 +156,29 @@ export default function ArticleDetailPage() {
   const articleSchema = {
     '@type': 'Article',
     headline: article.title,
-    description: article.excerpt,
-    author: { '@type': 'Person', name: article.author },
-    publisher: { '@type': 'Organization', name: 'Job Alert X', logo: { '@type': 'ImageObject', url: 'https://jobalertx.com/favicon.svg' } },
+    description: article.metaDescription || article.excerpt,
+    image: article.coverImage || 'https://jobalertx.com/og-image.png',
+    isAccessibleForFree: true,
+    inLanguage: 'en-IN',
+    author: { '@type': 'Person', name: article.author || 'Job Alert X Team' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Job Alert X',
+      url: 'https://jobalertx.com/',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://jobalertx.com/og-image.png',
+        width: 1200,
+        height: 630,
+      },
+    },
     datePublished: article.createdAt,
     dateModified: article.updatedAt,
     mainEntityOfPage: `https://jobalertx.com/article/${article.slug}`,
+    speakable: {
+      '@type': 'SpeakableSpecification',
+      cssSelector: ['h1', 'article header p'],
+    },
   }
 
   const handleShare = async () => {
@@ -164,10 +196,14 @@ export default function ArticleDetailPage() {
   return (
     <div className="animate-fade-in">
       <SEOHead
-        title={article.metaTitle || `${article.title} | Job Alert X`}
+        title={article.metaTitle || article.title}
         description={article.metaDescription || article.excerpt}
         keywords={article.metaKeywords || `${categoryLabel}, exam tips, career guidance, free job alert, job alert x`}
         canonical={`https://jobalertx.com/article/${article.slug}`}
+        ogType="article"
+        ogImage={article.coverImage || 'https://jobalertx.com/og-image.png'}
+        datePublished={article.createdAt}
+        dateModified={article.updatedAt}
         jsonLd={[breadcrumbs, articleSchema]}
       />
 
@@ -242,6 +278,16 @@ export default function ArticleDetailPage() {
               <RichContentRenderer content={article.content} />
             </div>
           </div>
+
+          {/* Source verification block for articles with source data */}
+          {(article.sourceUrl || article.sourceType || article.verifiedAt) && (
+            <FactVerificationBlock
+              sourceUrl={article.sourceUrl}
+              sourceType={article.sourceType}
+              verifiedAt={article.verifiedAt}
+              org="Job Alert X"
+            />
+          )}
 
           {/* Tags */}
           {article.tags && article.tags.length > 0 && (

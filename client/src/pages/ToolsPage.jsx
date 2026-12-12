@@ -219,13 +219,48 @@ export default function ToolsPage() {
     ).map(t => ({ ...t, category: cat.id, categoryLabel: cat.label, categoryColor: cat.color }))
   )
 
+  const toolsSchemas = [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jobalertx.com/' },
+        { '@type': 'ListItem', position: 2, name: 'Govt Job Tools', item: 'https://jobalertx.com/tools' },
+      ],
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'Job Alert X Govt Job Aspirant Tools',
+      url: 'https://jobalertx.com/tools',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      featureList: ['Govt Job Age Calculator', 'Eligibility Checker', 'Fee & Dates Summary', 'Document Checklist'],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'How do I calculate my age for government jobs in India?',
+          a: 'Use the Job Alert X Age Calculator by entering your Date of Birth and the official notification cut-off date (e.g., 01 Jan 2026 or 01 Aug 2026) to see your exact age in years, months, and days.',
+        },
+        {
+          '@type': 'Question',
+          name: 'Are the age calculator and eligibility checker tools free?',
+          a: 'Yes, all calculators and document checklists on Job Alert X are 100% free with no login required.',
+        },
+      ],
+    },
+  ]
+
   return (
     <div className="animate-fade-in">
       <SEOHead
-        title="Free Tools for Government Job Aspirants — Job Alert X"
-        description="Free calculators and tools for govt job preparation: Age calculator, eligibility checker, fee & dates summary, document checklist, state-wise search, qualification finder, admit card/result trackers, and more."
+        title="Free Govt Job Age Calculator & Eligibility Tools 2026"
+        description="Free calculators for Indian govt job aspirants: check exact age on cut-off date, eligibility criteria, application fee summary & document checklist."
         canonical="https://jobalertx.com/tools"
-        keywords="govt job tools, age calculator, eligibility checker, fee calculator, document checklist, sarkari naukri tools, government job preparation"
+        keywords="govt job age calculator, eligibility checker, fee calculator, document checklist, sarkari naukri tools, government job preparation"
+        jsonLd={toolsSchemas}
       />
 
       {/* Hero Section */}

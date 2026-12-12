@@ -175,7 +175,7 @@ async function run() {
           // Only published, non-archived posts reach a sitemap — drafts and
           // manually archived items are excluded so crawlers never see them.
           where: { kind: item.kind, status: 'published', isArchived: false },
-          attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category', 'lastDateIso'],
+          attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category', 'lastDateIso', 'importantDates'],
           order: [['updatedAt', 'DESC']],
         });
       }
@@ -226,7 +226,7 @@ async function run() {
   // Generate sitemap-articles.xml
   try {
     const articles = await Article.findAll({
-      where: { status: 'published' },
+      where: { published: true },
       attributes: ['slug', 'updatedAt', 'createdAt', 'content'],
       order: [['updatedAt', 'DESC']],
     });

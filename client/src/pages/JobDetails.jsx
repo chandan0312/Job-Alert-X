@@ -17,15 +17,12 @@ import {
   ClipboardList,
   HelpCircle,
   Clock,
-  RefreshCw,
   ShieldCheck,
   CheckSquare,
   ListOrdered,
   FileCheck,
   AlertTriangle,
-  Hash,
   BadgePercent,
-  Stamp,
 } from 'lucide-react'
 import BrandIcon from '../components/BrandIcon.jsx'
 import CategoryBox from '../components/CategoryBox.jsx'
@@ -33,6 +30,7 @@ import TableView from '../components/TableView.jsx'
 import SEOHead from '../components/SEOHead.jsx'
 import RichContentRenderer from '../components/RichContentRenderer.jsx'
 import AdBanner from '../components/AdBanner.jsx'
+import FactVerificationBlock, { LastUpdatedBadge } from '../components/FactVerificationBlock.jsx'
 import { Skeleton } from '../components/Skeleton.jsx'
 import { getJobById, getJobsByCategory, getKindLabel, getCategories, getJobs } from '../services/api.js'
 
@@ -87,6 +85,35 @@ function formatDate(isoOrString) {
   const d = safeDate(isoOrString)
   if (!d) return isoOrString
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+/** Convert a URL slug into a readable fallback title while data is loading. */
+function humanizeSlug(slug) {
+  if (!slug) return 'Government Job Notification'
+  return String(slug)
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .trim()
+}
+
+/** Build a crisp meta description tailored to the post kind and <= 158 chars. */
+function buildMetaDescription(job, kind, locationLabel, lastDateText) {
+  const vacanciesPart = job.vacancies ? `${Number(job.vacancies).toLocaleString('en-IN')} posts. ` : ''
+  const datePart = lastDateText ? `Last date: ${lastDateText}. ` : ''
+  const orgPart = job.orgShort || job.org || 'Govt of India'
+  let raw
+  if (kind === 'admit-card') {
+    raw = `Download ${job.title} admit card & exam city slip (${orgPart}). Get direct official hall ticket link, exam dates & instructions.`
+  } else if (kind === 'result') {
+    raw = `Check ${job.title} result, merit list PDF & cut-off marks (${orgPart}). Direct official scorecard & selection list link.`
+  } else if (kind === 'answer-key') {
+    raw = `Download ${job.title} official answer key PDF & response sheet (${orgPart}). Check objection dates and calculate your score.`
+  } else if (kind === 'syllabus') {
+    raw = `Download ${job.title} official syllabus PDF, exam pattern & marking scheme (${orgPart}). Complete subject-wise topics.`
+  } else {
+    raw = `Apply for ${job.title}${locationLabel ? ` (${locationLabel})` : ''} by ${orgPart}. ${vacanciesPart}${datePart}Check eligibility, fee & official PDF.`
+  }
+  return raw.length > 158 ? `${raw.slice(0, 155).trim()}…` : raw
 }
 
 const KIND_CONFIG = {
@@ -185,6 +212,11 @@ export default function JobDetails() {
   if (job === undefined) {
     return (
       <div className="animate-fade-in">
+        <SEOHead
+          title={humanizeSlug(id)}
+          description={`View official notification, eligibility, important dates, and direct apply/download links for ${humanizeSlug(id)} on Job Alert X.`}
+          canonical={`https://jobalertx.com/job/${id}`}
+        />
         <Skeleton.Page />
       </div>
     )
@@ -193,6 +225,11 @@ export default function JobDetails() {
   if (job === null) {
     return (
       <div className="card mx-auto max-w-md p-10 text-center">
+        <SEOHead
+          title="Post Not Found"
+          description="The requested job notification or exam update could not be found on Job Alert X."
+          noIndex={true}
+        />
         <h1 className="text-lg font-bold text-ink">Post not found</h1>
         <p className="mt-2 text-[13px] text-ink-muted">
           The post you’re looking for doesn’t exist or may have been removed.
@@ -223,14 +260,14 @@ export default function JobDetails() {
   // recruitment post has no stated deadline, Google's Jobs rich results still
   // require a future validThrough — fall back to ~120 days from posting.
   const validThroughDate = parsedLastDate
-    ? parsedLastDate.toISOString().split('T')[0]
+    ? `${parsedLastDate.toISOString().split('T')[0]}T23:59:59+05:30`
     : job.kind === 'job'
-      ? (() => { const d = new Date(); d.setDate(d.getDate() + 120); return d.toISOString().split('T')[0] })()
+      ? (() => { const d = new Date(); d.setDate(d.getDate() + 120); return `${d.toISOString().split('T')[0]}T23:59:59+05:30` })()
       : undefined
 
   // ── Structured Data ────────────────────────────────────────────────────────
-  // JobPosting schema is ONLY valid for actual job recruitment posts.
-  // Admit cards, results, answer keys, and syllabus use Article schema instead.
+  // JobPosting schema is ONLY emitted for active (non-expired) job recruitment posts.
+  // Admit cards, results, answer keys, syllabus, and expired posts use Article schema.
   const pageUrl = `https://jobalertx.com/job/${job.id}`
   const pageDescription = job.detailedDescription || job.shortInfo || job.tagline || job.title
   const datePostedIso = job.postedOn
@@ -240,20 +277,25 @@ export default function JobDetails() {
     ? (safeDate(job.updatedAt)?.toISOString() || datePostedIso)
     : datePostedIso
 
-  const mainSchema = job.kind === 'job'
+  const rawLoc = typeof job.location === 'string' ? job.location.trim() : ''
+  const isRemote = /remote|work from home|wfh/i.test(rawLoc)
+  const locality = !rawLoc || /^all\s*india$/i.test(rawLoc) || isRemote ? 'New Delhi' : rawLoc
+  const salaryInfo = salaryRange(job.salary)
+
+  const mainSchema = job.kind === 'job' && !isExpired
     ? {
         '@type': 'JobPosting',
         title: job.title,
         description: pageDescription,
         identifier: {
           '@type': 'PropertyValue',
-          name: job.org,
+          name: job.org || 'Job Alert X',
           value: job.id,
         },
         hiringOrganization: {
           '@type': 'Organization',
-          name: job.org,
-          sameAs: job.officialWebsiteUrl || undefined,
+          name: job.org || 'Government of India',
+          ...(job.officialWebsiteUrl ? { sameAs: job.officialWebsiteUrl } : {}),
         },
         datePosted: datePostedIso,
         ...(validThroughDate ? { validThrough: validThroughDate } : {}),
@@ -263,43 +305,46 @@ export default function JobDetails() {
           '@type': 'Country',
           name: 'India',
         },
+        ...(isRemote ? { jobLocationType: 'TELECOMMUTE' } : {}),
         jobLocation: {
           '@type': 'Place',
-          ...(job.location && job.location.trim()
-            ? {
-                name: job.location.trim() === 'remote' || job.location.trim().toLowerCase() === 'remote'
-                  ? 'Remote (All India)'
-                  : job.location.trim(),
-                address: {
-                  '@type': 'PostalAddress',
-                  addressLocality: job.location.trim().toLowerCase() === 'remote' ? undefined : job.location.trim(),
-                  addressCountry: 'IN',
-                },
-              }
-            : {
-                address: {
-                  '@type': 'PostalAddress',
-                  addressCountry: 'IN',
-                },
-              }),
+          name: rawLoc || 'All India',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: locality,
+            addressRegion: 'India',
+            addressCountry: 'IN',
+          },
         },
-        ...(job.salary ? { baseSalary: { '@type': 'MonetaryAmount', currency: 'INR', ...(salaryRange(job.salary) || {}) } } : {}),
-        totalJobOpenings: Number(job.vacancies) || undefined,
+        ...(salaryInfo
+          ? {
+              baseSalary: {
+                '@type': 'MonetaryAmount',
+                currency: 'INR',
+                value: {
+                  '@type': 'QuantitativeValue',
+                  ...(salaryInfo.minValue === salaryInfo.maxValue
+                    ? { value: salaryInfo.minValue }
+                    : { minValue: salaryInfo.minValue, maxValue: salaryInfo.maxValue }),
+                  unitText: 'MONTH',
+                },
+              },
+            }
+          : {}),
+        ...(Number(job.vacancies) > 0 ? { totalJobOpenings: Number(job.vacancies) } : {}),
       }
     : {
-        // For admit-card, result, answer-key, syllabus — use Article
+        // For admit-card, result, answer-key, syllabus, or expired posts — use Article
         '@type': 'Article',
         headline: job.title,
         description: pageDescription,
+        image: 'https://jobalertx.com/og-image.png',
+        isAccessibleForFree: true,
+        inLanguage: 'en-IN',
         author: {
           '@type': 'Organization',
           name: 'Job Alert X',
           url: 'https://jobalertx.com/',
-          sameAs: [
-            'https://www.linkedin.com/company/jobalertx/',
-            'https://twitter.com/jobalertx',
-            'https://www.facebook.com/jobalertx',
-          ],
         },
         publisher: {
           '@type': 'Organization',
@@ -307,12 +352,18 @@ export default function JobDetails() {
           url: 'https://jobalertx.com/',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://jobalertx.com/favicon.svg',
+            url: 'https://jobalertx.com/og-image.png',
+            width: 1200,
+            height: 630,
           },
         },
         datePublished: datePostedIso,
         dateModified: updatedAtIso,
         mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', '#quick-highlights'],
+        },
       }
 
   const breadcrumbSchema = {
@@ -339,7 +390,21 @@ export default function JobDetails() {
     ],
   }
 
-  // Build FAQ schema from importantDates & key fields for job posts
+  // HowTo schema for step-by-step application procedure (AEO)
+  const howToSchema = job.applicationProcedure?.length > 0 ? {
+    '@type': 'HowTo',
+    name: `How to Apply for ${job.title}`,
+    description: `Step-by-step online application instructions for ${job.title} (${job.org}).`,
+    step: job.applicationProcedure.map((s, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: s.title || `Step ${idx + 1}`,
+      text: s.description || s.title || `Complete step ${idx + 1}`,
+      ...(s.url ? { url: s.url } : {}),
+    })),
+  } : null
+
+  // Build FAQ schema across ALL post kinds (job, admit-card, result, answer-key, syllabus) for AEO
   const faqItems = job.kind === 'job' ? [
     job.vacancies && {
       q: `How many vacancies are there in ${job.title}?`,
@@ -383,7 +448,20 @@ export default function JobDetails() {
       q: `What documents are required for ${job.title} application?`,
       a: `Required documents for ${job.title} include: ${job.requiredDocuments.map(d => d.document).join(', ')}. Keep scanned copies ready as per the specified format and size limits.`,
     },
-  ].filter(Boolean) : []
+  ].filter(Boolean) : [
+    {
+      q: `How to ${job.kind === 'admit-card' ? 'download' : job.kind === 'result' ? 'check' : 'access'} ${job.title}?`,
+      a: `Click the "${actionCfg.actionLabel}" button on this page to open the official ${job.org} portal${job.officialWebsiteUrl ? ` (${job.officialWebsiteUrl})` : ''}. Enter your registration number, roll number, or date of birth to ${job.kind === 'admit-card' ? 'download your hall ticket PDF' : job.kind === 'result' ? 'view your scorecard and merit list' : 'download the official PDF'}.`,
+    },
+    job.importantDates?.length > 0 && {
+      q: `What are the important dates for ${job.title}?`,
+      a: job.importantDates.map((d) => `${d.label}: ${d.value}`).join('; ') + '.',
+    },
+    {
+      q: `What is the official website for ${job.title}?`,
+      a: `The official recruiting authority for ${job.title} is ${job.org}${job.officialWebsiteUrl ? ` (${job.officialWebsiteUrl})` : ''}. Always verify details on the official portal.`,
+    },
+  ].filter(Boolean)
 
   const faqSchema = faqItems.length > 0 ? {
     '@type': 'FAQPage',
@@ -394,21 +472,32 @@ export default function JobDetails() {
     })),
   } : null
 
-  const allSchemas = [mainSchema, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])]
+  const allSchemas = [
+    mainSchema,
+    breadcrumbSchema,
+    ...(howToSchema ? [howToSchema] : []),
+    ...(faqSchema ? [faqSchema] : []),
+  ]
 
-  // Location-aware meta title + H1: "[Job Title] in [Location] | Job Alert X"
-  const locationLabel = typeof job.location === 'string' && job.location.trim() && job.location.trim().toLowerCase() !== 'all india'
+  // Location-aware meta title + H1: "[Job Title] in [Location]" when specific
+  const locationLabel = typeof job.location === 'string' && job.location.trim() && !/^all\s*india$/i.test(job.location.trim())
     ? job.location.trim()
     : null
-  const pageTitle = locationLabel ? `${job.title} in ${locationLabel}` : job.title
+  const pageTitle = locationLabel && !job.title.toLowerCase().includes(locationLabel.toLowerCase())
+    ? `${job.title} in ${locationLabel}`
+    : job.title
+  const seoTitle = pageTitle.length <= 44 && job.orgShort
+    ? `${pageTitle} — ${job.orgShort}`
+    : pageTitle
+  const seoDescription = buildMetaDescription(job, job.kind, locationLabel, lastDateEntry?.value)
 
   const keywords = `${job.title}, ${job.org}, ${job.orgShort || ''}, ${category?.name || ''} recruitment 2026, free job alert 2026, government job vacancy 2026, new vacancy 2026, govt job notification 2026, online application form, sarkari result, admit card, latest notification, sarkari naukri, latest govt jobs, job alert x`
 
   return (
     <div className="animate-fade-in">
       <SEOHead
-        title={`${pageTitle} — ${job.org}`}
-        description={`${job.title} ${job.kind === 'job' ? 'recruitment' : ''} by ${job.org}${locationLabel ? ` in ${locationLabel}` : ''}. ${job.vacancies ? `Total vacancies: ${Number(job.vacancies).toLocaleString('en-IN')}. ` : ''}Eligibility: ${job.eligibilityShort || 'Check Details'}. Download notification PDF, admit card, results and answer keys on Job Alert X.`}
+        title={seoTitle}
+        description={seoDescription}
         keywords={keywords}
         canonical={pageUrl}
         ogType={job.kind === 'job' ? 'website' : 'article'}
@@ -495,13 +584,19 @@ export default function JobDetails() {
             </div>
             {/* Last updated timestamp — important for E-E-A-T */}
             {job.updatedAt && (
-              <p className="mt-2 flex items-center gap-1.5 text-[11px] text-ink-faint">
-                <RefreshCw size={11} />
-                Last updated:{' '}
-                <time dateTime={safeDate(job.updatedAt)?.toISOString()}>
-                  {formatDate(job.updatedAt)}
-                </time>
-              </p>
+              <LastUpdatedBadge dateIso={job.updatedAt} org={job.org || 'Job Alert X'} />
+            )}
+
+            {/* Fact Verification Block — pulls source PDF/link data & shows verification status */}
+            {(job.sourceUrl || job.sourceType || job.verifiedAt || job.notificationPdfUrl || job.advertisementNumber) && (
+              <FactVerificationBlock
+                sourceUrl={job.sourceUrl}
+                sourceType={job.sourceType}
+                verifiedAt={job.verifiedAt}
+                advertisementNo={job.advertisementNumber}
+                notificationPdfUrl={job.notificationPdfUrl}
+                org={job.org}
+              />
             )}
 
             {/* Quick Action Header Bar */}
@@ -547,18 +642,58 @@ export default function JobDetails() {
             )}
           </header>
 
-          {/* Overview */}
-          {job.shortInfo && (
-            <section className="card p-5 sm:p-6">
-              <div className="mb-3 flex items-center gap-2 border-b border-hairline pb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/10 text-orange-500">
-                  <FileText size={15} />
-                </span>
-                <h2 className="text-[15px] font-bold text-ink">Notification Overview</h2>
-              </div>
+          {/* Overview & AEO Quick Highlights */}
+          <section id="quick-highlights" className="card p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2 border-b border-hairline pb-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/10 text-orange-500">
+                <FileText size={15} />
+              </span>
+              <h2 className="text-[15px] font-bold text-ink">Quick Summary &amp; Notification Overview</h2>
+            </div>
+            {job.shortInfo && (
               <p className="text-[14px] leading-relaxed text-ink-soft">{job.shortInfo}</p>
-            </section>
-          )}
+            )}
+            <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 rounded-xl border border-hairline bg-subtle/40 p-3.5 text-[13px]">
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Recruiting Authority</dt>
+                <dd className="font-semibold text-ink">{job.org}</dd>
+              </div>
+              {job.vacancies && (
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Total Vacancies</dt>
+                  <dd className="font-semibold text-ink">{Number(job.vacancies).toLocaleString('en-IN')} Posts</dd>
+                </div>
+              )}
+              {job.eligibilityShort && (
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Qualification</dt>
+                  <dd className="font-semibold text-ink">{job.eligibilityShort}</dd>
+                </div>
+              )}
+              {lastDateEntry?.value && (
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Last Date</dt>
+                  <dd className="font-semibold text-ink">{lastDateEntry.value}</dd>
+                </div>
+              )}
+              {job.salary && (
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Salary / Pay Scale</dt>
+                  <dd className="font-semibold text-ink">{job.salary}</dd>
+                </div>
+              )}
+              {job.officialWebsiteUrl && (
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Official Portal</dt>
+                  <dd className="truncate">
+                    <a href={job.officialWebsiteUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-600 hover:underline">
+                      {job.officialWebsiteUrl.replace(/^https?:\/\//, '')}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </section>
 
           {/* Detailed Description / Full Blog Article */}
           {job.detailedDescription && (
@@ -752,51 +887,16 @@ export default function JobDetails() {
             </section>
           )}
 
-          {/* Official Source Verification */}
-          {(job.sourceUrl || job.sourceType || job.verifiedAt) && (
-            <section className="card p-5 sm:p-6">
-              <div className="mb-3 flex items-center gap-2 border-b border-hairline pb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600">
-                  <Stamp size={15} />
-                </span>
-                <h2 className="text-[15px] font-bold text-ink">Source Verification</h2>
-              </div>
-              <div className="space-y-2 text-[13px] text-ink-soft">
-                {job.sourceType && <p><span className="font-semibold">Source Type:</span> {job.sourceType}</p>}
-                {job.sourceUrl && (
-                  <p>
-                    <span className="font-semibold">Official Source:</span>{' '}
-                    <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand-600 underline">
-                      {job.sourceUrl}
-                    </a>
-                  </p>
-                )}
-                {job.verifiedAt && (
-                  <p>
-                    <span className="font-semibold">Last Verified:</span>{' '}
-                    <time dateTime={new Date(job.verifiedAt).toISOString()}>
-                      {new Date(job.verifiedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </time>
-                  </p>
-                )}
-                <p className="text-[11px] text-ink-faint mt-2">
-                  This information was verified from the official source listed above. Always cross-check with the official notification before applying.
-                </p>
-              </div>
-            </section>
-          )}
-
-          {/* Advertisement Number */}
-          {job.advertisementNumber && (
-            <section className="card p-5 sm:p-6">
-              <div className="mb-3 flex items-center gap-2 border-b border-hairline pb-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600">
-                  <Hash size={15} />
-                </span>
-                <h2 className="text-[15px] font-bold text-ink">Advertisement / Notification Number</h2>
-              </div>
-              <p className="text-[14px] font-mono text-ink-soft">{job.advertisementNumber}</p>
-            </section>
+          {/* Official Source Verification — now rendered by FactVerificationBlock */}
+          {(job.sourceUrl || job.sourceType || job.verifiedAt || job.notificationPdfUrl || job.advertisementNumber) && (
+            <FactVerificationBlock
+              sourceUrl={job.sourceUrl}
+              sourceType={job.sourceType}
+              verifiedAt={job.verifiedAt}
+              advertisementNo={job.advertisementNumber}
+              notificationPdfUrl={job.notificationPdfUrl}
+              org={job.org}
+            />
           )}
 
           {/* FAQ Section — auto-generated for job posts */}
@@ -843,13 +943,7 @@ export default function JobDetails() {
                   Pages are updated whenever a corrigendum or new notice is issued by the recruiting authority.
                 </p>
                 {job.updatedAt && (
-                  <p className="mt-2 flex items-center gap-1 text-[11px] text-ink-faint">
-                    <RefreshCw size={11} />
-                    Last reviewed:{' '}
-                    <time dateTime={safeDate(job.updatedAt)?.toISOString()}>
-                      {formatDate(job.updatedAt)}
-                    </time>
-                  </p>
+                  <LastUpdatedBadge dateIso={job.updatedAt} org={job.org || 'Job Alert X'} />
                 )}
               </div>
             </div>

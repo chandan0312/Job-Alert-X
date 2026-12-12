@@ -9,7 +9,7 @@ import RightSidebar from '../components/RightSidebar.jsx'
 import SEOHead from '../components/SEOHead.jsx'
 import { Skeleton } from '../components/Skeleton.jsx'
 import { getTrending, getRecentlyPosted, getJobsByCategory, getArchivedJobs } from '../services/api.js'
-import { Clock, Sparkles, Archive } from 'lucide-react'
+import { Clock, Sparkles, Archive, HelpCircle, ChevronRight } from 'lucide-react'
 
 
 function ComingSoonBlock({ icon: Icon, label }) {
@@ -87,15 +87,58 @@ export default function Home() {
     return () => { active = false }
   }, [])
 
+  const homeFaqs = [
+    {
+      q: 'What is Job Alert X and how does it verify government job alerts?',
+      a: 'Job Alert X is an independent Indian government job portal covering Railway (RRB), Defence, SSC, UPSC, Banking (IBPS, SBI, RBI), Police, Teaching, and State PSC vacancies. Every notification is cross-checked against official recruitment PDFs and government websites before publication.',
+    },
+    {
+      q: 'How can I check the latest Railway and Defence job alerts for 2026?',
+      a: 'Visit the Railway Jobs or Defence Jobs sections on Job Alert X to view active vacancies, age limits, application fees, and direct official PDF and Apply Online links.',
+    },
+    {
+      q: 'Where can I download 2026 exam admit cards, results, and answer keys?',
+      a: 'Use the Admit Cards, Results, and Answer Keys pages in the navigation menu to access direct official download links for SSC, RRB, UPSC, Banking, and State recruitment boards.',
+    },
+    {
+      q: 'Are the age calculator and eligibility tools on Job Alert X free?',
+      a: 'Yes. All tools on Job Alert X—including the Govt Job Age Calculator, Eligibility Checker, Fee & Dates Summary, and Document Checklist—are 100% free with no login required.',
+    },
+  ]
+
+  const homeJsonLd = [
+    {
+      '@type': 'CollectionPage',
+      name: 'Job Alert X — Sarkari Job Alert 2026, Govt Vacancy & Results',
+      url: 'https://jobalertx.com/',
+      inLanguage: 'en-IN',
+      isPartOf: { '@id': 'https://jobalertx.com/#website' },
+      about: { '@id': 'https://jobalertx.com/#organization' },
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '#home-aeo-faq'],
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: homeFaqs.map(({ q, a }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
+    },
+  ]
+
   // WebSite + Organization JSON-LD ships in index.html (static, first-paint)
   // so it is present on every route without a per-page copy here.
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_336px]">
       <SEOHead
-        title="Job Alert X 2026 — Latest Govt Jobs, Sarkari Naukri, Admit Card & Result"
-        description="Job Alert X 2026 — Get latest government job vacancy 2026, new recruitment notifications, online application forms, admit cards, results and answer keys for SSC, Railway RRB, Banking IBPS SBI, Police, Defence, UPSC across all states of India."
-        keywords="free job alert, free job alert 2026, government job vacancy 2026, new job vacancy 2026, govt job notification 2026, latest govt jobs, latest notification, job notification 2026, new vacancy 2026, govt jobs 2026, sarkari job alert, govt job alert, central govt jobs, latest job notification, free job alert odisha, free job alert punjab, free job alert bihar, free job alert rajasthan, free job alert hp, free job alert cg, free job alert jharkhand, free job alert mp, sarkari naukri, sarkari result 2026, admit card 2026, answer key, 12th pass govt job, forest guard recruitment 2026, free job alert ssc, free job alert railway, defence job alert, nursing job alert, job alert x"
+        title="Job Alert X: Sarkari Job Alert 2026, Govt Vacancy & Results"
+        description="Official Sarkari Job Alert 2026: Check latest central & state govt vacancies, admit cards, results & answer keys. Direct official PDF & apply links."
+        keywords="job alert, sarkari job alert, job alert 2026, free job alert 2026, government job vacancy 2026, railway free job alert, defence job alert, ssc job alert, sarkari naukri, sarkari result 2026, admit card 2026, job alert x"
         canonical="https://jobalertx.com/"
+        jsonLd={homeJsonLd}
       />
 
       {/* Main column */}
@@ -202,6 +245,33 @@ export default function Home() {
         {/* 7. Career Articles & Guides (at the bottom) */}
         <section>
           <HomeArticlesSection />
+        </section>
+
+        {/* 8. AEO / GEO Quick Answers & Frequently Asked Questions */}
+        <section id="home-aeo-faq" className="card p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2 border-b border-hairline pb-3">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500/10 text-brand-600">
+              <HelpCircle size={15} />
+            </span>
+            <h2 className="text-[15px] font-bold text-ink">
+              Sarkari Job Alert 2026 — Quick Answers &amp; FAQs
+            </h2>
+          </div>
+          <div className="space-y-3">
+            {homeFaqs.map(({ q, a }, idx) => (
+              <details
+                key={idx}
+                open={idx === 0}
+                className="group rounded-xl border border-hairline bg-subtle/40 p-4 open:bg-brand-500/5 open:border-brand-500/20 transition-all"
+              >
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-2 text-[13.5px] font-semibold text-ink">
+                  <span>{q}</span>
+                  <ChevronRight size={15} className="mt-0.5 shrink-0 text-ink-faint transition-transform group-open:rotate-90" />
+                </summary>
+                <p className="mt-2.5 text-[13px] leading-relaxed text-ink-soft">{a}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </main>
 

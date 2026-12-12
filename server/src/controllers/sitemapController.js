@@ -46,6 +46,7 @@ async function generateKindSitemap(res, kind, changefreq, priority) {
         kind,
         status: 'published',
         isArchived: false,
+        category: { [Op.ne]: 'archive' },
         [Op.or]: [{ lastDateIso: null }, { lastDateIso: { [Op.gte]: new Date().toISOString().slice(0, 10) } }],
       },
       attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl'],
@@ -87,19 +88,25 @@ async function generateKindSitemap(res, kind, changefreq, priority) {
 export async function articlesSitemap(req, res) {
   try {
     const articles = await Article.findAll({
-      where: { status: 'published' },
-      attributes: ['slug', 'updatedAt', 'createdAt'],
+      where: { published: true },
+      attributes: ['slug', 'updatedAt', 'createdAt', 'content'],
       order: [['updatedAt', 'DESC']],
     })
 
-    const entries = articles.map((a) =>
-      urlEntry(
-        `${BASE_URL}/article/${encodeURIComponent(a.slug)}`,
-        a.updatedAt || a.createdAt,
-        'weekly',
-        '0.80'
-      )
-    )
+    const validArticles = articles.filter((a) => a.content && a.content.length > 500)
+    const today = new Date().toISOString().split('T')[0]
+
+    const entries = [
+      urlEntry(`${BASE_URL}/articles`, today, 'daily', '0.90'),
+      ...validArticles.map((a) =>
+        urlEntry(
+          `${BASE_URL}/article/${encodeURIComponent(a.slug)}`,
+          a.updatedAt || a.createdAt,
+          'weekly',
+          '0.85'
+        )
+      ),
+    ]
 
     res.set({
       'Content-Type': 'application/xml; charset=utf-8',

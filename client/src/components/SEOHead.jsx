@@ -10,12 +10,13 @@
 // covers the Googlebot second-pass rendering window.
 // ---------------------------------------------------------------------------
 
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 
 const SITE_NAME = 'Job Alert X'
 const SITE_ORIGIN = 'https://jobalertx.com'
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`
 const DEFAULT_DESCRIPTION =
-  'Job Alert X — India\'s Government Jobs Portal. Latest sarkari naukri, SSC, UPSC, Railway, Banking jobs, admit cards, results, answer keys and syllabus updates 2026.'
+  'Official Sarkari Job Alert 2026: Check latest central & state govt vacancies, admit cards, results & answer keys. Direct official PDF & apply links.'
 
 /**
  * Self-referencing canonical derived from the current route, so every
@@ -26,12 +27,20 @@ const DEFAULT_DESCRIPTION =
 function selfReferencingCanonical(noIndex) {
   if (typeof window === 'undefined' || noIndex) return null
   const path = window.location.pathname
-  return `${SITE_ORIGIN}${path === '/' ? '' : path}`
+  return `${SITE_ORIGIN}${path === '/' ? '/' : path}`
+}
+
+/** Avoid repeating "| Job Alert X" when a page title already names the brand. */
+function buildFullTitle(title) {
+  if (!title) return `${SITE_NAME}: Sarkari Job Alert 2026, Govt Vacancy & Results`
+  const trimmed = String(title).trim()
+  if (/job\s*alert\s*x/i.test(trimmed)) return trimmed
+  return `${trimmed} | ${SITE_NAME}`
 }
 
 /**
  * @param {object} props
- * @param {string}          props.title         — Page title (appended with site name)
+ * @param {string}          props.title         — Page title (appended with site name unless already included)
  * @param {string}         [props.description]  — Meta description (max ~155 chars)
  * @param {string}         [props.keywords]     — Meta keywords
  * @param {string}         [props.canonical]    — Canonical URL (absolute)
@@ -47,24 +56,23 @@ export default function SEOHead({
   description = DEFAULT_DESCRIPTION,
   keywords,
   canonical,
-  ogImage,
+  ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
   jsonLd,
   noIndex = false,
   datePublished,
   dateModified,
 }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     // ── Document title ───────────────────────────────────────────────────────
-    const fullTitle = title
-      ? `${title} | ${SITE_NAME}`
-      : `${SITE_NAME} — Latest Govt Jobs, Sarkari Naukri, Admit Card & Result`
+    const fullTitle = buildFullTitle(title)
     document.title = fullTitle
 
     // Self-referencing canonical fallback (indexable pages only)
-    const effectiveCanonical = canonical || selfReferencingCanonical(noIndex)
+    const effectiveCanonical = noIndex ? null : (canonical || selfReferencingCanonical(noIndex))
+    const effectiveOgImage = ogImage || DEFAULT_OG_IMAGE
 
-    // ── Helper: set or create a meta tag ────────────────────────────────────
+    // ── Helper: set, create, or remove a meta tag ───────────────────────────
     const setMeta = (attr, key, content) => {
       let el = document.querySelector(`meta[${attr}="${key}"]`)
       if (!el) {
@@ -73,6 +81,11 @@ export default function SEOHead({
         document.head.appendChild(el)
       }
       el.setAttribute('content', content)
+    }
+
+    const removeMeta = (attr, key) => {
+      const el = document.querySelector(`meta[${attr}="${key}"]`)
+      if (el) el.remove()
     }
 
     // ── Robots: honour noIndex prop ──────────────────────────────────────────
@@ -89,7 +102,11 @@ export default function SEOHead({
 
     // ── Standard meta ────────────────────────────────────────────────────────
     setMeta('name', 'description', description)
-    if (keywords) setMeta('name', 'keywords', keywords)
+    if (keywords) {
+      setMeta('name', 'keywords', keywords)
+    } else {
+      removeMeta('name', 'keywords')
+    }
 
     // ── Open Graph ───────────────────────────────────────────────────────────
     setMeta('property', 'og:title', fullTitle)
@@ -97,18 +114,30 @@ export default function SEOHead({
     setMeta('property', 'og:type', ogType)
     setMeta('property', 'og:site_name', SITE_NAME)
     setMeta('property', 'og:locale', 'en_IN')
-    if (effectiveCanonical) setMeta('property', 'og:url', effectiveCanonical)
-    if (ogImage) setMeta('property', 'og:image', ogImage)
+    setMeta('property', 'og:image', effectiveOgImage)
+    if (effectiveCanonical) {
+      setMeta('property', 'og:url', effectiveCanonical)
+    } else {
+      removeMeta('property', 'og:url')
+    }
 
     // ── Twitter Card ─────────────────────────────────────────────────────────
-    setMeta('name', 'twitter:card', ogImage ? 'summary_large_image' : 'summary')
+    setMeta('name', 'twitter:card', 'summary_large_image')
     setMeta('name', 'twitter:title', fullTitle)
     setMeta('name', 'twitter:description', description)
-    if (ogImage) setMeta('name', 'twitter:image', ogImage)
+    setMeta('name', 'twitter:image', effectiveOgImage)
 
-    // ── Article dates (when provided) ────────────────────────────────────────
-    if (datePublished) setMeta('property', 'article:published_time', datePublished)
-    if (dateModified) setMeta('property', 'article:modified_time', dateModified)
+    // ── Article dates (clean up stale tags across SPA transitions) ───────────
+    if (datePublished) {
+      setMeta('property', 'article:published_time', datePublished)
+    } else {
+      removeMeta('property', 'article:published_time')
+    }
+    if (dateModified) {
+      setMeta('property', 'article:modified_time', dateModified)
+    } else {
+      removeMeta('property', 'article:modified_time')
+    }
 
     // ── Canonical (self-referencing fallback for indexable pages) ────────────
     let canonicalEl = document.querySelector('link[rel="canonical"]')
@@ -119,9 +148,7 @@ export default function SEOHead({
         document.head.appendChild(canonicalEl)
       }
       canonicalEl.setAttribute('href', effectiveCanonical)
-    } else if (canonicalEl && !noIndex) {
-      // Only indexable pages without a canonical (noindex pages keep it
-      // removed — noindex + canonical is contradictory).
+    } else if (canonicalEl) {
       canonicalEl.remove()
     }
 

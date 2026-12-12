@@ -30,7 +30,7 @@ const aboutSchema = {
     "Job Alert X is India's free government job notification portal covering SSC, UPSC, Railway, Banking, Defence, Police, Teaching and State PSC recruitment notifications, admit cards, results, answer keys, and syllabus.",
   contactPoint: {
     '@type': 'ContactPoint',
-    email: 'jobalerx365@gmail.com',
+    email: 'jobalertx365@gmail.com',
     telephone: '+91-8789862771',
     contactType: 'customer support',
     areaServed: 'IN',
@@ -118,8 +118,8 @@ export default function AboutPage() {
   return (
     <div className="animate-fade-in max-w-3xl mx-auto space-y-8">
       <SEOHead
-        title="About Us — Job Alert X"
-        description="Learn about Job Alert X — India's free government job notification portal. We cover SSC, UPSC, Railway, Banking, Defence, Police, Teaching and State PSC recruitment notifications, admit cards, results and syllabus. Read about our editorial process, verification standards, and team."
+        title="About Us"
+        description="Learn about Job Alert X — India's free government job notification portal covering SSC, UPSC, Railway, Banking, Defence & State PSC exams."
         canonical="https://jobalertx.com/about"
         jsonLd={[aboutSchema, breadcrumbSchema]}
       />

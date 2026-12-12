@@ -34,31 +34,29 @@ export default function ExamsPage() {
     ],
   }
 
-  // ItemList + Course schemas for exam categories
+  // Clean CollectionPage + ItemList schema for exam categories
   const examItemListSchema = categories && categories.length > 0 ? {
-    '@type': 'ItemList',
-    itemListElement: categories.map((c, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      item: {
-        '@type': 'Course',
-        name: c.name,
-        description: c.fullName,
+    '@type': 'CollectionPage',
+    name: 'All Government Exam Categories 2026',
+    url: 'https://jobalertx.com/exams',
+    inLanguage: 'en-IN',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: categories.length,
+      itemListElement: categories.map((c, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: c.fullName ? `${c.name} — ${c.fullName}` : c.name,
         url: `https://jobalertx.com/category/${c.slug}`,
-        provider: {
-          '@type': 'Organization',
-          name: 'Job Alert X',
-          url: 'https://jobalertx.com/',
-        },
-      },
-    })),
+      })),
+    },
   } : null
 
   return (
     <div className="animate-fade-in">
       <SEOHead
-        title="All Government Exams, Recruitment Categories & Syllabus 2026"
-        description="Explore all government exam categories including SSC CGL/CHSL, UPSC CSE, Railway RRB NTPC, Banking IBPS/SBI, Defence, Police, and Teaching on Job Alert X."
+        title="All Govt Exam Categories 2026 — SSC, RRB, UPSC & Banking"
+        description="Browse all government job & exam categories in India: SSC, Railway RRB, UPSC, IBPS Banking, Defence, Police, Teaching & State PSC on Job Alert X."
         keywords="sarkari exam, all govt exams 2026, ssc exams, railway exams, bank exams, upsc exams, defence recruitment, police jobs, job alert x"
         canonical="https://jobalertx.com/exams"
         jsonLd={[examsBreadcrumbs, ...(examItemListSchema ? [examItemListSchema] : [])]}
