@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from '../components/Sidebar.jsx'
 import Header from '../components/Header.jsx'
 import Footer from '../components/Footer.jsx'
+import CookieConsentBanner from '../components/CookieConsentBanner.jsx'
 
 export default function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -91,6 +92,8 @@ export default function MainLayout() {
 
         <Footer />
       </div>
+
+      <CookieConsentBanner />
     </div>
   )
 }

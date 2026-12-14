@@ -43,8 +43,8 @@ const editorialSchema = {
     '@type': 'WebPage',
     '@id': 'https://jobalertx.com/editorial-policy',
   },
-  datePublished: '2024-01-15',
-  dateModified: new Date().toISOString().split('T')[0],
+  datePublished: '2026-09-07',
+  dateModified: '2026-12-13',
 }
 
 const breadcrumbSchema = {
@@ -153,11 +153,11 @@ const VERIFICATION_STEPS = [
 ]
 
 const CORRECTION_POLICY = [
-  { title: 'Error Reporting', desc: 'Anyone can report an error via email (jobalerx365@gmail.com), contact form, or the "Report Error" button on each job page. We acknowledge receipt within 4 hours (Mon–Sat, 9 AM – 8 PM IST).' },
-  { title: 'Verification & Correction', desc: 'Reported errors are verified against the archived official PDF. If confirmed, we correct the content within 24 hours and add an entry to the page\'s correction log with date, original text, corrected text, and reporter acknowledgment (if they wish to be named).' },
-  { title: 'Correction Types', desc: '• Factual errors (vacancy count, dates, fees, age limits): Corrected immediately with log entry.<br/>• Typographical/formatting errors: Fixed silently if no factual impact.<br/>• Outdated information (post corrigendum): Updated with new "Last Reviewed" date and log entry.<br/>• Source URL changes: Updated to new official URL; old URL noted in log if content changed.' },
-  { title: 'Major Corrections', desc: 'If a correction materially changes candidate decisions (e.g., wrong last date, incorrect eligibility), we additionally: (1) Add a prominent banner on the page for 7 days, (2) Post update on Telegram channel, (3) Notify subscribers who bookmarked the job.' },
-  { title: 'Transparency Log', desc: 'All corrections are publicly viewable on the individual job/article page under a "Correction History" section. We do not silently delete or overwrite content without trace.' },
+  { title: 'Error Reporting', desc: 'Anyone can report an error via email (jobalertx365@gmail.com), our Contact page, or the "Report Error / Correction" button on individual job pages.' },
+  { title: 'Verification & Correction', desc: 'Reported errors are verified against the official notification PDF or recruiting authority portal. Confirmed errors are updated on the page and recorded in the page\'s Correction History section when applicable.' },
+  { title: 'Correction Types', desc: '• Factual errors (vacancy count, dates, fees, age limits): Corrected promptly after official verification.<br/>• Typographical/formatting errors: Fixed directly when there is no factual impact.<br/>• Corrigenda & updates: Page details and "Last updated" timestamp are refreshed when official addenda are issued.<br/>• Broken or changed official URLs: Updated to the active official portal URL.' },
+  { title: 'Major Corrections', desc: 'If a correction materially changes application deadlines, eligibility, or recruitment status (such as cancellation), we update the status badge, show a prominent notice banner on the page, and document the change in the page\'s Correction History.' },
+  { title: 'Transparency Log', desc: 'Material corrections are documented on the affected job page under Correction History so candidates can see what changed and why.' },
 ]
 
 const AUTHOR_GUIDELINES = [
@@ -308,9 +308,9 @@ export default function EditorialPolicyPage() {
             <AlertCircle size={15} /> Report an Error
           </p>
           <p className="text-[12.5px] text-amber-700 mb-3">
-            Found a mistake? Email <a href="mailto:jobalerx365@gmail.com" className="underline hover:text-amber-900">jobalerx365@gmail.com</a> or use the
+            Found a mistake? Email <a href="mailto:jobalertx365@gmail.com" className="underline hover:text-amber-900">jobalertx365@gmail.com</a> or use the
             <Link to="/contact" className="underline hover:text-amber-900 ml-1">Contact Form</Link>.
-            We acknowledge within 4 hours and correct verified errors within 24 hours.
+            We review reported factual errors against official notifications and update confirmed issues promptly.
           </p>
         </div>
       </section>
@@ -363,7 +363,7 @@ export default function EditorialPolicyPage() {
       <section className="card p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-3 border-t border-hairline pt-4">
           <div className="text-[12.5px] text-ink-muted">
-            <strong className="text-ink">Last Reviewed:</strong> {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+            <strong className="text-ink">Last Reviewed:</strong> <time dateTime="2026-12-13">13 December 2026</time>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/contact" className="btn-primary text-sm">

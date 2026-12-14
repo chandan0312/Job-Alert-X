@@ -6,13 +6,15 @@
 // HTTP calls without touching a single component.
 //
 // Two rules make the shapes line up with `client/src/data/seed.js`:
-//   1. Internal bookkeeping columns are dropped (createdAt/updatedAt/passwordHash).
-//   2. NULL columns are omitted entirely rather than emitted as `null` — the seed
+//   1. Internal/sensitive columns are dropped (passwordHash, password).
+//   2. `createdAt` and `updatedAt` are preserved so frontend SEOHead, JSON-LD
+//      datePublished/dateModified, and LastUpdatedBadge render accurate dates.
+//   3. NULL columns are omitted entirely rather than emitted as `null` — the seed
 //      objects simply *lack* keys like `vacancies` on an admit-card post, and the
 //      UI tests them for truthiness (`post.vacancies || ''`).
 // ---------------------------------------------------------------------------
 
-const INTERNAL_FIELDS = new Set(['createdAt', 'updatedAt', 'passwordHash', 'password'])
+const INTERNAL_FIELDS = new Set(['passwordHash', 'password'])
 
 /**
  * @param {object|Array|null} input Sequelize instance(s) or plain object(s).

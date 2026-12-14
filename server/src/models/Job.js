@@ -100,10 +100,37 @@ export default function defineJob(sequelize) {
       requiredDocuments: DataTypes.JSON, // [{ document, description, mandatory, format?, sizeLimit? }]
       importantInstructions: DataTypes.JSON, // [{ instruction, category? }]
 
+      // SEO consolidation: if set, the post URL should 301-redirect to /job/<redirectSlug>
+      // (used to retire duplicate posts while preserving link equity on the canonical one).
+      redirectSlug: DataTypes.STRING(120),
+
       // Source verification metadata
       sourceUrl: DataTypes.STRING(1000),
       sourceType: DataTypes.STRING(50),
       verifiedAt: DataTypes.DATE,
+
+      // Recruitment lifecycle status
+      // upcoming | application-open | closing-soon | closed | admit-card-released | exam-completed | result-declared | cancelled
+      lifecycleStatus: {
+        type: DataTypes.STRING(40),
+        allowNull: true,
+      },
+
+      // Structured examination pattern (subjects, questions, marks, duration)
+      examPattern: DataTypes.JSON,
+
+      // Editorial workflow & quality controls
+      reviewStatus: {
+        type: DataTypes.STRING(30),
+        allowNull: false,
+        defaultValue: 'published',
+      },
+      reviewedBy: DataTypes.STRING(120),
+      qualityScore: DataTypes.INTEGER,
+      qualityReport: DataTypes.JSON,
+      correctionHistory: DataTypes.JSON,
+      publicationLog: DataTypes.JSON,
+      nextReviewAt: DataTypes.DATE,
 
       // Content quality status — only 'published' posts appear in sitemaps and public APIs
       status: {

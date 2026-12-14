@@ -140,12 +140,13 @@ export default function JobCategoryCards() {
     sliderRef.current.scrollBy({ left: dir === 'left' ? -w * 0.8 : w * 0.8, behavior: 'smooth' })
   }
 
-  /* Build display list — use real data from API or fall back to themes, plus Archive category */
+  /* Build display list — use real non-empty data from API or fall back to core active themes */
+  const ACTIVE_FALLBACK_SLUGS = new Set(['ssc', 'banking', 'railway', 'upsc', 'defence', 'police', 'teaching'])
   const baseList =
     categories.length > 0
       ? categories
       : Object.entries(CATEGORY_THEMES)
-          .filter(([slug]) => slug !== '_default' && slug !== 'archive')
+          .filter(([slug]) => ACTIVE_FALLBACK_SLUGS.has(slug))
           .map(([slug, theme]) => ({
             slug,
             name: theme.label,

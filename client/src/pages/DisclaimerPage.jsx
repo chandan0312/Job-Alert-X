@@ -59,7 +59,7 @@ export default function DisclaimerPage() {
           },
           {
             heading: 'Reporting Errors',
-            body: 'If you find any error, outdated information, or incorrect content on Job Alert X, please report it to jobalerx365@gmail.com. We aim to correct factual errors within 24 hours of being notified.',
+            body: 'If you find any error, outdated information, or incorrect content on Job Alert X, please report it to jobalertx365@gmail.com. We aim to correct factual errors within 24 hours of being notified.',
           },
         ].map(({ heading, body }) => (
           <section key={heading} className="space-y-2">

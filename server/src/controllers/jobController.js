@@ -10,11 +10,19 @@
 // ---------------------------------------------------------------------------
 
 import { Op } from 'sequelize'
-import { Job, Category, JOB_KINDS } from '../models/index.js'
+import { Job, Category, Feedback, JOB_KINDS } from '../models/index.js'
 import { serialize } from '../utils/serialize.js'
 import { slugify, uniqueSlug } from '../utils/slugify.js'
 import { asyncHandler } from '../middleware/asyncHandler.js'
 import { badRequest, notFoundError } from '../middleware/error.js'
+import {
+  computeLifecycleStatus,
+  evaluateJobQuality,
+  extractLastDateIso,
+  validateOfficialUrl,
+  LIFECYCLE_STATUSES,
+  REVIEW_STATUSES,
+} from '../utils/contentQuality.js'
 
 const DEFAULT_RECENT_LIMIT = 5
 const MAX_LIMIT = 1000
@@ -95,6 +103,7 @@ function activeFirst(rows) {
   for (const row of rows) {
     const isExpired = isExpiredJob(row)
     row.expired = isExpired
+    row.lifecycleStatus = computeLifecycleStatus(row)
     ;(isExpired ? expired : active).push(row)
   }
   return [...active, ...expired]
@@ -158,10 +167,20 @@ async function activeFirstList(where, limit) {
  * With `offset` (admin pagination): returns the raw page, still flagged.
  */
 export const list = asyncHandler(async (req, res) => {
-  const { category, kind, featured, inTicker, q, limit, offset, archived } = req.query
+  const { category, kind, featured, inTicker, q, limit, offset, archived, status, reviewStatus } = req.query
 
   const showArchived = parseBool(archived) === true
-  const where = { status: 'published' }
+  const where = {}
+
+  if (req.isAdmin && status && ['draft', 'published'].includes(status)) {
+    where.status = status
+  } else if (!req.isAdmin || status !== 'all') {
+    where.status = 'published'
+  }
+
+  if (req.isAdmin && reviewStatus && REVIEW_STATUSES.includes(reviewStatus)) {
+    where.reviewStatus = reviewStatus
+  }
 
   // Handling of "hidden" posts:
   //  - Admin archive view (archived=true) sees everything untouched.
@@ -373,10 +392,71 @@ export const search = asyncHandler(async (req, res) => {
 export const byId = asyncHandler(async (req, res) => {
   const job = await Job.findByPk(req.params.id)
   if (!job) throw notFoundError(`No post found with id "${req.params.id}"`)
+
+  // SEO consolidation: duplicate posts are retired with a 301 to the canonical
+  // post so inbound link equity flows to the winner. The client (JobDetails.jsx)
+  // detects the `redirectSlug` on the 410/redirect response and swaps the URL.
+  if (job.redirectSlug) {
+    res.set('Location', `/api/jobs/${encodeURIComponent(job.redirectSlug)}`)
+    res.status(301).json({
+      id: job.id,
+      redirectSlug: job.redirectSlug,
+      message: 'This post has been consolidated into another post.',
+    })
+    return
+  }
+
+  if (job.status !== 'published' && !req.isAdmin) {
+    throw notFoundError(`No post found with id "${req.params.id}"`)
+  }
   const serialized = serialize(job)
-  // Signal expiration to the client so it can noindex dead pages.
+  // Signal expiration and lifecycle status to the client.
   serialized.expired = isExpiredJob(job)
+  serialized.lifecycleStatus = computeLifecycleStatus(job)
   res.json(serialized)
+})
+
+/**
+ * POST /api/jobs/:id/report-error — public error/correction report for a job.
+ */
+export const reportError = asyncHandler(async (req, res) => {
+  const job = await Job.findByPk(req.params.id)
+  if (!job) throw notFoundError(`No post found with id "${req.params.id}"`)
+
+  const { name = 'Reader', email, field = 'General', message } = req.body ?? {}
+  if (!String(email || '').trim()) throw badRequest('`email` is required')
+  if (!String(message || '').trim()) throw badRequest('`message` is required')
+
+  const record = await Feedback.create({
+    name: String(name).trim() || 'Reader',
+    email: String(email).trim().toLowerCase(),
+    type: 'bug_report',
+    subject: `[Correction Report] ${job.title} (${job.id}) — ${String(field).trim()}`.slice(0, 250),
+    message: `Post URL: /job/${job.id}\nField: ${String(field).trim()}\n\n${String(message).trim()}`,
+    rating: 5,
+    status: 'new',
+  })
+
+  res.status(201).json({
+    ok: true,
+    message: 'Thank you. Our editorial team will verify this report against the official notification.',
+    reportId: record.id,
+  })
+})
+
+/**
+ * POST /api/jobs/quality-check (admin) — run pre-publish editorial checklist
+ * without mutating the database.
+ */
+export const qualityCheck = asyncHandler(async (req, res) => {
+  const payload = normaliseNumbers(pickWritable(req.body || {}))
+  const existing = await Job.findAll({
+    attributes: ['id', 'title', 'shortInfo', 'detailedDescription'],
+    limit: 500,
+    raw: true,
+  })
+  const report = evaluateJobQuality({ ...payload, id: req.body?.id }, existing)
+  res.json(report)
 })
 
 /**
@@ -434,6 +514,12 @@ const WRITABLE = [
   'sourceType',
   'verifiedAt',
   'status',
+  'lifecycleStatus',
+  'examPattern',
+  'reviewStatus',
+  'reviewedBy',
+  'correctionHistory',
+  'nextReviewAt',
 ]
 
 function pickWritable(body) {
@@ -473,6 +559,37 @@ export const create = asyncHandler(async (req, res) => {
   if (!String(payload.title ?? '').trim()) throw badRequest('`title` is required')
   if (!String(payload.org ?? '').trim()) throw badRequest('`org` is required')
 
+  if (payload.lifecycleStatus && !LIFECYCLE_STATUSES.includes(payload.lifecycleStatus)) {
+    throw badRequest(`Invalid lifecycleStatus. Allowed: ${LIFECYCLE_STATUSES.join(', ')}`)
+  }
+  if (payload.reviewStatus && !REVIEW_STATUSES.includes(payload.reviewStatus)) {
+    throw badRequest(`Invalid reviewStatus. Allowed: ${REVIEW_STATUSES.join(', ')}`)
+  }
+
+  // AI / draft workflow safety: pending_review or needs_verification cannot auto-publish.
+  if (req.body.requireHumanApproval || payload.reviewStatus === 'pending_review' || payload.reviewStatus === 'needs_verification') {
+    payload.status = 'draft'
+    if (req.body.requireHumanApproval && !payload.reviewStatus) {
+      payload.reviewStatus = 'pending_review'
+    }
+  }
+  const willPublish = (payload.status || 'published') === 'published'
+
+  // Validate official URLs when publishing
+  for (const field of ['applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'sourceUrl']) {
+    if (payload[field]) {
+      const check = validateOfficialUrl(payload[field])
+      if (check.reason === 'blocked_or_search_redirect' || (willPublish && !check.valid)) {
+        throw badRequest(`\`${field}\` must be a valid official URL (search-engine links and placeholders are not allowed).`)
+      }
+    }
+  }
+
+  if (!payload.lastDateIso) {
+    const derivedIso = extractLastDateIso(payload)
+    if (derivedIso) payload.lastDateIso = derivedIso
+  }
+
   const requested = req.body.id ? slugify(req.body.id) : slugify(payload.title)
   const id = await uniqueSlug(requested, async (candidate) => {
     const existing = await Job.findByPk(candidate, { attributes: ['id'] })
@@ -501,8 +618,29 @@ export const create = asyncHandler(async (req, res) => {
     if (payload.officialWebsiteUrl) {
       generatedLinks.push({ label: 'Official Website', href: payload.officialWebsiteUrl, primary: false })
     }
-    payload.links = generatedLinks.length > 0 ? generatedLinks : [{ label: 'Apply Online', href: '#', primary: true }]
+    if (generatedLinks.length > 0) {
+      payload.links = generatedLinks
+    }
   }
+
+  const existingRows = await Job.findAll({ attributes: ['id', 'title', 'shortInfo', 'detailedDescription'], limit: 500, raw: true })
+  const quality = evaluateJobQuality({ ...payload, id }, existingRows)
+  if (willPublish && quality.hasBlockedSearchLink) {
+    throw badRequest('Cannot publish a post containing search-engine or placeholder URLs.')
+  }
+
+  payload.qualityScore = quality.score
+  payload.qualityReport = quality
+  payload.lifecycleStatus = payload.lifecycleStatus || quality.lifecycleStatus
+  payload.reviewStatus = payload.reviewStatus || (willPublish ? 'published' : 'draft')
+  payload.publicationLog = [
+    {
+      at: new Date().toISOString(),
+      action: willPublish ? 'published' : 'saved_draft',
+      by: payload.reviewedBy || req.user?.email || 'admin',
+      qualityScore: quality.score,
+    },
+  ]
 
   const job = await Job.create({ ...payload, id })
   res.status(201).json(serialize(job))
@@ -520,6 +658,26 @@ export const update = asyncHandler(async (req, res) => {
   if (payload.org !== undefined && !String(payload.org).trim()) {
     throw badRequest('`org` cannot be empty')
   }
+  if (payload.lifecycleStatus && !LIFECYCLE_STATUSES.includes(payload.lifecycleStatus)) {
+    throw badRequest(`Invalid lifecycleStatus. Allowed: ${LIFECYCLE_STATUSES.join(', ')}`)
+  }
+  if (payload.reviewStatus && !REVIEW_STATUSES.includes(payload.reviewStatus)) {
+    throw badRequest(`Invalid reviewStatus. Allowed: ${REVIEW_STATUSES.join(', ')}`)
+  }
+
+  if (req.body.requireHumanApproval || payload.reviewStatus === 'pending_review' || payload.reviewStatus === 'needs_verification') {
+    payload.status = 'draft'
+  }
+  const willPublish = (payload.status ?? job.status) === 'published'
+
+  for (const field of ['applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'sourceUrl']) {
+    if (payload[field]) {
+      const check = validateOfficialUrl(payload[field])
+      if (check.reason === 'blocked_or_search_redirect' || (willPublish && !check.valid)) {
+        throw badRequest(`\`${field}\` must be a valid official URL (search-engine links and placeholders are not allowed).`)
+      }
+    }
+  }
 
   // If applyUrl / notificationPdfUrl / officialWebsiteUrl were updated and links wasn't explicitly provided, sync links
   if (!payload.links && (payload.applyUrl !== undefined || payload.notificationPdfUrl !== undefined || payload.officialWebsiteUrl !== undefined)) {
@@ -536,8 +694,36 @@ export const update = asyncHandler(async (req, res) => {
     }
   }
 
+  const merged = { ...job.get({ plain: true }), ...payload }
+  if (!payload.lastDateIso && !merged.lastDateIso) {
+    const derivedIso = extractLastDateIso(merged)
+    if (derivedIso) payload.lastDateIso = derivedIso
+  }
+
+  const existingRows = await Job.findAll({ attributes: ['id', 'title', 'shortInfo', 'detailedDescription'], limit: 500, raw: true })
+  const quality = evaluateJobQuality(merged, existingRows)
+  payload.qualityScore = quality.score
+  payload.qualityReport = quality
+  if (!payload.lifecycleStatus) {
+    payload.lifecycleStatus = computeLifecycleStatus(merged)
+  }
+
+  const prevLog = Array.isArray(job.publicationLog) ? job.publicationLog : []
+  payload.publicationLog = [
+    ...prevLog.slice(-19),
+    {
+      at: new Date().toISOString(),
+      action: willPublish ? 'updated_published' : 'updated_draft',
+      by: payload.reviewedBy || req.user?.email || 'admin',
+      qualityScore: quality.score,
+    },
+  ]
+
   await job.update(payload)
-  res.json(serialize(job))
+  const serialized = serialize(job)
+  serialized.expired = isExpiredJob(job)
+  serialized.lifecycleStatus = computeLifecycleStatus(job)
+  res.json(serialized)
 })
 
 /** DELETE /api/jobs/:id  (admin) */
@@ -635,16 +821,19 @@ function getLastDateFromJob(job) {
   return parseDateRobust(rawDateStr)
 }
 
-/** GET /api/jobs/archive - jobs in the archive category (last date passed). */
+/** GET /api/jobs/archive - jobs in the archive category or with isArchived=true. */
 export const archive = asyncHandler(async (req, res) => {
   const rows = await Job.findAll({
-    where: { category: 'archive' },
+    where: {
+      status: 'published',
+      [Op.or]: [{ category: 'archive' }, { isArchived: true }],
+    },
     order: NEWEST_FIRST,
   })
 
   const limit = parseLimit(req.query.limit, undefined)
   const result = limit ? rows.slice(0, limit) : rows
-  res.json(serialize(result))
+  res.json(activeFirst(serialize(result)))
 })
-export default { list, trending, ticker, recent, search, byId, registerView, create, update, remove, bulkRemove, stats, archive }
+export default { list, trending, ticker, recent, search, byId, reportError, qualityCheck, registerView, create, update, remove, bulkRemove, stats, archive }
 

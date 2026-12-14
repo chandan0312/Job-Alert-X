@@ -157,7 +157,10 @@ async function run() {
       const links = []
       if (applyLink) links.push({ label: 'Apply Online', href: applyLink, primary: true })
       if (notifLink) links.push({ label: 'Official Notification PDF', href: notifLink, primary: false })
-      links.push({ label: 'Official Website', href: applyLink || notifLink || 'https://www.google.com', primary: false })
+      if (applyLink || notifLink) {
+        links.push({ label: 'Official Website', href: applyLink || notifLink, primary: false })
+      }
+      const hasOfficialLink = Boolean(applyLink || notifLink)
 
       const jobData = {
         id,
@@ -169,17 +172,19 @@ async function run() {
         tagline: `${postName} (${vacancies > 0 ? vacancies + ' Posts' : 'Various Posts'})`,
         shortInfo: desc.slice(0, 180) + '...',
         detailedDescription: desc,
-        applyUrl: applyLink,
-        notificationPdfUrl: notifLink,
-        officialWebsiteUrl: applyLink || notifLink,
+        applyUrl: applyLink || null,
+        notificationPdfUrl: notifLink || null,
+        officialWebsiteUrl: applyLink || notifLink || null,
         eligibility,
         vacancies,
         postedOn: '04 Sep 2026',
         postedAt: i < 15 ? 'Today' : 'Recently Updated',
-        featured: i < 8,
-        inTicker: i < 5,
-        views: Math.floor(Math.random() * 2500) + 800,
-        applications: Math.floor(Math.random() * 300) + 50,
+        featured: hasOfficialLink && i < 8,
+        inTicker: hasOfficialLink && i < 5,
+        views: 0,
+        applications: 0,
+        status: hasOfficialLink && desc.length >= 120 ? 'published' : 'draft',
+        reviewStatus: hasOfficialLink && desc.length >= 120 ? 'published' : 'needs_verification',
         logo: CATEGORY_ICONS[category] || CATEGORY_ICONS.other,
         importantDates: [
           { label: 'Application Process', value: 'Active Now' },
@@ -266,8 +271,10 @@ async function run() {
         postedAt: i < 5 ? 'Today' : 'Recently Updated',
         featured: i < 5,
         inTicker: i < 4,
-        views: Math.floor(Math.random() * 3200) + 1200,
+        views: 0,
         applications: 0,
+        status: admitCardLink || applyLink ? 'published' : 'draft',
+        reviewStatus: admitCardLink || applyLink ? 'published' : 'needs_verification',
         logo: CATEGORY_ICONS[category] || CATEGORY_ICONS.other,
         importantDates: [
           { label: 'Admit Card Release Date', value: 'Available Now' },
@@ -337,13 +344,15 @@ async function run() {
         actionBtn = 'Download Answer Key PDF'
       }
 
-      const defaultLink = customLink || `https://www.google.com/search?q=${encodeURIComponent(cleanTitle + ' official')}`
+      const defaultLink = customLink || ''
 
-      const links = [
-        { label: actionBtn, href: defaultLink, primary: true },
-        { label: 'Official Objection / Notice Portal', href: defaultLink, primary: false },
-        { label: 'Official Website', href: defaultLink, primary: false },
-      ]
+      const links = defaultLink
+        ? [
+            { label: actionBtn, href: defaultLink, primary: true },
+            { label: 'Official Objection / Notice Portal', href: defaultLink, primary: false },
+            { label: 'Official Website', href: defaultLink, primary: false },
+          ]
+        : []
 
       const itemData = {
         id,
@@ -355,17 +364,19 @@ async function run() {
         tagline: `${status === 'Out' ? 'Status: Released / Live' : 'Status: ' + status} — Check Online`,
         shortInfo: desc.slice(0, 180) + '...',
         detailedDescription: desc,
-        applyUrl: defaultLink,
-        notificationPdfUrl: defaultLink,
-        officialWebsiteUrl: defaultLink,
+        applyUrl: defaultLink || null,
+        notificationPdfUrl: defaultLink || null,
+        officialWebsiteUrl: defaultLink || null,
         eligibility: 'Candidates who appeared in the examination.',
         vacancies: 0,
         postedOn: pubDate,
         postedAt: i < 8 ? 'Today' : 'Recently Updated',
-        featured: i < 6,
-        inTicker: i < 4,
-        views: Math.floor(Math.random() * 2800) + 900,
+        featured: Boolean(defaultLink) && i < 6,
+        inTicker: Boolean(defaultLink) && i < 4,
+        views: 0,
         applications: 0,
+        status: defaultLink ? 'published' : 'draft',
+        reviewStatus: defaultLink ? 'published' : 'needs_verification',
         logo: CATEGORY_ICONS[category] || CATEGORY_ICONS.other,
         importantDates: [
           { label: isResult ? 'Result Declaration Date' : 'Answer Key Release Date', value: pubDate },
@@ -422,13 +433,15 @@ async function run() {
 
       const desc = `${org} has published the comprehensive Syllabus and Examination Pattern for the ${examName} Recruitment 2026. Aspirants preparing for this competitive examination should review the topic-wise breakdown, marking scheme, negative marking criteria, exam duration, and preparation guide provided in the official document.`
 
-      const linkUrl = syllabusLink || `https://www.google.com/search?q=${encodeURIComponent(title)}`
+      const linkUrl = syllabusLink || ''
 
-      const links = [
-        { label: 'Download Syllabus PDF', href: linkUrl, primary: true },
-        { label: 'Exam Pattern & Scheme', href: linkUrl, primary: false },
-        { label: 'Official Authority Portal', href: linkUrl, primary: false },
-      ]
+      const links = linkUrl
+        ? [
+            { label: 'Download Syllabus PDF', href: linkUrl, primary: true },
+            { label: 'Exam Pattern & Scheme', href: linkUrl, primary: false },
+            { label: 'Official Authority Portal', href: linkUrl, primary: false },
+          ]
+        : []
 
       const syllaData = {
         id,
@@ -440,17 +453,19 @@ async function run() {
         tagline: `${board} ${examName} Exam Scheme & Marking Pattern`,
         shortInfo: desc.slice(0, 180) + '...',
         detailedDescription: desc,
-        applyUrl: linkUrl,
-        notificationPdfUrl: syllabusLink,
-        officialWebsiteUrl: linkUrl,
+        applyUrl: linkUrl || null,
+        notificationPdfUrl: syllabusLink || null,
+        officialWebsiteUrl: linkUrl || null,
         eligibility: 'Open to all aspiring candidates preparing for this examination.',
         vacancies: 0,
         postedOn: postDate,
         postedAt: i < 15 ? 'Today' : 'Recently Updated',
-        featured: i < 8,
-        inTicker: i < 4,
-        views: Math.floor(Math.random() * 2100) + 600,
+        featured: Boolean(linkUrl) && i < 8,
+        inTicker: Boolean(linkUrl) && i < 4,
+        views: 0,
         applications: 0,
+        status: linkUrl ? 'published' : 'draft',
+        reviewStatus: linkUrl ? 'published' : 'needs_verification',
         logo: CATEGORY_ICONS[category] || CATEGORY_ICONS.other,
         importantDates: [
           { label: 'Syllabus Updated', value: postDate },
@@ -553,7 +568,7 @@ async function run() {
       postedAt: 'Today',
       featured: true,
       inTicker: true,
-      views: Math.floor(Math.random() * 4500) + 1500,
+      views: 0,
       applications: 0,
       logo: CATEGORY_ICONS[item.category] || CATEGORY_ICONS.other,
       importantDates: [

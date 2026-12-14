@@ -43,8 +43,8 @@ const factCheckSchema = {
     '@type': 'WebPage',
     '@id': 'https://jobalertx.com/fact-checking-policy',
   },
-  datePublished: '2024-01-15',
-  dateModified: new Date().toISOString().split('T')[0],
+  datePublished: '2026-09-07',
+  dateModified: '2026-12-13',
 }
 
 const breadcrumbSchema = {
@@ -321,7 +321,7 @@ export default function FactCheckingPolicyPage() {
       <section className="card p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-3 border-t border-hairline pt-4">
           <div className="text-[12.5px] text-ink-muted">
-            <strong className="text-ink">Last Reviewed:</strong> {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+            <strong className="text-ink">Last Reviewed:</strong> <time dateTime="2026-12-13">13 December 2026</time>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/contact" className="btn-primary text-sm">

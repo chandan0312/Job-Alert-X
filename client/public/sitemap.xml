@@ -2,34 +2,30 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://jobalertx.com/sitemap-core.xml</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://jobalertx.com/sitemap-articles.xml</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://jobalertx.com/sitemap-jobs.xml</loc>
-    <lastmod>2026-11-22</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>https://jobalertx.com/sitemap-archive-jobs.xml</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://jobalertx.com/sitemap-admit-cards.xml</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://jobalertx.com/sitemap-results.xml</loc>
-    <lastmod>2026-11-22</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>https://jobalertx.com/sitemap-answer-keys.xml</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://jobalertx.com/sitemap-syllabus.xml</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-14</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://jobalertx.com/sitemap-archive-jobs.xml</loc>
+    <lastmod>2026-12-14</lastmod>
   </sitemap>
 </sitemapindex>

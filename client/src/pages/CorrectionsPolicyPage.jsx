@@ -51,8 +51,8 @@ const correctionsSchema = {
     '@type': 'WebPage',
     '@id': 'https://jobalertx.com/corrections-policy',
   },
-  datePublished: '2024-01-15',
-  dateModified: new Date().toISOString().split('T')[0],
+  datePublished: '2026-09-07',
+  dateModified: '2026-12-13',
 }
 
 const breadcrumbSchema = {
@@ -66,10 +66,10 @@ const breadcrumbSchema = {
 }
 
 const REPORTING_CHANNELS = [
-  { icon: Mail, title: 'Email', detail: 'jobalerx365@gmail.com', response: 'Acknowledged within 4 hours (Mon–Sat, 9 AM – 8 PM IST)', color: 'text-blue-500', bg: 'bg-blue-500/10' },
-  { icon: Globe, title: 'Contact Form', detail: '/contact page on our website', response: 'Acknowledged within 4 hours (Mon–Sat, 9 AM – 8 PM IST)', color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-  { icon: Flag, title: 'Report Error Button', detail: 'Available on every job/article page', response: 'Routed to same queue as contact form', color: 'text-purple-500', bg: 'bg-purple-500/10' },
-  { icon: MessageSquare, title: 'Telegram DM', detail: '@jobalertx on Telegram', response: 'Best effort; email preferred for tracking', color: 'text-sky-500', bg: 'bg-sky-500/10' },
+  { icon: Mail, title: 'Email', detail: 'jobalertx365@gmail.com', response: 'Reviewed within 24 hours (Mon–Sat, 9 AM – 8 PM IST)', color: 'text-blue-500', bg: 'bg-blue-500/10' },
+  { icon: Globe, title: 'Contact Form', detail: '/contact page on our website', response: 'Stored directly in our editorial review queue', color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  { icon: Flag, title: 'Report Error Button', detail: 'Available on job detail pages', response: 'Routed to our editorial correction queue', color: 'text-purple-500', bg: 'bg-purple-500/10' },
+  { icon: MessageSquare, title: 'Telegram Channel', detail: '@jobalertx on Telegram', response: 'Community updates; email or form preferred for tracking', color: 'text-sky-500', bg: 'bg-sky-500/10' },
 ]
 
 const CORRECTION_TYPES = [
@@ -80,9 +80,9 @@ const CORRECTION_TYPES = [
     bg: 'bg-red-500/10',
     border: 'border-red-500/30',
     examples: 'Wrong last date, incorrect vacancy count, wrong eligibility criteria, wrong application fee',
-    timeline: 'Corrected within 4 hours of verification',
-    notification: 'Prominent page banner for 7 days + Telegram alert + bookmarked user notification',
-    log: 'Full correction log entry with before/after',
+    timeline: 'Updated promptly after verification',
+    notification: 'Prominent status/cancellation banner + Correction History entry',
+    log: 'Correction History entry on affected page',
   },
   {
     label: 'Standard Factual Error',
@@ -92,8 +92,8 @@ const CORRECTION_TYPES = [
     border: 'border-orange-500/30',
     examples: 'Minor date typo, fee amount typo, post name spelling, category code error',
     timeline: 'Corrected within 24 hours of verification',
-    notification: 'Correction log entry; Telegram alert if material',
-    log: 'Full correction log entry with before/after',
+    notification: 'Correction History entry & updated timestamp',
+    log: 'Correction History entry on affected page',
   },
   {
     label: 'Corrigendum / Official Update',
@@ -142,13 +142,13 @@ const CORRECTION_TYPES = [
 ]
 
 const CORRECTION_LIFECYCLE = [
-  { step: 1, title: 'Error Report Received', desc: 'Report submitted via email, contact form, or page button. Auto-acknowledgment sent with ticket reference number.', icon: Mail, time: 'Immediate' },
-  { step: 2, title: 'Triage & Classification', desc: 'Editorial team classifies error type (Critical/Standard/Corrigendum/Typo/Outdated/Schema) and assigns priority.', icon: Flag, time: 'Within 1 hour' },
-  { step: 3, title: 'Verification Against Source', desc: 'Fact-checked against archived official PDF and current official website. If source changed, new PDF downloaded and archived.', icon: FileCheck, time: 'Within 2 hours' },
-  { step: 4, title: 'Correction Decision', desc: 'If verified: correction prepared with exact before/after text. If not verified: reporter informed with evidence. If ambiguous: marked "Under Review".', icon: CheckCircle2, time: 'Within 3 hours' },
-  { step: 5, title: 'Implementation', desc: 'Content updated on live page. "Last Reviewed" timestamp updated. Correction log entry added to page. Structured data re-validated.', icon: RefreshCw, time: 'Within 4 hours (Critical) / 24 hours (Standard)' },
-  { step: 6, title: 'Notification & Communication', desc: 'Critical: Page banner (7 days), Telegram channel post, email to bookmarked users. Standard: Correction log only. Corrigendum: Telegram + log.', icon: Bell, time: 'Immediate after implementation' },
-  { step: 7, title: 'Follow-up Verification', desc: '24 hours later: verify correction displays correctly, links work, schema validates. Close ticket. Archive report with outcome.', icon: BadgeCheck, time: '24 hours post-fix' },
+  { step: 1, title: 'Error Report Received', desc: 'Report submitted via email, contact form, or the Report Error button on job detail pages.', icon: Mail, time: 'Queued' },
+  { step: 2, title: 'Triage & Classification', desc: 'Editorial team classifies error type (Critical/Standard/Corrigendum/Typo/Outdated/Schema) and assigns priority.', icon: Flag, time: 'Review Queue' },
+  { step: 3, title: 'Verification Against Source', desc: 'Fact-checked against the official notification PDF and current recruiting authority website.', icon: FileCheck, time: 'Source Check' },
+  { step: 4, title: 'Correction Decision', desc: 'If verified against an official source, the updated facts and source citation are prepared.', icon: CheckCircle2, time: 'Verified' },
+  { step: 5, title: 'Implementation', desc: 'Content updated on the live page, "Last updated" timestamp refreshed, and Correction History updated.', icon: RefreshCw, time: 'Within 24 hours' },
+  { step: 6, title: 'Status & Banner Updates', desc: 'Cancelled or closed recruitments display clear status badges and notice banners at the top of the page.', icon: Bell, time: 'Immediate' },
+  { step: 7, title: 'Follow-up Check', desc: 'Verify official links, schema markup, and updated tables render properly on mobile and desktop.', icon: BadgeCheck, time: 'Post-fix' },
 ]
 
 const CORRECTION_LOG_FORMAT = [
@@ -163,14 +163,14 @@ const CORRECTION_LOG_FORMAT = [
 ]
 
 const MAJOR_CORRECTION_TRIGGERS = [
-  { trigger: 'Application date change', reason: 'Candidates may miss deadline', action: 'Banner + Telegram + email to bookmarked users' },
-  { trigger: 'Vacancy count change (±10% or more)', reason: 'Materially affects competition ratio', action: 'Banner + Telegram + log entry' },
-  { trigger: 'Eligibility criteria change', reason: 'Candidates may wrongly apply or not apply', action: 'Banner + Telegram + log entry' },
-  { trigger: 'Exam pattern / syllabus change', reason: 'Preparation strategy invalidated', action: 'Banner + Telegram + log entry' },
-  { trigger: 'Fee structure change', reason: 'Financial impact on candidates', action: 'Log entry + Telegram if significant' },
-  { trigger: 'Official website / portal change', reason: 'Broken apply/admit card links', action: 'Immediate link fix + log entry' },
-  { trigger: 'Category reservation change', reason: 'Legal/compliance impact', action: 'Banner + Telegram + log entry' },
-  { trigger: 'Post cancellation / withdrawal', reason: 'Candidates must not apply', action: 'Prominent banner + Telegram + log entry' },
+  { trigger: 'Application date change', reason: 'Candidates may miss deadline', action: 'Updated dates + Correction History entry' },
+  { trigger: 'Vacancy count change (±10% or more)', reason: 'Materially affects competition ratio', action: 'Updated vacancy table + Correction History entry' },
+  { trigger: 'Eligibility criteria change', reason: 'Candidates may wrongly apply or not apply', action: 'Updated eligibility + Correction History entry' },
+  { trigger: 'Exam pattern / syllabus change', reason: 'Preparation strategy invalidated', action: 'Updated exam pattern + Correction History entry' },
+  { trigger: 'Fee structure change', reason: 'Financial impact on candidates', action: 'Updated fee table + Correction History entry' },
+  { trigger: 'Official website / portal change', reason: 'Broken apply/admit card links', action: 'Immediate link fix + Correction History entry' },
+  { trigger: 'Category reservation change', reason: 'Legal/compliance impact', action: 'Updated details + Correction History entry' },
+  { trigger: 'Post cancellation / withdrawal', reason: 'Candidates must not apply', action: 'Prominent "Recruitment Cancelled" banner + Correction History entry' },
 ]
 
 const RETRACTION_POLICY = [
@@ -181,12 +181,10 @@ const RETRACTION_POLICY = [
 ]
 
 const QUALITY_ASSURANCE = [
-  { title: 'Pre-Publication Dual Review', desc: 'Two team members independently verify every notification against the official PDF before publication. Checklist must be 100% complete.' },
-  { title: 'Automated Schema Validation', desc: 'CI/CD pipeline validates JSON-LD structured data against Google\'s Rich Results Test schema on every deployment.' },
-  { title: 'Weekly Link Health Check', desc: 'Automated crawl verifies all official notification PDF links, application portals, and admit card/result links return 200 OK.' },
-  { title: 'Monthly Content Audit', desc: 'Random sample of 20+ published pages audited against current official sources. Findings drive process improvements.' },
-  { title: 'Quarterly Policy Review', desc: 'Editorial, Fact-Checking, and Corrections policies reviewed and updated based on audit findings, user feedback, and Google policy changes.' },
-  { title: 'Annual Transparency Report', desc: 'Published yearly: total corrections by type, average resolution time, major corrections list, policy changes, and quality metrics.' },
+  { title: 'Pre-Publication Quality Checklist', desc: 'Our editorial CMS runs automated checks for official URLs, missing dates/eligibility, minimum content depth, and duplicate detection before publication.' },
+  { title: 'Structured Data Hygiene', desc: 'JobPosting schema is emitted only on active job postings and kept aligned with visible page facts.' },
+  { title: 'Official Link Verification', desc: 'Search-engine redirect URLs and third-party placeholders are blocked from publication in favor of official recruiting body portals and PDFs.' },
+  { title: 'Lifecycle & Expiry Tracking', desc: 'Expired recruitments are clearly marked "Application Closed" and excluded from active job feeds and sitemaps while keeping reference info accessible.' },
 ]
 
 export default function CorrectionsPolicyPage() {
@@ -429,7 +427,7 @@ export default function CorrectionsPolicyPage() {
       <section className="card p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-3 border-t border-hairline pt-4">
           <div className="text-[12.5px] text-ink-muted">
-            <strong className="text-ink">Last Reviewed:</strong> {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+            <strong className="text-ink">Last Reviewed:</strong> <time dateTime="2026-12-13">13 December 2026</time>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/contact" className="btn-primary text-sm">

@@ -30,7 +30,8 @@ export default function HomeArticlesSection() {
     getArticles({ limit: 6 })
       .then((res) => {
         if (active) {
-          setArticles(res?.articles || [])
+          const list = Array.isArray(res) ? res : (res?.articles || [])
+          setArticles(list.slice(0, 6))
           setLoading(false)
         }
       })
@@ -159,7 +160,7 @@ export default function HomeArticlesSection() {
 
             return (
               <article
-                key={article.id}
+                key={article.slug || article.id}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-surface p-4 shadow-2xs hover:border-orange-500/40 hover:shadow-cardhover transition-all duration-300 dark:bg-[#080d1e] dark:border-white/[0.08]"
               >
                 {/* Cover Image thumbnail */}
@@ -187,7 +188,7 @@ export default function HomeArticlesSection() {
                     <div className="flex items-center gap-2 text-[11px] text-ink-muted mb-1.5">
                       <span className="flex items-center gap-1">
                         <Clock size={12} className="text-orange-500" />
-                        {article.readTime}
+                        {article.readTime ? `${article.readTime} min read` : '5 min read'}
                       </span>
                       <span>•</span>
                       <span className="truncate max-w-[120px]">{article.author}</span>

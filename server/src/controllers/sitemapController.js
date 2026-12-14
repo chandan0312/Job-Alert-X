@@ -12,14 +12,22 @@
 
 import { Job, Article } from '../models/index.js'
 import { Op } from 'sequelize'
+import { stripHtml, validateOfficialUrl } from '../utils/contentQuality.js'
 
 const BASE_URL = 'https://jobalertx.com'
 
 /** Build an XML <url> block. */
 function urlEntry(loc, lastmod, changefreq = 'weekly', priority = '0.80') {
-  const mod = lastmod instanceof Date
-    ? lastmod.toISOString().split('T')[0]
-    : (typeof lastmod === 'string' ? lastmod.split('T')[0] : new Date().toISOString().split('T')[0])
+  const fallback = new Date().toISOString().split('T')[0]
+  let mod = fallback
+  if (lastmod instanceof Date) {
+    mod = isNaN(lastmod.getTime()) ? fallback : lastmod.toISOString().split('T')[0]
+  } else if (typeof lastmod === 'string' && lastmod.trim()) {
+    const parsed = new Date(lastmod)
+    mod = !isNaN(parsed.getTime())
+      ? parsed.toISOString().split('T')[0]
+      : (/^\d{4}-\d{2}-\d{2}/.test(lastmod) ? lastmod.slice(0, 10) : fallback)
+  }
   return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${mod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`
 }
 
@@ -47,20 +55,23 @@ async function generateKindSitemap(res, kind, changefreq, priority) {
         status: 'published',
         isArchived: false,
         category: { [Op.ne]: 'archive' },
-        [Op.or]: [{ lastDateIso: null }, { lastDateIso: { [Op.gte]: new Date().toISOString().slice(0, 10) } }],
+        [Op.or]: [{ reviewStatus: null }, { reviewStatus: { [Op.ne]: 'needs_verification' } }],
+        [Op.and]: [
+          { [Op.or]: [{ lastDateIso: null }, { lastDateIso: { [Op.gte]: new Date().toISOString().slice(0, 10) } }] },
+        ],
       },
-      attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl'],
+      attributes: ['id', 'kind', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl'],
       order: [['updatedAt', 'DESC']],
     })
 
-    // Filter out posts with thin/placeholder content (no detailed description AND no official links).
-    // Google treats pages with < 300 chars of substantive text as "thin content" — exclude them
-    // from sitemaps so they don't waste crawl budget on pages that won't rank.
+    // Only index posts with at least one verified official URL and substantive copy
     const validPosts = posts.filter((p) => {
-      const hasContent = p.detailedDescription && p.detailedDescription.length > 300
-      const hasOfficialLinks = p.applyUrl || p.notificationPdfUrl || p.officialWebsiteUrl
-      // Include if it has meaningful content OR official links
-      return hasContent || hasOfficialLinks
+      const textLen = stripHtml(p.detailedDescription).length
+      const hasValidOfficialLink = [p.applyUrl, p.notificationPdfUrl, p.officialWebsiteUrl].some(
+        (u) => validateOfficialUrl(u).valid
+      )
+      if (!hasValidOfficialLink && textLen < 300) return false
+      return p.kind === 'job' ? textLen >= 120 || hasValidOfficialLink : textLen >= 80 || hasValidOfficialLink
     })
 
     const entries = validPosts.map((p) =>
@@ -93,7 +104,7 @@ export async function articlesSitemap(req, res) {
       order: [['updatedAt', 'DESC']],
     })
 
-    const validArticles = articles.filter((a) => a.content && a.content.length > 500)
+    const validArticles = articles.filter((a) => stripHtml(a.content).length >= 300)
     const today = new Date().toISOString().split('T')[0]
 
     const entries = [

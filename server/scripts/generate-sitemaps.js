@@ -8,7 +8,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { Op } from 'sequelize';
 import { Job, Article, sequelize } from '../src/models/index.js';
+import { stripHtml, validateOfficialUrl } from '../src/utils/contentQuality.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -118,9 +120,16 @@ function getLastDateFromJob(job) {
 }
 
 function urlEntry(loc, lastmod, changefreq = 'weekly', priority = '0.80', addHreflang = true) {
-  const mod = lastmod instanceof Date
-    ? lastmod.toISOString().split('T')[0]
-    : (typeof lastmod === 'string' ? lastmod.split('T')[0] : new Date().toISOString().split('T')[0]);
+  const fallback = new Date().toISOString().split('T')[0];
+  let mod = fallback;
+  if (lastmod instanceof Date) {
+    mod = isNaN(lastmod.getTime()) ? fallback : lastmod.toISOString().split('T')[0];
+  } else if (typeof lastmod === 'string' && lastmod.trim()) {
+    const parsed = new Date(lastmod);
+    mod = !isNaN(parsed.getTime())
+      ? parsed.toISOString().split('T')[0]
+      : (/^\d{4}-\d{2}-\d{2}/.test(lastmod) ? lastmod.slice(0, 10) : fallback);
+  }
 
   let entry = `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${mod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>`;
 
@@ -160,49 +169,63 @@ async function run() {
   const now = new Date();
   now.setHours(0, 0, 0, 0);
 
+  const nonEmptyKindSitemaps = new Set();
+
   for (const item of KINDS) {
     try {
       let posts;
-      // Special handling for archive category: filter by category='archive', not kind
+      // Special handling for archive category: filter by category='archive' OR isArchived=true
       if (item.categoryOnly) {
         posts = await Job.findAll({
-          where: { category: 'archive', status: 'published', isArchived: true },
-          attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category'],
+          where: {
+            status: 'published',
+            [Op.or]: [{ category: 'archive' }, { isArchived: true }],
+            [Op.and]: [{ [Op.or]: [{ reviewStatus: null }, { reviewStatus: { [Op.ne]: 'needs_verification' } }] }],
+          },
+          attributes: ['id', 'kind', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category'],
           order: [['updatedAt', 'DESC']],
         });
       } else {
         posts = await Job.findAll({
-          // Only published, non-archived posts reach a sitemap — drafts and
-          // manually archived items are excluded so crawlers never see them.
-          where: { kind: item.kind, status: 'published', isArchived: false },
-          attributes: ['id', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category', 'lastDateIso', 'importantDates'],
+          where: {
+            kind: item.kind,
+            status: 'published',
+            isArchived: false,
+            [Op.or]: [{ reviewStatus: null }, { reviewStatus: { [Op.ne]: 'needs_verification' } }],
+          },
+          attributes: ['id', 'kind', 'updatedAt', 'createdAt', 'detailedDescription', 'applyUrl', 'notificationPdfUrl', 'officialWebsiteUrl', 'category', 'lastDateIso', 'importantDates'],
           order: [['updatedAt', 'DESC']],
         });
       }
 
-      // Skip thin/placeholder posts (< 300 chars of substantive text and no
-      // official links) so Google doesn't waste crawl budget on pages that
-      // can't rank.
+      // Skip thin/unverified posts (no verified official URL and <300 chars of copy)
       let validPosts = posts.filter((p) => {
-        const hasContent = p.detailedDescription && p.detailedDescription.length > 300
-        const hasOfficialLinks = p.applyUrl || p.notificationPdfUrl || p.officialWebsiteUrl
-        return hasContent || hasOfficialLinks
+        const textLen = stripHtml(p.detailedDescription).length;
+        const hasValidOfficialLink = [p.applyUrl, p.notificationPdfUrl, p.officialWebsiteUrl].some(
+          (u) => validateOfficialUrl(u).valid
+        );
+        if (!hasValidOfficialLink && textLen < 300) return false;
+        return p.kind === 'job' ? textLen >= 120 || hasValidOfficialLink : textLen >= 80 || hasValidOfficialLink;
       });
 
       // Filter out expired jobs and jobs in archive category from main sitemap (not from archive sitemap)
       if (!item.categoryOnly) {
         const beforeCount = validPosts.length;
         validPosts = validPosts.filter((p) => {
-          // Exclude jobs that are already in the archive category
           if (p.category === 'archive') return false;
-          // lastDateIso column check (authoritative, indexed)
           if (p.lastDateIso && String(p.lastDateIso).slice(0, 10) < today) return false;
-          // Fallback: dates parsed from the notification's importantDates
           const lastDate = getLastDateFromJob(p);
           return !lastDate || lastDate >= now;
         });
         const filteredCount = beforeCount - validPosts.length;
         console.log(`[sitemaps] Filtered out ${filteredCount} expired/archived posts from ${item.file}`);
+      }
+
+      const dest = path.join(PUBLIC_DIR, item.file);
+      if (validPosts.length === 0) {
+        if (fs.existsSync(dest)) fs.unlinkSync(dest);
+        console.log(`[sitemaps] Skipped empty ${item.file} (0 valid entries)`);
+        continue;
       }
 
       const entries = validPosts.map((p) =>
@@ -215,8 +238,8 @@ async function run() {
       );
 
       const xml = buildSitemap(entries);
-      const dest = path.join(PUBLIC_DIR, item.file);
       fs.writeFileSync(dest, xml + '\n', 'utf-8');
+      nonEmptyKindSitemaps.add(item.file);
       console.log(`[sitemaps] Wrote ${item.file} with ${validPosts.length} entries (${xml.length} bytes) — filtered ${posts.length - validPosts.length} thin posts`);
     } catch (err) {
       console.error(`[sitemaps] Error generating ${item.file}:`, err.message);
@@ -231,12 +254,8 @@ async function run() {
       order: [['updatedAt', 'DESC']],
     });
 
-    // Filter thin articles (< 500 chars of substantive content)
-    // Thin content pages waste crawl budget and don't rank
-    const validArticles = articles.filter((a) => {
-      const hasContent = a.content && a.content.length > 500;
-      return hasContent;
-    });
+    // Filter thin articles (< 300 chars of substantive text)
+    const validArticles = articles.filter((a) => stripHtml(a.content).length >= 300);
 
     const articleEntries = [
       urlEntry(`${BASE_URL}/articles`, today, 'daily', '0.90'),
@@ -253,52 +272,109 @@ async function run() {
     const articlesXml = buildSitemap(articleEntries);
     const articlesDest = path.join(PUBLIC_DIR, 'sitemap-articles.xml');
     fs.writeFileSync(articlesDest, articlesXml + '\n', 'utf-8');
+    nonEmptyKindSitemaps.add('sitemap-articles.xml');
     console.log(`[sitemaps] Wrote sitemap-articles.xml with ${articleEntries.length} entries (${articlesXml.length} bytes) — filtered ${articles.length - validArticles.length} thin articles`);
   } catch (err) {
     console.error('[sitemaps] Error generating sitemap-articles.xml:', err.message);
   }
 
-  // Build and write sitemap index (sitemap.xml) with all generated sitemaps
+  // Build sitemap-core.xml dynamically so ONLY non-empty active categories & kinds are indexed
+  try {
+    const activeJobs = await Job.findAll({
+      where: {
+        status: 'published',
+        isArchived: false,
+        category: { [Op.ne]: 'archive' },
+        [Op.or]: [{ reviewStatus: null }, { reviewStatus: { [Op.ne]: 'needs_verification' } }],
+      },
+      attributes: ['category', 'kind'],
+    });
+
+    const activeCategoryCounts = new Map();
+    const activeKindCounts = new Map();
+    for (const j of activeJobs) {
+      if (j.category) activeCategoryCounts.set(j.category, (activeCategoryCounts.get(j.category) || 0) + 1);
+      if (j.kind) activeKindCounts.set(j.kind, (activeKindCounts.get(j.kind) || 0) + 1);
+    }
+
+    const coreEntries = [
+      urlEntry(`${BASE_URL}/`, today, 'hourly', '1.0'),
+      urlEntry(`${BASE_URL}/articles`, today, 'daily', '0.90'),
+      urlEntry(`${BASE_URL}/exams`, today, 'daily', '0.85'),
+      urlEntry(`${BASE_URL}/tools`, today, 'weekly', '0.80'),
+    ];
+
+    const kindIndexDefs = [
+      { kind: 'job', changefreq: 'hourly', priority: '0.95' },
+      { kind: 'admit-card', changefreq: 'daily', priority: '0.90' },
+      { kind: 'result', changefreq: 'daily', priority: '0.90' },
+      { kind: 'answer-key', changefreq: 'daily', priority: '0.85' },
+      { kind: 'syllabus', changefreq: 'weekly', priority: '0.80' },
+    ];
+    for (const kDef of kindIndexDefs) {
+      if ((activeKindCounts.get(kDef.kind) || 0) > 0) {
+        coreEntries.push(urlEntry(`${BASE_URL}/latest/${kDef.kind}`, today, kDef.changefreq, kDef.priority));
+      }
+    }
+
+    const PRIORITY_CATS = ['railway', 'ssc', 'banking', 'defence', 'teaching', 'police', 'upsc'];
+    const sortedCats = Array.from(activeCategoryCounts.keys()).sort((a, b) => {
+      const ia = PRIORITY_CATS.indexOf(a);
+      const ib = PRIORITY_CATS.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b);
+    });
+
+    for (const cat of sortedCats) {
+      if (!cat || cat === 'archive' || (activeCategoryCounts.get(cat) || 0) === 0) continue;
+      coreEntries.push(urlEntry(`${BASE_URL}/category/${encodeURIComponent(cat)}`, today, 'daily', '0.85'));
+    }
+
+    const trustPages = [
+      { slug: 'about', priority: '0.75', changefreq: 'monthly' },
+      { slug: 'contact', priority: '0.65', changefreq: 'monthly' },
+      { slug: 'editorial-policy', priority: '0.65', changefreq: 'monthly' },
+      { slug: 'fact-checking-policy', priority: '0.65', changefreq: 'monthly' },
+      { slug: 'corrections-policy', priority: '0.65', changefreq: 'monthly' },
+      { slug: 'privacy', priority: '0.50', changefreq: 'yearly' },
+      { slug: 'terms', priority: '0.50', changefreq: 'yearly' },
+      { slug: 'disclaimer', priority: '0.50', changefreq: 'yearly' },
+    ];
+    for (const tp of trustPages) {
+      coreEntries.push(urlEntry(`${BASE_URL}/${tp.slug}`, today, tp.changefreq, tp.priority));
+    }
+
+    const corePath = path.join(PUBLIC_DIR, 'sitemap-core.xml');
+    const coreXml = buildSitemap(coreEntries);
+    fs.writeFileSync(corePath, coreXml + '\n', 'utf-8');
+    nonEmptyKindSitemaps.add('sitemap-core.xml');
+    console.log(`[sitemaps] Wrote sitemap-core.xml with ${coreEntries.length} URLs (active categories: ${sortedCats.join(', ') || 'none'})`);
+  } catch (err) {
+    console.error('[sitemaps] Error generating sitemap-core.xml:', err.message);
+  }
+
+  // Build and write sitemap index (sitemap.xml) with ONLY non-empty sitemaps
   const sitemapIndexPath = path.join(PUBLIC_DIR, 'sitemap.xml');
   const allSitemapFiles = [
-    { file: 'sitemap-core.xml', priority: 'core' },
-    { file: 'sitemap-articles.xml', priority: 'articles' },
-    { file: 'sitemap-jobs.xml', priority: 'jobs' },
-    { file: 'sitemap-archive-jobs.xml', priority: 'archive-jobs' },
-    { file: 'sitemap-admit-cards.xml', priority: 'admit-cards' },
-    { file: 'sitemap-results.xml', priority: 'results' },
-    { file: 'sitemap-answer-keys.xml', priority: 'answer-keys' },
-    { file: 'sitemap-syllabus.xml', priority: 'syllabus' },
+    'sitemap-core.xml',
+    'sitemap-articles.xml',
+    'sitemap-jobs.xml',
+    'sitemap-admit-cards.xml',
+    'sitemap-results.xml',
+    'sitemap-answer-keys.xml',
+    'sitemap-syllabus.xml',
+    'sitemap-archive-jobs.xml',
   ];
 
-  const indexEntries = allSitemapFiles.map((item) => {
-    const filePath = path.join(PUBLIC_DIR, item.file);
-    if (fs.existsSync(filePath)) {
-      return `  <sitemap>\n    <loc>${BASE_URL}/${item.file}</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>`;
-    }
-    return null;
-  }).filter(Boolean);
+  const indexEntries = allSitemapFiles
+    .filter((file) => nonEmptyKindSitemaps.has(file) && fs.existsSync(path.join(PUBLIC_DIR, file)))
+    .map((file) => `  <sitemap>\n    <loc>${BASE_URL}/${file}</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>`);
 
   const indexXml = buildSitemapIndex(indexEntries);
   fs.writeFileSync(sitemapIndexPath, indexXml + '\n', 'utf-8');
-  console.log(`[sitemaps] Wrote sitemap.xml index with ${indexEntries.length} sitemaps`);
-
-  // Refresh the static sitemap-core.xml lastmod dates so they don't stay frozen
-  // at whatever date the file was last hand-edited.
-  const corePath = path.join(PUBLIC_DIR, 'sitemap-core.xml');
-  if (fs.existsSync(corePath)) {
-    let coreXml = fs.readFileSync(corePath, 'utf-8');
-    coreXml = coreXml.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${today}</lastmod>`);
-    // Add xhtml namespace for hreflang support if not present
-    if (!coreXml.includes('xmlns:xhtml')) {
-      coreXml = coreXml.replace(
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ${XHTML_NS}>`
-      );
-    }
-    fs.writeFileSync(corePath, coreXml, 'utf-8');
-    console.log(`[sitemaps] Refreshed lastmod dates in ${corePath}`);
-  }
+  console.log(`[sitemaps] Wrote sitemap.xml index with ${indexEntries.length} non-empty sitemaps`);
 
   await sequelize.close();
   console.log('[sitemaps] Complete!');

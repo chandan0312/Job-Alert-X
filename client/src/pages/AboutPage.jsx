@@ -312,11 +312,11 @@ export default function AboutPage() {
         </p>
         <div className="flex flex-wrap gap-4">
           <a
-            href="mailto:jobalerx365@gmail.com"
+            href="mailto:jobalertx365@gmail.com"
             className="inline-flex items-center gap-2 rounded-xl border border-hairline bg-surface px-4 py-2.5 text-sm font-medium text-ink-soft hover:text-ink hover:border-brand-500/40 transition-colors"
           >
             <Mail size={16} className="text-brand-600" />
-            jobalerx365@gmail.com
+            jobalertx365@gmail.com
           </a>
           <a
             href="tel:+918789862771"

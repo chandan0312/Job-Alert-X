@@ -28,6 +28,7 @@ router.get('/:slug', authOptional, cacheResponse(30_000), articles.bySlug)
 router.post('/:slug/view', articles.registerView)
 
 // Admin CRUD (JWT required) with rate limiting & automatic cache invalidation
+router.post('/quality-check', adminLimiter, authRequired, articles.qualityCheck)
 router.post('/', adminLimiter, authRequired, bustCache, articles.create)
 router.put('/:slug', adminLimiter, authRequired, bustCache, articles.update)
 router.patch('/:slug', adminLimiter, authRequired, bustCache, articles.update)

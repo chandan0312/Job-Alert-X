@@ -1,0 +1,18 @@
+# Duplicate-consolidation 301s — JobAlertX
+# Add these lines to the site's .htaccess (Hostinger Apache), inside the
+# existing RewriteCond/chain that proxies SPA routes, BEFORE the generic
+# SPA fallback rule. They retire the 4 duplicate URLs into their canonical
+# winners (2026-12-14 SEO consolidation).
+
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^/job/upsc-epfo-apfc-recruitment-2026$
+RewriteRule ^ /job/upsc-apfc-recruitment-2026 [R=301,L]
+
+RewriteCond %{REQUEST_URI} ^/job/rrb-junior-engineer-2026$
+RewriteRule ^ /job/rrb-junior-engineer-je-recruitment-2026 [R=301,L]
+
+RewriteCond %{REQUEST_URI} ^/job/aai-junior-executive-manager-recruitment-2026$
+RewriteRule ^ /job/aai-manager-junior-executive-2026 [R=301,L]
+
+RewriteCond %{REQUEST_URI} ^/job/isro-icrb-scientist-engineer-recruitment-2026$
+RewriteRule ^ /job/isro-scientistengineer-2026 [R=301,L]

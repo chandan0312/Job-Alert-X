@@ -75,6 +75,7 @@ router.get('/now-playing', cacheResponse(60_000), reference.getNowPlaying)
 
 // --- Admin (JWT required) ---
 router.get('/admin/dashboard', adminLimiter, authRequired, admin.dashboard)
+router.get('/admin/content-audit', adminLimiter, authRequired, admin.contentAudit)
 router.get('/admin/analytics', adminLimiter, authRequired, analytics.getAnalytics)
 
 // --- Public page-view tracking beacon (no auth) ---

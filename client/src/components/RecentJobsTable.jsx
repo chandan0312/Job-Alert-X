@@ -166,16 +166,39 @@ export default function RecentJobsTable({
   )
 
   // Dynamic action button text
-  const actionLabel =
-    activeKind === 'admit-card'
+  const getActionLabel = (rowKind) =>
+    rowKind === 'admit-card'
       ? 'Admit Card'
-      : activeKind === 'result'
+      : rowKind === 'result'
       ? 'View Result'
-      : activeKind === 'answer-key'
+      : rowKind === 'answer-key'
       ? 'Answer Key'
-      : activeKind === 'syllabus'
+      : rowKind === 'syllabus'
       ? 'View Syllabus'
       : 'Apply Now'
+
+  const getStatusChip = (job) => {
+    const ls = job.lifecycleStatus
+    if (job.expired || ls === 'closed') {
+      return { label: 'Closed', cls: 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/25' }
+    }
+    if (ls === 'closing-soon') {
+      return { label: 'Closing Soon', cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25' }
+    }
+    if (ls === 'cancelled') {
+      return { label: 'Cancelled', cls: 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30' }
+    }
+    if (ls === 'admit-card-released' || job.kind === 'admit-card') {
+      return { label: 'Admit Card Out', cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25' }
+    }
+    if (ls === 'result-declared' || job.kind === 'result') {
+      return { label: 'Result Out', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' }
+    }
+    if (job.kind === 'job') {
+      return { label: 'Open', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' }
+    }
+    return null
+  }
 
   return (
     <div className="rjt-wrapper">
@@ -205,7 +228,17 @@ export default function RecentJobsTable({
               <Link to={`/job/${job.id}`} className="block text-sm font-bold leading-snug text-ink hover:text-brand-600 transition-colors line-clamp-2">
                 {getShortTitle(job)}
               </Link>
-              {job.expired && activeKind === 'job' && <ExpiredBadge />}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(() => {
+                  const chip = getStatusChip(job)
+                  return chip ? (
+                    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${chip.cls}`}>
+                      {chip.label}
+                    </span>
+                  ) : null
+                })()}
+                {job.expired && activeKind === 'job' && <ExpiredBadge />}
+              </div>
 
               {/* Key Details on Mobile */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
@@ -251,9 +284,9 @@ export default function RecentJobsTable({
               <div className="pt-1">
                 <Link
                   to={`/job/${job.id}`}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-sm shadow-orange-500/20 active:scale-[0.98] transition-all"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 shadow-sm shadow-orange-500/20 active:scale-[0.98] transition-all"
                 >
-                  <span>{actionLabel}</span>
+                  <span>{getActionLabel(kind || job.kind || activeKind)}</span>
                   <ArrowUpRight size={14} />
                 </Link>
               </div>
@@ -372,6 +405,14 @@ export default function RecentJobsTable({
                         <Link to={`/job/${job.id}`} className="rjt-job-title" title={job.title}>
                           {getShortTitle(job)}
                         </Link>
+                        {(() => {
+                          const chip = getStatusChip(job)
+                          return chip ? (
+                            <span className={`ml-2 inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${chip.cls}`}>
+                              {chip.label}
+                            </span>
+                          ) : null
+                        })()}
                         {job.expired && activeKind === 'job' && <ExpiredBadge />}
                         <span className="rjt-job-org" title={job.org}>
                           {getShortOrg(job)}
@@ -460,7 +501,7 @@ export default function RecentJobsTable({
                       className="rjt-apply-btn"
                       aria-label={`View ${job.title}`}
                     >
-                      {actionLabel}
+                      {getActionLabel(kind || job.kind || activeKind)}
                       <ArrowUpRight size={13} aria-hidden="true" />
                     </Link>
                   </td>

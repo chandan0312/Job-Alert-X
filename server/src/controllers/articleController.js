@@ -8,6 +8,7 @@ import { serialize } from '../utils/serialize.js'
 import { slugify, uniqueSlug } from '../utils/slugify.js'
 import { asyncHandler } from '../middleware/asyncHandler.js'
 import { badRequest, notFoundError } from '../middleware/error.js'
+import { evaluateArticleQuality, validateOfficialUrl } from '../utils/contentQuality.js'
 
 const NEWEST_FIRST = [
   ['createdAt', 'DESC'],
@@ -111,8 +112,9 @@ export const registerView = asyncHandler(async (req, res) => {
 
 const WRITABLE = [
   'title', 'excerpt', 'content', 'coverImage', 'category', 'tags',
-  'author', 'readTime', 'published', 'featured',
+  'author', 'authorRole', 'readTime', 'published', 'featured',
   'metaTitle', 'metaDescription', 'metaKeywords',
+  'sourceUrl', 'sourceType', 'verifiedAt',
 ]
 
 function pickWritable(body) {
@@ -132,6 +134,20 @@ function estimateReadTime(html) {
 }
 
 /**
+ * POST /api/articles/quality-check (admin) — run pre-publish editorial checks.
+ */
+export const qualityCheck = asyncHandler(async (req, res) => {
+  const payload = pickWritable(req.body || {})
+  const existing = await Article.findAll({
+    attributes: ['slug', 'title', 'excerpt', 'content'],
+    limit: 200,
+    raw: true,
+  })
+  const report = evaluateArticleQuality({ ...payload, slug: req.body?.slug }, existing)
+  res.json(report)
+})
+
+/**
  * POST /api/articles  (admin)
  */
 export const create = asyncHandler(async (req, res) => {
@@ -140,6 +156,15 @@ export const create = asyncHandler(async (req, res) => {
   if (!String(payload.title ?? '').trim()) throw badRequest('`title` is required')
   if (!String(payload.excerpt ?? '').trim()) throw badRequest('`excerpt` is required')
   if (!String(payload.content ?? '').trim()) throw badRequest('`content` is required')
+
+  if (payload.sourceUrl) {
+    const check = validateOfficialUrl(payload.sourceUrl)
+    if (!check.valid) throw badRequest('`sourceUrl` must be a valid official URL.')
+  }
+
+  if (req.body.requireHumanApproval) {
+    payload.published = false
+  }
 
   // Auto-generate slug from title
   const requested = req.body.slug ? slugify(req.body.slug) : slugify(payload.title)
@@ -215,4 +240,4 @@ export const adminList = asyncHandler(async (req, res) => {
   res.json(serialize(rows))
 })
 
-export default { list, adminList, recent, categories, bySlug, registerView, create, update, remove, stats }
+export default { list, adminList, recent, categories, bySlug, registerView, qualityCheck, create, update, remove, stats }

@@ -20,6 +20,7 @@ import {
   MoonStar,
   BarChart2,
   PenTool,
+  ShieldAlert,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import Header from '../components/Header.jsx'
@@ -32,6 +33,7 @@ const ADMIN_NAV = [
   { to: '/admin/posts/new', label: 'Create Post', icon: PlusCircle, color: '#10b981' },
   { to: '/admin/articles', label: 'Blog Articles', icon: BookOpen, color: '#f97316' },
   { to: '/admin/articles/new', label: 'Write Article', icon: PenTool, color: '#8b5cf6' },
+  { to: '/admin/content-audit', label: 'Content Quality', icon: ShieldAlert, color: '#a855f7' },
   { to: '/admin/feedback', label: 'Feedback & Suggestions', icon: MessageSquare, color: '#f43f5e' },
 ]
 
@@ -99,6 +101,8 @@ export default function AdminLayout() {
         else if (parts[2]) items.push({ label: 'Edit Article', to: null })
       } else if (parts[1] === 'feedback') {
         items.push({ label: 'Feedback & Suggestions', to: null })
+      } else if (parts[1] === 'content-audit') {
+        items.push({ label: 'Content Quality Audit', to: null })
       }
     }
     return items

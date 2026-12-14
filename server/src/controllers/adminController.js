@@ -1,6 +1,7 @@
 import { Job, Category, User, Feedback, Article, JOB_KINDS } from '../models/index.js'
 import { asyncHandler } from '../middleware/asyncHandler.js'
 import { Op } from 'sequelize'
+import { evaluateJobQuality, evaluateArticleQuality } from '../utils/contentQuality.js'
 
 /**
  * GET /api/admin/dashboard
@@ -113,7 +114,7 @@ export const dashboard = asyncHandler(async (req, res) => {
   let articleStats = { total: 0, published: 0, drafts: 0, totalViews: 0 }
   try {
     const artTotal = await Article.count()
-    const artPub = await Article.count({ where: { status: 'published' } })
+    const artPub = await Article.count({ where: { published: true } })
     const artViews = await Article.findOne({
       attributes: [[seq.fn('SUM', seq.col('views')), 'totalViews']],
       raw: true,
@@ -142,4 +143,83 @@ export const dashboard = asyncHandler(async (req, res) => {
   })
 })
 
-export default { dashboard }
+/**
+ * GET /api/admin/content-audit
+ * Evaluates all jobs, articles, and categories for thin content, search-link
+ * redirects, duplicate risk, outdated deadlines, and missing metadata.
+ */
+export const contentAudit = asyncHandler(async (req, res) => {
+  const [jobs, articles, categories] = await Promise.all([
+    Job.findAll({ raw: true }),
+    Article.findAll({ raw: true }),
+    Category.findAll({ raw: true }),
+  ])
+
+  const summary = {
+    'high-value': 0,
+    useful: 0,
+    incomplete: 0,
+    'thin-content': 0,
+    'boilerplate-or-unverified': 0,
+    'duplicate-candidate': 0,
+    outdated: 0,
+  }
+
+  const flaggedJobs = []
+  for (const job of jobs) {
+    const report = evaluateJobQuality(job, jobs)
+    summary[report.classification] = (summary[report.classification] || 0) + 1
+    if (report.classification !== 'high-value' && report.classification !== 'useful') {
+      flaggedJobs.push({
+        id: job.id,
+        title: job.title,
+        kind: job.kind,
+        category: job.category,
+        status: job.status,
+        reviewStatus: job.reviewStatus || 'published',
+        lifecycleStatus: report.lifecycleStatus,
+        classification: report.classification,
+        score: report.score,
+        wordCount: report.wordCount,
+        blockers: report.blockers,
+        warnings: report.warnings.slice(0, 4),
+        duplicates: report.duplicates,
+      })
+    }
+  }
+
+  const auditedArticles = articles.map((art) => {
+    const report = evaluateArticleQuality(art, articles)
+    return {
+      slug: art.slug,
+      title: art.title,
+      published: Boolean(art.published),
+      score: report.score,
+      wordCount: report.wordCount,
+      blockers: report.blockers,
+      warnings: report.warnings,
+    }
+  })
+
+  const activeCategoryCounts = {}
+  for (const job of jobs) {
+    if (job.status === 'published' && !job.isArchived && job.category !== 'archive') {
+      activeCategoryCounts[job.category] = (activeCategoryCounts[job.category] || 0) + 1
+    }
+  }
+
+  const emptyCategories = categories
+    .filter((c) => !activeCategoryCounts[c.slug])
+    .map((c) => ({ slug: c.slug, name: c.name }))
+
+  res.json({
+    totalJobs: jobs.length,
+    totalArticles: articles.length,
+    summary,
+    emptyCategories,
+    flaggedJobs: flaggedJobs.sort((a, b) => a.score - b.score),
+    articles: auditedArticles,
+  })
+})
+
+export default { dashboard, contentAudit }
