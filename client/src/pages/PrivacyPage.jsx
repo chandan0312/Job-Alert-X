@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         <header>
           <h1 className="text-2xl font-extrabold text-ink">Privacy Policy</h1>
           <p className="mt-1 text-[13px] text-ink-muted">
-            Last updated: <time dateTime="2026-09-07">7 September 2026</time>
+            Last updated: <time dateTime="2026-12-13">13 December 2026</time>
           </p>
         </header>
 
@@ -34,32 +34,36 @@ export default function PrivacyPage() {
             body: `We use your email address solely to authenticate your account. We use anonymous analytics data to understand which content is most useful to our users so we can improve it. We never sell, rent, or share your personal information with third parties for marketing purposes.`,
           },
           {
-            heading: '3. Cookies',
-            body: `We use cookies and similar technologies for: (a) session authentication (essential), (b) Google Analytics tracking (analytics), and (c) Google AdSense advertising (marketing). You can control cookie preferences through your browser settings. Disabling analytics/marketing cookies does not affect your ability to use the site.`,
+            heading: '3. Cookies & Consent Preferences',
+            body: `We use cookies and browser storage for: (a) essential site preferences (such as dark/light theme and cookie consent choice), (b) Google Analytics measurement (only when analytics consent is granted), and (c) Google AdSense advertising (only when advertising consent is granted). You can accept or decline optional cookies at any time using our cookie consent banner or your browser settings.`,
           },
           {
-            heading: '4. Third-Party Services',
-            body: `Job Alert X uses the following third-party services that may process your data according to their own privacy policies: Google Analytics (analytics), Google AdSense (advertising), Google Fonts (typography). All official application links on this site redirect to government portals governed by their own privacy policies.`,
+            heading: '4. Google AdSense & Third-Party Advertising',
+            body: `Job Alert X uses Google AdSense to display advertisements. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to Job Alert X and/or other sites on the Internet. Users may opt out of personalized advertising by visiting Google Ads Settings (https://adssettings.google.com/) or by visiting www.aboutads.info/choices/.`,
           },
           {
-            heading: '5. Data Retention',
-            body: `Account data is retained for as long as your account is active. You may request deletion of your account and associated data by emailing jobalerx365@gmail.com. Anonymous analytics data is retained per Google Analytics' standard retention periods.`,
+            heading: '5. Other Third-Party Services',
+            body: `Job Alert X also uses Google Analytics (aggregated traffic analytics), Google Fonts (typography), and Google Sign-In (optional authentication). All official application, admit card, and result links redirect to external government portals governed by their own privacy policies.`,
           },
           {
-            heading: '6. Security',
+            heading: '6. Data Retention',
+            body: `Account data is retained for as long as your account is active. You may request deletion of your account and associated data by emailing jobalertx365@gmail.com. Anonymous analytics data is retained per Google Analytics' standard retention periods.`,
+          },
+          {
+            heading: '7. Security',
             body: `We use HTTPS encryption for all data transmission. Passwords are hashed using industry-standard algorithms. We do not store any payment information on our servers.`,
           },
           {
-            heading: '7. Children\'s Privacy',
+            heading: '8. Children\'s Privacy',
             body: `Job Alert X is intended for users aged 18 and above. We do not knowingly collect personal information from children under 18. If you believe a child has provided us with personal information, please contact us and we will delete it.`,
           },
           {
-            heading: '8. Changes to This Policy',
+            heading: '9. Changes to This Policy',
             body: `We may update this Privacy Policy from time to time. We will notify users of significant changes by updating the "Last updated" date at the top of this page. Continued use of the site after changes constitutes acceptance of the updated policy.`,
           },
           {
-            heading: '9. Contact',
-            body: `For any privacy-related questions or requests, please contact us at jobalerx365@gmail.com or through our Contact page.`,
+            heading: '10. Contact',
+            body: `For any privacy-related questions or requests, please contact us at jobalertx365@gmail.com or through our Contact page.`,
           },
         ].map(({ heading, body }) => (
           <section key={heading} className="space-y-2">

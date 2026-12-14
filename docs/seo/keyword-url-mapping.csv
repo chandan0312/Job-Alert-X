@@ -1,0 +1,73 @@
+cluster,keyword,search_intent,estimated_volume,estimated_difficulty,relevance,target_url,implementation_location,priority,notes
+general,latest government jobs,informational,VH,High,primary,/,H1 + intro + category cards,High,head term owner = Home
+general,sarkari naukri,informational,VH,High,primary,/,H1 + meta description,High,head term owner = Home
+general,government jobs in india,informational,H,High,primary,/,meta description + intro,High,
+general,free job alert,informational,H,Medium,primary,/,meta description,Medium,
+general,latest job vacancy,informational,H,High,primary,/latest/job,H1 + meta,High,
+general,upcoming government jobs,informational,M,Medium,primary,/exams,H2 section,Medium,
+general,government recruitment,informational,M,Medium,primary,/exams,meta + intro,Medium,
+general,live recruitment notification,informational,M,Medium,primary,/exams,intro paragraph,Medium,
+general,government jobs apply online,transactional,M,Medium,primary,/article/government-jobs-apply-online-guide,H1 + steps,Medium,article pillar
+general,central government jobs,informational,M,Medium,secondary,/category/other,intro section,Medium,
+general,state government jobs,informational,M,Medium,secondary,/category/other,intro section,Medium,
+qualification,10th pass government jobs,informational,H,Medium,primary,/article/10th-pass-government-jobs-2026,H1 + meta,High,new article
+qualification,10th pass jobs,informational,M,Low,secondary,/article/10th-pass-government-jobs-2026,H2,High,long-tail of same article
+qualification,12th pass government jobs,informational,H,Medium,primary,/article/12th-pass-government-jobs-2026,H1 + meta,High,new article
+qualification,12th pass jobs,informational,M,Low,secondary,/article/12th-pass-government-jobs-2026,H2,High,
+qualification,graduate government jobs,informational,H,Medium,primary,/article/graduate-government-jobs-2026,H1 + meta,High,new article
+qualification,graj jobs,informational,M,Low,secondary,/article/graduate-government-jobs-2026,H2,High,
+qualification,post graduate government jobs,informational,M,Medium,secondary,/article/post-graduate-government-jobs-2026,H1,Medium,new article
+qualification,iti government jobs,informational,M,Low,secondary,/article/engineering-government-jobs-2026,H2,Medium,section
+qualification,diploma government jobs,informational,M,Low,secondary,/article/engineering-government-jobs-2026,H2,Medium,section
+qualification,b-tech government jobs,informational,H,Medium,primary,/article/engineering-government-jobs-2026,H1 + meta,High,new article
+qualification,engineering government jobs,informational,H,Medium,primary,/article/engineering-government-jobs-2026,H1,High,
+qualification,government jobs for freshers,informational,H,Medium,primary,/article/government-jobs-for-freshers-2026,H1 + meta,High,new article
+qualification,government jobs for women candidates,informational,M,Low,primary,/article/government-jobs-for-women,H1,Medium,new article
+category,railway jobs,informational,VH,High,primary,/category/railway,H1 + meta,High,head term owner
+category,railway recruitment,informational,H,High,secondary,/category/railway,meta description,High,
+category,ssc jobs,informational,VH,High,primary,/category/ssc,H1 + meta,High,head term owner
+category,ssc recruitment,informational,H,High,secondary,/category/ssc,meta description,High,
+category,upsc jobs,informational,H,High,primary,/category/upsc,H1 + meta,High,head term owner
+category,upsc recruitment,informational,M,High,secondary,/category/upsc,meta description,High,
+category,banking jobs,informational,H,High,primary,/category/banking,H1 + meta,High,head term owner
+category,ibps sbi jobs,informational,H,Medium,secondary,/category/banking,H2 + internal links,High,
+category,police recruitment,informational,H,Medium,primary,/category/police,H1 + meta,High,head term owner
+category,police jobs,informational,M,Medium,secondary,/category/police,meta description,High,
+category,teaching jobs,informational,H,Medium,primary,/category/teaching,H1 + meta,High,head term owner
+category,ctet tet jobs,informational,M,Low,secondary,/category/teaching,H2,High,
+category,defence jobs,informational,H,Medium,primary,/category/defence,H1 + meta,High,head term owner
+category,indian army jobs,informational,M,Low,secondary,/category/defence,H2 + meta,High,
+category,psu jobs,informational,H,Medium,primary,/article/psu-jobs-2026,H1 + meta,High,new article (no category slug)
+category,psu recruitment,informational,M,Medium,secondary,/article/psu-jobs-2026,meta,High,
+category,court recruitment,informational,M,Low,secondary,/category/other,H2 section,Medium,
+category,postal department jobs,informational,M,Low,secondary,/category/other,H2 section,Medium,
+exam,latest admit card,transactional,H,Medium,primary,/latest/admit-card,H1 + meta,High,head term owner
+exam,hall ticket download,transactional,H,Medium,secondary,/latest/admit-card,meta + H2,High,
+exam,exam date,transactional,M,Low,secondary,/latest/admit-card,H2,Medium,
+exam,exam city intimation,transactional,M,Low,secondary,/latest/admit-card,H2,Medium,
+exam,answer key,transactional,H,Medium,primary,/latest/answer-key,H1 + meta,High,verify route exists
+exam,government exam syllabus,informational,M,Low,primary,/latest/syllabus,H1 + meta,High,
+exam,exam pattern,informational,M,Low,secondary,/latest/syllabus,H2,Medium,
+exam,previous year question papers,informational,H,Medium,primary,/article/previous-year-question-papers,H1 + meta,High,new article
+exam,exam preparation,informational,H,Medium,primary,/article/exam-preparation,H1 + meta,High,new article
+result,latest government job results,informational,H,Medium,primary,/latest/result,H1 + meta,High,head term owner
+result,sarkari result,informational,H,Medium,secondary,/latest/result,meta description,High,
+result,ssc result,transactional,H,Medium,secondary,/category/ssc + /latest/result,cross-link pair,High,
+result,railway result,transactional,H,Medium,secondary,/category/railway + /latest/result,cross-link pair,High,
+result,banking result,transactional,M,Medium,secondary,/category/banking + /latest/result,cross-link pair,High,
+result,merit list,transactional,M,Low,secondary,/latest/result,H2,Medium,
+result,final selection list,transactional,M,Low,secondary,/latest/result,H2,Medium,
+result,cut off marks,informational,H,Medium,primary,/article/cut-off-marks,H1 + meta,High,new article
+result,result pdf download,transactional,M,Low,secondary,/latest/result,meta,Medium,
+admission,latest admission form,informational,M,Medium,secondary,/article/university-admissions-2026,H1,Medium,adjacent intent
+admission,university admission,informational,M,Medium,secondary,/article/university-admissions-2026,meta,Medium,adjacent intent
+admission,scholarship form,informational,M,Low,secondary,/article/scholarship-list-2026,H1,Medium,adjacent intent
+admission,entrance exam,informational,M,Medium,secondary,/article/entrance-exams-2026,H1,Medium,adjacent intent
+admission,board exam results,transactional,H,Medium,low-fit,SKIP,do not build landing page,Low,low portal fit
+admission,diploma admission,informational,M,Low,secondary,/article/engineering-government-jobs-2026,H2,Medium,
+admission,iti admission,informational,M,Low,secondary,/article/engineering-government-jobs-2026,H2,Medium,
+job-template,[org] [recruitment] vacancy,transactional,H,Medium,primary,/job/:id,meta title pattern,High,per-post template
+job-template,[org] apply online,transactional,M,Low,secondary,/job/:id,How to Apply H2,High,
+job-template,[exam] syllabus,informational,M,Low,secondary,/job/:id,FAQ + internal link,High,contextual link to /latest/syllabus
+job-template,[exam] admit card,transactional,M,Low,secondary,/job/:id,FAQ + internal link,High,contextual link to /latest/admit-card
+job-template,how to apply for [org],transactional,M,Low,secondary,/article/government-jobs-apply-online-guide,H2,High,

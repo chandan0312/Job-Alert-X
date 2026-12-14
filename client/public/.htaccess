@@ -16,6 +16,16 @@
   RewriteRule ^api/ - [R=404,L]
   RewriteRule ^api$ - [R=404,L]
 
+  # ---------------------------------------------------------------------------
+  # Duplicate-consolidation 301s — retire duplicate job slugs into canonical
+  # winners so link equity flows and Googlebot never renders duplicate content
+  # (SEO consolidation, 2026-12-14).
+  # ---------------------------------------------------------------------------
+  RewriteRule ^job/upsc-epfo-apfc-recruitment-2026$ /job/upsc-apfc-recruitment-2026 [R=301,L]
+  RewriteRule ^job/rrb-junior-engineer-2026$ /job/rrb-junior-engineer-je-recruitment-2026 [R=301,L]
+  RewriteRule ^job/aai-junior-executive-manager-recruitment-2026$ /job/aai-manager-junior-executive-2026 [R=301,L]
+  RewriteRule ^job/isro-icrb-scientist-engineer-recruitment-2026$ /job/isro-scientistengineer-2026 [R=301,L]
+
   # Route all other URLs to index.html for client-side routing
   RewriteRule ^ index.html [L]
 </IfModule>

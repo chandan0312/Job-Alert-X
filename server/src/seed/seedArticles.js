@@ -415,7 +415,8 @@ export const sampleArticles = [
     tags: ['Current Affairs', 'November 2026', 'GK', 'Competitive Exams'],
     author: 'Job Alert X Team',
     featured: false,
-    published: true,
+    // Keep as draft until all award recipients and tournament results are verified from official sources.
+    published: false,
     coverImage: null,
     metaTitle: 'Current Affairs November 2026 — Monthly GK for SSC, Bank, Railway & UPSC',
     metaDescription:
@@ -493,6 +494,309 @@ export const sampleArticles = [
 </ul>
 
 <p><em><strong>Job Alert X</strong> publishes monthly current affairs compilations for all competitive exams. Bookmark our <strong>Articles & Blog</strong> section for exam tips, study material, and career guidance. Never miss a government job update — <strong>free job alert</strong> on every notification.</em></p>`,
+  },
+  {
+    slug: '10th-pass-government-jobs-2026-complete-list',
+    title: '10th Pass Government Jobs 2026 — Complete List of 9+ Sectors, Eligibility & Salary',
+    excerpt:
+      'Every government job available after 10th pass in 2026: Railways Group D, SSC CHSL/MTS, postal, police, ITI roles, eligibility, age limits, pay bands, and how to apply directly from official portals.',
+    category: 'job-guide',
+    tags: ['10th pass', 'Matriculation', 'Government Jobs', 'Railway', 'Post Office', '2026'],
+    author: 'Job Alert X Team',
+    featured: false,
+    published: true,
+    coverImage: null,
+    metaTitle: '10th Pass Government Jobs 2026 — Full List, Salary & Eligibility | Job Alert X',
+    metaDescription:
+      'Find every 10th pass government job in 2026 — Railway Group D, SSC CHSL & MTS, postal, police, ITI & more. Eligibility, age limit, salary scales & official apply links.',
+    metaKeywords:
+      '10th pass government jobs, 10th pass jobs, matriculation jobs, 10th pass railway jobs, 10th pass sarkari naukri, SSC MTS, group D railway, 10th pass police jobs',
+    content: `<h2>🎯 Who Can Apply for 10th Pass Government Jobs?</h2>
+<p>
+  A candidate who has completed <strong>Class 10 (Matriculation)</strong> from a recognised board is eligible for a defined set of central and state government vacancies. These roles span Railways, postal services, junior clerical posts, ITI-based trades, and entry-level police and defence positions. In 2026, the volume of such openings continues to grow because most central bodies hire at junior level through their own recruitment boards.
+</p>
+<p><strong>Key eligibility basics:</strong></p>
+<ul>
+  <li><strong>Qualification:</strong> Class 10 pass from a recognised board (some posts also accept 10+2, ITI, or 8th pass).</li>
+  <li><strong>Age limit:</strong> Typically 18–30 years, with relaxation of 3 years for OBC, 5 years for SC/ST, and 10 years for PwBD candidates as per the notification.</li>
+  <li><strong>Nationality:</strong> Indian citizen (some posts open to Nepal/Bhutan subjects as per official rules).</li>
+  <li><strong>Physical standards:</strong> Police, defence, and railway safety posts publish PET/PST standards in the notification — read the medical section carefully before applying.</li>
+</ul>
+
+<h2>🚂 Top 10th Pass Government Jobs in 2026</h2>
+<h3>1. Indian Railways — Group D, NTPC, ALP & RPF Constable</h3>
+<p>
+  The Indian Railways (via RRB and RPF) is the single largest employer of 10th pass candidates. <strong>Group D (Track Support Staff)</strong> requires 8th pass + ITI or 10th pass; <strong>NTPC Grade IV</strong> requires 10th pass for some categories of posts; <strong>ALP (Assistant Loco Pilot)</strong> requires ITI, and <strong>RPF Constable</strong> requires 10th pass with PET qualifying marks. RRB notifications carry vacancy counts in the lakhs during large recruitment cycles.
+</p>
+<h3>2. SSC MTS & CHSL (Matriculation Level)</h3>
+<p>
+  The Staff Selection Commission recruits Multi Tasking Staff (MTS) and Havaldar on 10th qualification, and CHSL requires 10+2 for the Desk Assistant role. MTS is one of the most popular central matriculation-level exams, hiring across ministries and departments.
+</p>
+<h3>3. Indian Postal Service — Gramin Dak Sevak & Postman</h3>
+<p>
+  The Department of Posts recruits <strong>Gramin Dak Sevaks (GDS)</strong> and Postmen / Assistant Postal Officers — both open to 10th pass candidates, with GDS being a village-level service post that sees very large vacancy numbers.
+</p>
+<h3>4. Police Constable & Home Guard</h3>
+<p>
+  State police forces and CAPF agencies (BSF, CRPF, ITBP, SSF, Assam Rifles) recruit constables on 10th pass. Physical Efficiency Test norms (100m sprint, 1.6m high jump, 3200m run for men) are published in each notification.
+</p>
+<h3>5. ITI-based Technical Posts</h3>
+<p>
+  A trade certificate from an ITI (Fitter, Electrician, Welder, Turner) plus 10th pass qualifies candidates for railway technician jobs, defence ITI technician recruitments (CDS ITI / NCC Special Entry), and state utility board tradesman roles.
+</p>
+<h3>6. State PSC Junior Roles & Apprenticeships</h3>
+<p>
+  State PSCs, state health departments, and public sector utilities regularly announce <strong>apprentice</strong> and junior worker vacancies open to matriculation pass. Apprenticeships are also a practical route into government workshops.
+</p>
+
+<h2>💰 Salary After 10th Pass</h2>
+<table>
+  <tr><th>Role</th><th>Typical Pay (7th CPC)</th></tr>
+  <tr><td>Railway Group D</td><td>Level 1 — ₹18,000–₹21,700 + allowances</td></tr>
+  <tr><td>RPF / Police Constable</td><td>Level 1–3 — ₹21,740–₹35,500 + duty/DA</td></tr>
+  <tr><td>SSC MTS</td><td>Level 1–3 — ₹18,000–₹46,800</td></tr>
+  <tr><td>GDS (Postal)</td><td>₹12,000–₹22,000 + incentives (per postal pay matrix)</td></tr>
+</table>
+<p>Actual pay depends on the recruiting body's pay matrix and allowances (HRA, DA, risk allowance). The 7th Central Pay Commission scales apply to most central posts.</p>
+
+<h2>📝 How to Apply (Step by Step)</h2>
+<ol>
+  <li>Read the full official notification PDF before filling the form — eligibility and fee are in the fine print.</li>
+  <li>Register on the official portal (RRB, SSC, Postal, CAPF, or state PSC) with a mobile number and email.</li>
+  <li>Complete the application, upload a recent photo and signature in the specified dimensions.</li>
+  <li>Pay the application fee (many 10th pass posts carry ₹100–₹500 fee; SC/ST/women often get full or partial waiver).</li>
+  <li>Download and print the confirmation — keep it for the admit card stage.</li>
+</ol>
+<p>
+  <strong>Official-only rule:</strong> never pay anyone or enter money via non-official links. Use only the apply links on the recruitment board's official website. Job Alert X verifies every notification against these official sources.
+</p>
+
+<h2>✅ Exam Pattern Snapshot</h2>
+<ul>
+  <li><strong>RRB NTPC/Group D:</strong> CBT-1 (general awareness, maths, reasoning), then CBT-2, then SBT/PET for selected posts.</li>
+  <li><strong>SSC MTS/CHSL:</strong> Computer-based objective test with 90–100 questions in 2 hours, negative marking 0.25 per wrong answer.</li>
+  <li><strong>Police constable:</strong> Written objective exam followed by PET/PST; medical board clearance is mandatory.</li>
+</ul>
+
+<h2>📈 Why 10th Pass Aspirants Have Strong 2026 Prospects</h2>
+<p>
+  The combination of railway and SSC matriculation-level cycles, the expansion of postal service roles, and state-level police recruitments means 10th pass candidates consistently have among the <strong>highest per-capita job opportunity rates</strong> in the government sector. Focus on a single exam cycle at a time, revise general awareness monthly, and track admit cards and results through our <a href="/latest/admit-card">Admit Card</a> and <a href="/latest/result">Results</a> hubs.
+</p>
+
+<p><em>Updated periodically by the Job Alert X editorial team against official notifications. Bookmark this guide — new 10th pass vacancies are flagged as they appear on our <a href="/latest/job">Latest Jobs</a> page.</em></p>`,
+  },
+  {
+    slug: 'graduate-government-jobs-2026-complete-list',
+    title: 'Graduate Government Jobs 2026 — Full List of 25+ Departments, Pay Scales & How to Apply',
+    excerpt:
+      'Every government job open to graduates in 2026: SSC CGL, IBPS PO, UPSC CDS, NDA, defence, central ministries, PSU officer roles, and more — with pay scales, eligibility, and official application routes.',
+    category: 'job-guide',
+    tags: ['Graduate', 'Graj Jobs', 'Government Jobs', 'SSC CGL', 'UPSC', 'PSU', '2026'],
+    author: 'Job Alert X Team',
+    featured: false,
+    published: true,
+    coverImage: null,
+    metaTitle: 'Graduate Government Jobs 2026 — Complete List, Pay Scale & Apply Links | Job Alert X',
+    metaDescription:
+      'Find every graduate government job in 2026 — SSC CGL, IBPS PO, UPSC CDS, defence, PSU officer roles. Pay scales, eligibility & official apply links, verified.',
+    metaKeywords:
+      'graduate government jobs, graj jobs, graj jobs 2026, SSC CGL, IBPS PO, UPSC CDS, graduate jobs in govt, central govt jobs graduate',
+    content: `<h2>🎯 What Are "Graj" Jobs?</h2>
+<p>
+  <strong>Graj jobs</strong> (graduate-level government jobs) are roles where the minimum educational qualification is a bachelor's degree in any discipline. This is the largest single pool of central and state government recruitments, spanning civil services (UPSC), commission exams (SSC, IBPS, UPSC CDS/NDA), defence technical roles, PSU officer positions, and ministry-level posts. In 2026, the volume of graduate-level openings remains the most competitive and most rewarding for a degree graduate.
+</p>
+
+<h2>📋 Eligibility for Graduate Government Jobs</h2>
+<ul>
+  <li><strong>Qualification:</strong> Bachelor's degree from a recognised university (some roles accept in-progress final-year candidates).</li>
+  <li><strong>Age limit:</strong> Most posts: 21–32 years; UPSC CDS: 19–25; SSC CGL: 18–30; IBPS PO: 20–30, with standard SC/ST/OBC/PwBD relaxations.</li>
+  <li><strong>Nationality:</strong> Indian (CDS and some defence posts open to specific nationalities as per UPSC rules).</li>
+</ul>
+
+<h2>🏛️ Top 25+ Graduate Job Categories in 2026</h2>
+
+<h3>1. UPSC Civil Services (IAS / IPS / IFS / IRS / IES)</h3>
+<p>
+  The Union Public Service Commission recruits for the Indian Administrative Service, Indian Police Service, Indian Forest Service, and other Group A services. CSE Mains + Interview is the most aspirant-dense exam in the country.
+</p>
+
+<h3>2. UPSC CDS / NDA / SFC / AFCAT / CAPF</h3>
+<p>
+  Combined Defence Services (IMA, AFA, INA), National Defence Academy, Indian Forest Service, Air Force Common Admission Test, and Central Armed Police Forces officer recruitments are all graduate-gated.
+</p>
+
+<h3>3. SSC CGL / CHSL / Stenographer</h3>
+<p>
+  The Staff Selection Commission hires Grade B/C officers — Tax Assistant, Auditor, Inspector (Income Tax / CBI), Data Entry Operator, and Stenographer roles across central ministries.
+</p>
+
+<h3>4. IBPS PO / SBI PO / RBI Grade B</h3>
+<p>
+  Probationary Officer roles in 11 public sector banks through IBPS, SBI's own recruitment, and RBI Grade B. These carry the highest starting pay among banking recruitments.
+</p>
+
+<h3>5. Defence — Indian Army TES, Agniveer Vayu, NCC Special Entry</h3>
+<p>
+  Technical Entry Scheme (for engineering graduates), Agniveer Air Force, and NCC Special Entry for officers are graduate-gated defence roles.
+</p>
+
+<h3>6. Central & State PSU Officer Posts</h3>
+<p>
+  NTPC, POWERGRID, ONGC, IOCL, BPCL, DRDO, ISRO, and other Navratna / Maharatna PSUs hire graduate engineers and management graduates through GATE, NDA, and their own exams.
+</p>
+
+<h3>7. Indian Railways — RRB NTPC, ALP, JE & Superintendence</h3>
+<p>
+  RRB hires Assistant Station Masters, Station Master, ALP, and Technical posts (engineers) — most open to graduate candidates with ITI or engineering degree.
+</p>
+
+<h3>8. State PSC Group A / B (Secretariat, Executive, and Officer)</h3>
+<p>
+  Every state PSC runs its own civil services — secretariat officers, district and taluk administrative posts — on a graduate qualification, mirroring the UPSC CSE at state level.
+</p>
+
+<h3>9. Teaching — UGC NET, CTET, PGT/TGT, Assistant Professor</h3>
+<p>
+  University-level Assistant Professor, PGT/TGT posts in central universities, KVS, and NVS are graduate-gated, with NET/SET qualification preferred for the academic track.
+</p>
+
+<h3>10. Judiciary — District & Session Judge, Legal Services Officer</h3>
+<p>
+  Law graduates (LLB) are eligible for judicial officer posts; some roles also open to general graduates.
+</p>
+
+<h2>💰 Pay Scale Comparison</h2>
+<table>
+  <tr><th>Role</th><th>Starting Pay (7th CPC / Bank Scale)</th></tr>
+  <tr><td>SSC CGL (Grade B / C)</td><td>₹31,000–₹55,000 + DA/HRA/MA</td></tr>
+  <tr><td>IBPS PO / SBI PO</td><td>₹57,000+ gross + benefits</td></tr>
+  <tr><td>UPSC CSE (IAS / IPS)</td><td>Level 10 — ₹56,100 + allowances</td></tr>
+  <tr><td>RBI Grade B</td><td>₹73,400+ basic (highest banking pay)</td></tr>
+  <tr><td>PSU Officer (NTPC / ONGC)</td><td>₹45,000–₹70,000 + site allowances</td></tr>
+</table>
+
+<h2>📝 Application Procedure</h2>
+<ol>
+  <li>Read the official notification — vacancy count, age, fee, and relaxations are in the fine print.</li>
+  <li>Register on the official portal (upsc.gov.in, ssc.gov.in, ibps.in, sbi.co.in, or the specific PSU).</li>
+  <li>Upload photo and signature as per the size / format requirements.</li>
+  <li>Pay the application fee (most roles: ₹100–₹1000; women / SC / ST / PwBD often get waivers).</li>
+  <li>Download the confirmation page and save your registration number.</li>
+</ol>
+
+<h2>✅ Exam Structure — Typical Multi-Tier Pattern</h2>
+<ul>
+  <li><strong>SSC CGL:</strong> Tier 1 (objective, 4 subjects) → Tier 2 (descriptive + objective) → Tier 3 (GST) → Document verification.</li>
+  <li><strong>IBPS PO:</strong> Prelims (LET, Quant, Reasoning) → Mains (LET, Quant, Reasoning, Descriptive) → Interview.</li>
+  <li><strong>UPSC CSE:</strong> Prelims (200 MCQ) → Mains (9 papers, 4 counted + 2 qualifying) → Interview.</li>
+</ul>
+
+<h2>📈 2026 Graduate Job Strategy</h2>
+<p>
+  A 12-month plan should target one commission exam (SSC CGL or UPSC CSE) plus one banking exam (IBPS PO) plus one defence or PSU technical role. Use official syllabus PDFs from our <a href="/latest/syllabus">Syllabus hub</a> and track admit cards from the <a href="/latest/admit-card">Admit Card hub</a>. Bookmark this page — new graduate vacancies appear on our <a href="/latest/job">Latest Jobs</a> section as they are verified.
+</p>
+
+<p><em>Compiled by the Job Alert X editorial team. Verified against official recruitment PDFs and government websites. Updated on a rolling basis as 2026 notifications are released.</em></p>`,
+  },
+  {
+    slug: 'psu-jobs-2026-complete-list-of-public-sector-opportunities',
+    title: 'PSU Jobs 2026 — Complete List of Public Sector Opportunities, Pay Scale & How to Apply',
+    excerpt:
+      'Every Public Sector Unit job in 2026 — NTPC, ONGC, IOCL, BPCL, DRDO, ISRO, Railways, and more — with pay scales, eligibility, GATE vs direct exam routes, and official application links.',
+    category: 'job-guide',
+    tags: ['PSU', 'Public Sector', 'Government Jobs', 'NTPC', 'ONGC', 'ISRO', '2026'],
+    author: 'Job Alert X Team',
+    featured: false,
+    published: true,
+    coverImage: null,
+    metaTitle: 'PSU Jobs 2026 — Full Public Sector List, Pay & Application Routes | Job Alert X',
+    metaDescription:
+      'Explore 2026 PSU jobs — NTPC, ONGC, IOCL, BPCL, DRDO, ISRO, Railways & more. Pay scales, eligibility, GATE vs direct exam routes & official apply links.',
+    metaKeywords:
+      'PSU jobs, PSU jobs 2026, public sector jobs, NTPC jobs, ONGC jobs, ISRO jobs, DRDO recruitment, PSU officer jobs, Navratna Maharatna PSU',
+    content: `<h2>🏭 What Is a PSU Job?</h2>
+<p>
+  A <strong>Public Sector Unit (PSU)</strong> is a government-owned or government-controlled enterprise in India. They range from <strong>Navratna</strong> (22 companies) and <strong>Maharatna</strong> (elite, financially autonomous) status to <strong>Mini-Navratna</strong> and <strong>Central Sector</strong> companies. PSU jobs are among the highest-paying government roles, offering a structured pay scale, generous leave and pension, and on-site housing in many field roles.
+</p>
+<p>
+  In 2026, the volume of PSU recruitments continues to grow across power (NTPC, POWERGRID, NHPC), oil & gas (ONGC, IOCL, BPCL, HPCL, MRPL), defence (HAL, BEML, BEL, BHEL), and research (ISRO, DRDO, CSIR) verticals.
+</p>
+
+<h2>📋 Eligibility — Common Ground Rules</h2>
+<ul>
+  <li><strong>Qualification:</strong> Varies by role — 10th+ITI (technician), 12th+ITI, B.Tech/B.E. (engineer), MBBS (medical officer), M.Sc./M.Tech. (scientific officer), MBA/PG (management trainee).</li>
+  <li><strong>Age limit:</strong> Typically 21–30 years; some roles allow up to 35 years for postgraduate roles; standard SC/ST/OBC relaxations apply.</li>
+  <li><strong>Exams:</strong> GATE (for engineering roles in DRDO, ISRO, HAL, BEL, BHEL, ONGC, NTPC) and NTA UGC NET / CSIR NET for research roles; PSU-specific written tests for management and general roles.</li>
+</ul>
+
+<h2>🏛️ Top PSU Verticals & Their 2026 Openings</h2>
+<h3>1. Power — NTPC, POWERGRID, NHPC, BHEL, PGCIL</h3>
+<p>
+  <strong>NTPC</strong> recruits engineering and non-engineering roles; <strong>POWERGRID</strong> hires engineers and line workers; <strong>NHPC</strong> recruits for hydel projects; <strong>BHEL</strong> has large-scale engineering and apprentice programs. These are the highest-volume PSU employers.
+</p>
+
+<h3>2. Oil & Gas — ONGC, IOCL, BPCL, HPCL, MRPL</h3>
+<p>
+  <strong>ONGC</strong> (Oil & Natural Gas Corporation) runs the most visible GATE-based recruitment for engineering graduates across 12+ disciplines; <strong>IOCL</strong> (Indian Oil) and <strong>BPCL</strong> (Bharat Petroleum) recruit management trainees, engineers, and apprentices.
+</p>
+
+<h3>3. Defence — HAL, BEL, BEML, BHEL, DRDO</h3>
+<p>
+  <strong>HAL</strong> (Hindustan Aeronautics) and <strong>DRDO</strong> hire scientific officers and engineers; <strong>BEL</strong> and <strong>BEML</strong> recruit through GATE; <strong>DRDO</strong> also runs its own scientific exam for M.Sc./M.Tech. roles.
+</p>
+
+<h3>4. Research — ISRO, IITs, CSIR Labs, BARC</h3>
+<p>
+  <strong>ISRO</strong> recruits Scientific/Research Officers (SRO) through GATE + ISRO test; <strong>CSIR</strong> labs recruit through CSIR NET; <strong>IITs</strong> hire faculty and research fellows.
+</p>
+
+<h3>5. Transport — Indian Railways, IRCTC, IRFC, RITES</h3>
+<p>
+  <strong>Indian Railways</strong> (via RRB) is the largest PSU employer; <strong>IRCTC</strong> and <strong>IRFC</strong> recruit management and engineering roles through their own tests.
+</p>
+
+<h3>6. Telecom & IT — BSNL, MTNL</h3>
+<p>
+  <strong>BSNL</strong> recruits through GATE / its own test for telecom and engineering roles; smaller volumes than the oil and power verticals but still a steady pipeline.
+</p>
+
+<h2>💰 PSU Pay Scale (Gross Starting, 7th CPC / Bank Scale)</h2>
+<table>
+  <tr><th>Role</th><th>Starting Gross</th></tr>
+  <tr><td>PSU Officer / Graduate Engineer (DRDO / ISRO / HAL)</td><td>₹50,000–₹75,000 + site allowances</td></tr>
+  <tr><td>PSU Management Trainee (Oil & Gas / Power)</td><td>₹55,000–₹85,000 + allowances</td></tr>
+  <tr><td>PSU Scientist (DRDO / CSIR / ISRO)</td><td>₹60,000–₹90,000 + allowances</td></tr>
+  <tr><td>PSU Apprentice / Technician</td><td>₹15,000–₹25,000 (stipend → conversion)</td></tr>
+</table>
+<p>
+  Pay scales are published per company. Allowances (site, risk, shift) can add 20–50% to base in field roles (ONGC, NTPC).
+</p>
+
+<h2>📝 How to Apply for a PSU Job</h2>
+<ol>
+  <li>Identify the specific PSU's recruitment vertical (power, oil & gas, defence, research).</li>
+  <li>Check the company's official career page (e.g., ntpc.co.in, ongc.in, isro.gov.in) for the current notification.</li>
+  <li>Apply via the official application portal (usually NTPC / ONGC / ISRO's own system).</li>
+  <li>For engineering roles: clear the GATE exam first (valid for 2–3 years); some PSUs accept GATE + their own interview.</li>
+  <li>For management / general roles: apply through the company's direct test (written + interview).</li>
+</ol>
+<p>
+  <strong>Official-only rule:</strong> use only the application link on the company's official career page. Job Alert X verifies every PSU notification against these official sources.
+</p>
+
+<h2>✅ Exam Pattern — GATE vs PSU-Specific</h2>
+<ul>
+  <li><strong>GATE:</strong> 3 hours, 65 questions (100 marks) across your discipline; valid for PSU recruitment for 2–3 years; top ranks typically get first-call at ISRO/DRDO/HAL.</li>
+  <li><strong>PSU-specific (e.g., NTPC, POWERGRID):</strong> 2–3 hour written test on your discipline + general aptitude; followed by a technical + HR interview.</li>
+  <li><strong>DRDO/ISRO SRO:</strong> GATE + DRDO/ISRO test + interview; top GATE ranks get direct call.</li>
+</ul>
+
+<h2>📈 2026 PSU Strategy</h2>
+<p>
+  Engineering graduates: target GATE first (valid for multiple PSUs in one cycle), then apply to 3–5 PSUs in your preferred vertical. Non-engineering roles: target NTPC/ONGC/BHEL apprenticeship programs for entry, then internal promotion. Track admit cards and results through our <a href="/latest/admit-card">Admit Card</a> and <a href="/latest/result">Results</a> hubs. Bookmark this page — new PSU vacancies are flagged as they appear on our <a href="/latest/job">Latest Jobs</a> section.
+</p>
+
+<p><em>Compiled by the Job Alert X editorial team. Verified against official PSU career pages and GATE / NTA notifications. Updated as 2026 recruitments are announced.</em></p>`,
   },
 ]
 

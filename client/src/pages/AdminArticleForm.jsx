@@ -9,10 +9,11 @@ import {
   Lightbulb, Compass, BookMarked, Newspaper, MessageCircle, Star, Layers,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
-import { fetchArticleBySlug, createArticle, updateArticle } from '../services/api.js'
+import { fetchArticleBySlug, createArticle, updateArticle, checkArticleQuality } from '../services/api.js'
 import SEOHead from '../components/SEOHead.jsx'
 import BlogRichEditor from '../components/BlogRichEditor.jsx'
 import RichContentRenderer from '../components/RichContentRenderer.jsx'
+import QualityChecklistPanel from '../components/QualityChecklistPanel.jsx'
 
 const CATEGORY_LABELS = {
   'exam-tips': 'Exam Tips',
@@ -31,7 +32,10 @@ const DEFAULT_FORM = {
   coverImage: '',
   category: 'general',
   tags: [],
-  author: 'Job Alert X Team',
+  author: 'Job Alert X Editorial Desk',
+  authorRole: 'Recruitment Research Team',
+  sourceUrl: '',
+  sourceType: 'original',
   readTime: 5,
   published: true,
   featured: false,
@@ -53,6 +57,22 @@ export default function AdminArticleForm() {
   const [success, setSuccess] = useState('')
   const [previewTab, setPreviewTab] = useState(false)
   const [tagsInput, setTagsInput] = useState('')
+  const [qualityReport, setQualityReport] = useState(null)
+  const [checkingQuality, setCheckingQuality] = useState(false)
+
+  const handleQualityCheck = async () => {
+    setCheckingQuality(true)
+    setError('')
+    try {
+      const tags = tagsInput.split(',').map((t) => t.trim()).filter(Boolean)
+      const res = await checkArticleQuality(token, { ...form, slug, tags })
+      setQualityReport(res)
+    } catch (err) {
+      setError(err.message || 'Quality check failed.')
+    } finally {
+      setCheckingQuality(false)
+    }
+  }
 
   useEffect(() => {
     if (!isEdit) return
@@ -284,6 +304,42 @@ export default function AdminArticleForm() {
               />
             </div>
 
+            {/* Source Attribution & Editorial Role */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 pt-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Author Role / Desk</label>
+                <input
+                  type="text"
+                  value={form.authorRole || ''}
+                  onChange={setField('authorRole')}
+                  placeholder="Recruitment Research Team"
+                  className="w-full rounded-xl border border-hairline bg-page py-2.5 px-3.5 text-xs text-ink placeholder:text-ink-faint focus:border-brand-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Source Type</label>
+                <select
+                  value={form.sourceType || 'original'}
+                  onChange={setField('sourceType')}
+                  className="w-full rounded-xl border border-hairline bg-surface py-2.5 px-3.5 text-xs font-medium text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                >
+                  <option value="original">Original Editorial Guide</option>
+                  <option value="official_notification">Official Notification Reference</option>
+                  <option value="official_website">Official Portal Reference</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Official Reference URL (optional)</label>
+                <input
+                  type="url"
+                  value={form.sourceUrl || ''}
+                  onChange={setField('sourceUrl')}
+                  placeholder="https://ssc.gov.in/"
+                  className="w-full rounded-xl border border-hairline bg-page py-2.5 px-3.5 text-xs text-ink placeholder:text-ink-faint focus:border-brand-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                />
+              </div>
+            </div>
+
             {/* Visibility */}
             <div className="space-y-3 pt-3 border-t border-hairline">
               <p className="text-xs font-bold text-ink uppercase tracking-wider">Publishing Options</p>
@@ -320,7 +376,15 @@ export default function AdminArticleForm() {
             </div>
           </div>
 
-          {/* Card 2: SEO */}
+          {/* Card 2: Quality Check */}
+          <QualityChecklistPanel
+            report={qualityReport}
+            loading={checkingQuality}
+            onRunCheck={handleQualityCheck}
+            title="Article Editorial Quality & Duplication Check"
+          />
+
+          {/* Card 3: SEO */}
           <div className="card p-5 sm:p-6 space-y-4">
             <h2 className="text-sm font-bold text-ink flex items-center gap-2 border-b border-hairline pb-3">
               🔍 SEO Settings (Optional)

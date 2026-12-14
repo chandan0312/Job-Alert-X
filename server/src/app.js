@@ -44,9 +44,9 @@ export function createApp() {
     app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'))
   }
 
-  // Middleware to add Link headers for agent discovery
+  // Middleware to add Link header for agent discovery (without forcing canonical '/' on every route)
   app.use((req, res, next) => {
-    res.set('Link', '<https://jobalertx.com/llms.txt>; rel="alternate"; type="text/plain", <https://jobalertx.com/>; rel="canonical"')
+    res.set('Link', '<https://jobalertx.com/llms.txt>; rel="alternate"; type="text/plain"')
     next()
   })
 
@@ -84,12 +84,12 @@ export function createApp() {
   // the client/public directory by the frontend host (Nginx/CDN).
   // These dynamic endpoints cover all individual post pages.
   // ---------------------------------------------------------------------------
-  app.get('/sitemap-jobs.xml',        sitemapLimiter, sitemap.jobsSitemap)
+  app.get('/sitemap-jobs.xml', sitemapLimiter, sitemap.jobsSitemap)
   app.get('/sitemap-admit-cards.xml', sitemapLimiter, sitemap.admitCardsSitemap)
-  app.get('/sitemap-results.xml',     sitemapLimiter, sitemap.resultsSitemap)
+  app.get('/sitemap-results.xml', sitemapLimiter, sitemap.resultsSitemap)
   app.get('/sitemap-answer-keys.xml', sitemapLimiter, sitemap.answerKeysSitemap)
-  app.get('/sitemap-syllabus.xml',    sitemapLimiter, sitemap.syllabusSitemap)
-  app.get('/sitemap-articles.xml',    sitemapLimiter, sitemap.articlesSitemap)
+  app.get('/sitemap-syllabus.xml', sitemapLimiter, sitemap.syllabusSitemap)
+  app.get('/sitemap-articles.xml', sitemapLimiter, sitemap.articlesSitemap)
 
   // Serve uploaded documents statically
   const uploadDir = fileURLToPath(new URL('../uploads', import.meta.url))

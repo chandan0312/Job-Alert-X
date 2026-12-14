@@ -30,13 +30,16 @@ const QUICK_LINKS = [
   { label: 'Exam Results', to: '/latest/result' },
   { label: 'Answer Keys', to: '/latest/answer-key' },
   { label: 'Syllabus & Pattern', to: '/latest/syllabus' },
+  { label: 'Free Tools', to: '/tools' },
   { label: 'All Exam Categories', to: '/exams' },
 ]
 
 const COMPANY_LINKS = [
   { label: 'About Us', to: '/about' },
+  { label: 'Editorial Policy', to: '/editorial-policy' },
+  { label: 'Fact-Checking Policy', to: '/fact-checking-policy' },
+  { label: 'Corrections Policy', to: '/corrections-policy' },
   { label: 'Contact Us', to: '/contact' },
-  { label: 'Feedback', to: '/feedback' },
   { label: 'Privacy Policy', to: '/privacy' },
   { label: 'Terms of Service', to: '/terms' },
   { label: 'Disclaimer', to: '/disclaimer' },
@@ -331,6 +334,7 @@ export default function Footer() {
               { to: '/privacy', label: 'Privacy' },
               { to: '/terms', label: 'Terms' },
               { to: '/disclaimer', label: 'Disclaimer' },
+              { to: '/editorial-policy', label: 'Editorial Policy' },
               { to: '/about', label: 'About' },
               { to: '/contact', label: 'Contact' },
             ].map((item, idx, arr) => (
@@ -355,6 +359,14 @@ export default function Footer() {
                 )}
               </span>
             ))}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('jax:open-consent'))}
+              className="underline-offset-2 hover:underline transition-colors"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              Cookie Settings
+            </button>
           </div>
 
           {/* Right: trust badges */}

@@ -12,6 +12,7 @@ import {
 import SEOHead from '../components/SEOHead.jsx'
 import RichContentRenderer from '../components/RichContentRenderer.jsx'
 import FactVerificationBlock from '../components/FactVerificationBlock.jsx'
+import AdBanner from '../components/AdBanner.jsx'
 import { getArticleBySlug, registerArticleView, getRecentArticles } from '../services/api.js'
 
 const CATEGORY_ICONS = {
@@ -248,11 +249,22 @@ export default function ArticleDetailPage() {
               <span className="inline-flex items-center gap-1.5">
                 <User size={13} />
                 <span className="font-semibold text-ink-soft">{article.author}</span>
+                {article.authorRole && (
+                  <span className="text-ink-faint">({article.authorRole})</span>
+                )}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar size={13} />
-                {formatDate(article.createdAt)}
-              </span>
+              {article.createdAt && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar size={13} />
+                  Published {formatDate(article.createdAt)}
+                </span>
+              )}
+              {article.updatedAt && article.updatedAt !== article.createdAt && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar size={13} />
+                  Updated {formatDate(article.updatedAt)}
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5">
                 <Clock size={13} />
                 {article.readTime} min read
@@ -279,6 +291,8 @@ export default function ArticleDetailPage() {
             </div>
           </div>
 
+          <AdBanner variant="inarticle" />
+
           {/* Source verification block for articles with source data */}
           {(article.sourceUrl || article.sourceType || article.verifiedAt) && (
             <FactVerificationBlock
@@ -288,6 +302,13 @@ export default function ArticleDetailPage() {
               org="Job Alert X"
             />
           )}
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-subtle/40 px-4 py-3 text-[12px] text-ink-muted">
+            <span>Notice an outdated exam rule or factual error in this guide?</span>
+            <Link to="/contact" className="font-bold text-brand-600 hover:underline">
+              Report a Correction →
+            </Link>
+          </div>
 
           {/* Tags */}
           {article.tags && article.tags.length > 0 && (

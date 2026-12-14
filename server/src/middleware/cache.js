@@ -10,7 +10,7 @@
 
 const cacheStore = new Map()
 const DEFAULT_TTL_MS = 30_000   // 30 seconds
-const MAX_ENTRIES    = 500      // max cached routes before LRU eviction
+const MAX_ENTRIES = 500      // max cached routes before LRU eviction
 
 // Periodic sweep: remove expired entries every minute (non-blocking)
 setInterval(() => {
@@ -48,7 +48,7 @@ function quickHash(str) {
  */
 export function cacheResponse(ttlMs = DEFAULT_TTL_MS) {
   return (req, res, next) => {
-    if (req.method !== 'GET') return next()
+    if (req.method !== 'GET' || req.headers.authorization) return next()
 
     const key = req.originalUrl || req.url
     const cached = cacheStore.get(key)

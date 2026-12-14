@@ -47,6 +47,7 @@ const AdminArticles    = lazy(() => import('./pages/AdminArticles.jsx'))
 const AdminArticleForm = lazy(() => import('./pages/AdminArticleForm.jsx'))
 const AdminFeedback    = lazy(() => import('./pages/AdminFeedback.jsx'))
 const AdminAnalytics   = lazy(() => import('./pages/AdminAnalytics.jsx'))
+const AdminContentAudit = lazy(() => import('./pages/AdminContentAudit.jsx'))
 
 /** Sleek, low-overhead fallback loader for route transitions */
 function PageLoader() {
@@ -91,6 +92,7 @@ function AppRoutes() {
           <Route path="articles/:slug" element={<AdminArticleForm />} />
           <Route path="feedback"     element={<AdminFeedback />} />
           <Route path="analytics"    element={<AdminAnalytics />} />
+          <Route path="content-audit" element={<AdminContentAudit />} />
         </Route>
 
         {/* Main User Portal Routes */}

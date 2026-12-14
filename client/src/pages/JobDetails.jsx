@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
   Eye,
@@ -32,7 +32,18 @@ import RichContentRenderer from '../components/RichContentRenderer.jsx'
 import AdBanner from '../components/AdBanner.jsx'
 import FactVerificationBlock, { LastUpdatedBadge } from '../components/FactVerificationBlock.jsx'
 import { Skeleton } from '../components/Skeleton.jsx'
-import { getJobById, getJobsByCategory, getKindLabel, getCategories, getJobs } from '../services/api.js'
+import { getJobById, getJobsByCategory, getKindLabel, getCategories, getJobs, reportJobError } from '../services/api.js'
+
+const LIFECYCLE_META = {
+  upcoming: { label: 'Upcoming', cls: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25' },
+  'application-open': { label: 'Application Open', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' },
+  'closing-soon': { label: 'Application Closing Soon', cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25' },
+  closed: { label: 'Application Closed', cls: 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/25' },
+  'admit-card-released': { label: 'Admit Card Released', cls: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25' },
+  'exam-completed': { label: 'Examination Completed', cls: 'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25' },
+  'result-declared': { label: 'Result Declared', cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' },
+  cancelled: { label: 'Recruitment Cancelled', cls: 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30' },
+}
 
 /** Safely parse a date string; returns null if invalid. */
 function safeDate(val) {
@@ -158,10 +169,14 @@ function Stat({ icon: Icon, label, value }) {
 
 export default function JobDetails() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [job, setJob] = useState(undefined) // undefined = loading, null = not found
   const [related, setRelated] = useState([])
   const [crossKindLinks, setCrossKindLinks] = useState([]) // same exam, different kinds
   const [categories, setCategories] = useState([])
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportForm, setReportForm] = useState({ name: '', email: '', field: 'Important Dates', message: '' })
+  const [reportStatus, setReportStatus] = useState(null) // null | 'sending' | 'success' | 'error'
 
   // Load categories for metadata (name, icon, color)
   useEffect(() => {
@@ -179,6 +194,14 @@ export default function JobDetails() {
     getJobById(id)
       .then((data) => {
         if (!active) return
+        // Consolidated duplicate: server 301'd to the canonical post, so
+        // fetch followed it and the payload is the winner. Swap the URL
+        // (replace — no history entry) so the loser URL never renders
+        // duplicate content and the canonical lands as the visible address.
+        if (data && data.id !== id) {
+          navigate(`/job/${data.id}`, { replace: true })
+          return
+        }
         setJob(data || null)
         if (data) {
           // Load related posts in the same category
@@ -279,10 +302,14 @@ export default function JobDetails() {
 
   const rawLoc = typeof job.location === 'string' ? job.location.trim() : ''
   const isRemote = /remote|work from home|wfh/i.test(rawLoc)
-  const locality = !rawLoc || /^all\s*india$/i.test(rawLoc) || isRemote ? 'New Delhi' : rawLoc
+  const specificLocality = rawLoc && !/^all\s*india$/i.test(rawLoc) && !isRemote ? rawLoc : null
   const salaryInfo = salaryRange(job.salary)
+  const lifecycleKey = isExpired && job.lifecycleStatus !== 'cancelled'
+    ? 'closed'
+    : (job.lifecycleStatus || (job.kind === 'admit-card' ? 'admit-card-released' : job.kind === 'result' ? 'result-declared' : 'application-open'))
+  const lifecycleBadge = LIFECYCLE_META[lifecycleKey] || LIFECYCLE_META['application-open']
 
-  const mainSchema = job.kind === 'job' && !isExpired
+  const mainSchema = job.kind === 'job' && !isExpired && lifecycleKey !== 'cancelled'
     ? {
         '@type': 'JobPosting',
         title: job.title,
@@ -311,8 +338,8 @@ export default function JobDetails() {
           name: rawLoc || 'All India',
           address: {
             '@type': 'PostalAddress',
-            addressLocality: locality,
-            addressRegion: 'India',
+            ...(specificLocality ? { addressLocality: specificLocality } : {}),
+            addressRegion: specificLocality || 'All India',
             addressCountry: 'IN',
           },
         },
@@ -493,6 +520,19 @@ export default function JobDetails() {
 
   const keywords = `${job.title}, ${job.org}, ${job.orgShort || ''}, ${category?.name || ''} recruitment 2026, free job alert 2026, government job vacancy 2026, new vacancy 2026, govt job notification 2026, online application form, sarkari result, admit card, latest notification, sarkari naukri, latest govt jobs, job alert x`
 
+  const handleReportSubmit = async (e) => {
+    e.preventDefault()
+    if (!reportForm.email.trim() || !reportForm.message.trim()) return
+    setReportStatus('sending')
+    try {
+      await reportJobError(job.id, reportForm)
+      setReportStatus('success')
+      setReportForm({ name: '', email: '', field: 'Important Dates', message: '' })
+    } catch {
+      setReportStatus('error')
+    }
+  }
+
   return (
     <div className="animate-fade-in">
       <SEOHead
@@ -507,16 +547,25 @@ export default function JobDetails() {
         dateModified={updatedAtIso}
       />
 
-      {isExpired && (
+      {lifecycleKey === 'cancelled' ? (
+        <div className="card mb-4 border-red-500/40 bg-red-500/10 p-4 text-center" role="alert">
+          <p className="text-[14px] font-bold text-red-700 dark:text-red-300">
+            Recruitment Cancelled / Withdrawn
+          </p>
+          <p className="mt-1 text-[13px] text-red-700/80 dark:text-red-300/80">
+            This recruitment notification ({job.title}) has been cancelled or withdrawn by the recruiting authority. Check the official portal for updates.
+          </p>
+        </div>
+      ) : isExpired && (
         <div className="card mb-4 border-amber-500/30 bg-amber-500/10 p-4 text-center">
           <p className="text-[14px] font-bold text-amber-800 dark:text-amber-200">
-            This position has been filled.
+            Application Window Closed
           </p>
           <p className="mt-1 text-[13px] text-amber-700/80 dark:text-amber-300/80">
-            The application deadline for {job.title} has passed.
+            The application deadline for {job.title} has passed. This page is preserved for syllabus, exam date, and reference checks.
           </p>
           <Link to={`/category/${job.category}`} className="mt-3 inline-block text-xs font-semibold text-brand-600 hover:underline">
-            View active vacancies in this category
+            View active vacancies in {category?.name || 'this category'}
           </Link>
         </div>
       )}
@@ -544,9 +593,14 @@ export default function JobDetails() {
                 size={60}
               />
               <div className="min-w-0 flex-1">
-                <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-600/15 dark:text-brand-200">
-                  {getKindLabel(job.kind)}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-600/15 dark:text-brand-200">
+                    {getKindLabel(job.kind)}
+                  </span>
+                  <span className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${lifecycleBadge.cls}`}>
+                    {lifecycleBadge.label}
+                  </span>
+                </div>
                 <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-ink">
                   {pageTitle}
                 </h1>
@@ -585,18 +639,6 @@ export default function JobDetails() {
             {/* Last updated timestamp — important for E-E-A-T */}
             {job.updatedAt && (
               <LastUpdatedBadge dateIso={job.updatedAt} org={job.org || 'Job Alert X'} />
-            )}
-
-            {/* Fact Verification Block — pulls source PDF/link data & shows verification status */}
-            {(job.sourceUrl || job.sourceType || job.verifiedAt || job.notificationPdfUrl || job.advertisementNumber) && (
-              <FactVerificationBlock
-                sourceUrl={job.sourceUrl}
-                sourceType={job.sourceType}
-                verifiedAt={job.verifiedAt}
-                advertisementNo={job.advertisementNumber}
-                notificationPdfUrl={job.notificationPdfUrl}
-                org={job.org}
-              />
             )}
 
             {/* Quick Action Header Bar */}
@@ -743,6 +785,20 @@ export default function JobDetails() {
             />
           )}
 
+          {/* Examination Pattern (when available) */}
+          {Array.isArray(job.examPattern) && job.examPattern.length > 0 && (
+            <TableView
+              title="Examination Pattern"
+              columns={[
+                { key: 'subject', label: 'Subject / Paper' },
+                { key: 'questions', label: 'Questions' },
+                { key: 'marks', label: 'Marks' },
+                { key: 'duration', label: 'Duration / Notes' },
+              ]}
+              rows={job.examPattern}
+            />
+          )}
+
           {/* Vacancy / posts */}
           {job.posts?.length ? (
             <TableView
@@ -758,8 +814,16 @@ export default function JobDetails() {
 
           {/* Eligibility */}
           {job.eligibility && (
-            <section className="card p-5 sm:p-6">
-              <h2 className="mb-2 text-[15px] font-bold text-ink">Eligibility Criteria</h2>
+            <section className="card p-5 sm:p-6 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-[15px] font-bold text-ink">Eligibility Criteria</h2>
+                <Link
+                  to={`/tools?job=${encodeURIComponent(job.id)}`}
+                  className="text-xs font-semibold text-brand-600 hover:underline"
+                >
+                  Check Age &amp; Eligibility Tool →
+                </Link>
+              </div>
               <p className="text-[14px] leading-relaxed text-ink-soft">{job.eligibility}</p>
             </section>
           )}
@@ -929,24 +993,117 @@ export default function JobDetails() {
             </section>
           )}
 
-          {/* Editorial Verification — E-E-A-T trust signal */}
-          <section className="card p-5 sm:p-6">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <ShieldCheck size={18} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-bold text-ink">Job Alert X Editorial Team</p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-ink-muted">
-                  This notification has been verified from the official government website or gazette notification.
-                  All dates, eligibility, and fee details are sourced directly from the official PDF/portal.
-                  Pages are updated whenever a corrigendum or new notice is issued by the recruiting authority.
-                </p>
-                {job.updatedAt && (
-                  <LastUpdatedBadge dateIso={job.updatedAt} org={job.org || 'Job Alert X'} />
-                )}
+          {/* Update & Correction History — matches CorrectionsPolicyPage */}
+          <section className="card p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <ShieldCheck size={18} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] font-bold text-ink">Editorial Verification &amp; Update History</p>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-ink-muted">
+                    Published by the Job Alert X Editorial Team. Details are cross-checked against official recruitment notifications and updated whenever corrigenda, exam dates, or results are released.
+                  </p>
+                  {job.updatedAt && (
+                    <LastUpdatedBadge dateIso={job.updatedAt} org={job.org || 'Job Alert X'} />
+                  )}
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => { setReportOpen((v) => !v); setReportStatus(null) }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors"
+              >
+                <AlertTriangle size={13} />
+                Report Error / Correction
+              </button>
             </div>
+
+            {Array.isArray(job.correctionHistory) && job.correctionHistory.length > 0 && (
+              <div className="rounded-xl border border-hairline bg-subtle/40 p-3.5 space-y-2">
+                <p className="text-xs font-bold text-ink">Correction History</p>
+                <ul className="space-y-1.5 text-[12px] text-ink-soft">
+                  {job.correctionHistory.map((entry, idx) => (
+                    <li key={idx} className="border-l-2 border-brand-500 pl-2.5">
+                      <span className="font-semibold text-ink">{entry.date}</span>
+                      {entry.field ? ` • ${entry.field}` : ''}: {entry.summary}
+                      {entry.source ? <span className="text-ink-faint"> (Source: {entry.source})</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {reportOpen && (
+              <form onSubmit={handleReportSubmit} className="rounded-xl border border-hairline bg-subtle/50 p-4 space-y-3">
+                <p className="text-xs font-bold text-ink">Report Factual Error or Broken Official Link</p>
+                {reportStatus === 'success' ? (
+                  <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    Thank you! Your correction report has been logged for editorial verification against the official notification.
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Your Name"
+                        value={reportForm.name}
+                        onChange={(e) => setReportForm((p) => ({ ...p, name: e.target.value }))}
+                        className="rounded-lg border border-hairline bg-surface px-3 py-2 text-xs text-ink"
+                      />
+                      <input
+                        type="email"
+                        required
+                        placeholder="Your Email *"
+                        value={reportForm.email}
+                        onChange={(e) => setReportForm((p) => ({ ...p, email: e.target.value }))}
+                        className="rounded-lg border border-hairline bg-surface px-3 py-2 text-xs text-ink"
+                      />
+                      <select
+                        value={reportForm.field}
+                        onChange={(e) => setReportForm((p) => ({ ...p, field: e.target.value }))}
+                        className="rounded-lg border border-hairline bg-surface px-3 py-2 text-xs text-ink"
+                      >
+                        <option>Important Dates</option>
+                        <option>Vacancies / Posts</option>
+                        <option>Eligibility / Age Limit</option>
+                        <option>Application Fee</option>
+                        <option>Official Link / PDF</option>
+                        <option>Other</option>
+                      </select>
+                    </div>
+                    <textarea
+                      rows={3}
+                      required
+                      placeholder="Describe the discrepancy and share the official corrigendum/PDF reference if available..."
+                      value={reportForm.message}
+                      onChange={(e) => setReportForm((p) => ({ ...p, message: e.target.value }))}
+                      className="w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-xs text-ink"
+                    />
+                    {reportStatus === 'error' && (
+                      <p className="text-xs text-red-600">Could not submit right now. Please email jobalertx365@gmail.com.</p>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="submit"
+                        disabled={reportStatus === 'sending'}
+                        className="btn-primary px-4 py-2 text-xs"
+                      >
+                        {reportStatus === 'sending' ? 'Submitting…' : 'Submit Report'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReportOpen(false)}
+                        className="btn-ghost px-3 py-2 text-xs"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </>
+                )}
+              </form>
+            )}
           </section>
 
           {/* Contextual Ad Placement */}

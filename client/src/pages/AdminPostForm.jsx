@@ -25,10 +25,11 @@ import {
   File,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
-import { fetchJobById, createJob, updateJob, getCategories, uploadPdfDoc } from '../services/api.js'
+import { fetchJobById, createJob, updateJob, getCategories, uploadPdfDoc, checkJobQuality } from '../services/api.js'
 import SEOHead from '../components/SEOHead.jsx'
 import BlogRichEditor from '../components/BlogRichEditor.jsx'
 import RichContentRenderer from '../components/RichContentRenderer.jsx'
+import QualityChecklistPanel from '../components/QualityChecklistPanel.jsx'
 
 // Static kind labels (mirrors server /api/kinds)
 const KIND_LABELS = {
@@ -103,6 +104,13 @@ const DEFAULT_FORM = {
   postedOn: '',
   featured: false,
   inTicker: false,
+  status: 'published',
+  lifecycleStatus: 'application-open',
+  reviewStatus: 'approved',
+  sourceUrl: '',
+  sourceType: 'official_notification',
+  correctionNote: '',
+  examPattern: [],
   importantDates: [
     { label: 'Application Start', value: 'Today' },
     { label: 'Last Date to Apply', value: '30 Days' },
@@ -131,6 +139,26 @@ export default function AdminPostForm() {
   const [previewTab, setPreviewTab] = useState(false)
   const [uploadingPdf, setUploadingPdf] = useState(false)
   const [showUrlInput, setShowUrlInput] = useState(false)
+  const [qualityReport, setQualityReport] = useState(null)
+  const [checkingQuality, setCheckingQuality] = useState(false)
+
+  const handleQualityCheck = async () => {
+    setCheckingQuality(true)
+    setError('')
+    try {
+      const payload = {
+        ...form,
+        id: isEdit ? id : undefined,
+        vacancies: form.vacancies ? Number(form.vacancies) : null,
+      }
+      const res = await checkJobQuality(token, payload)
+      setQualityReport(res)
+    } catch (err) {
+      setError(err.message || 'Quality check failed.')
+    } finally {
+      setCheckingQuality(false)
+    }
+  }
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0]
@@ -175,7 +203,7 @@ export default function AdminPostForm() {
   useEffect(() => {
     if (!isEdit) return
     setLoading(true)
-    fetchJobById(id)
+    fetchJobById(id, token)
       .then((data) => {
         if (data) {
           setForm({
@@ -187,6 +215,8 @@ export default function AdminPostForm() {
             ageLimit: data.ageLimit || DEFAULT_FORM.ageLimit,
             posts: Array.isArray(data.posts) && data.posts.length ? data.posts : DEFAULT_FORM.posts,
             links: Array.isArray(data.links) && data.links.length ? data.links : DEFAULT_FORM.links,
+            examPattern: Array.isArray(data.examPattern) ? data.examPattern : [],
+            correctionNote: '',
           })
         } else {
           setError('Post not found in database.')
@@ -196,7 +226,7 @@ export default function AdminPostForm() {
         setError('Failed to load post data. Please try again.')
       })
       .finally(() => setLoading(false))
-  }, [id, isEdit])
+  }, [id, isEdit, token])
 
   const setField = (key) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value
@@ -1086,6 +1116,112 @@ export default function AdminPostForm() {
               </div>
             ))}
           </div>
+
+          {/* Card 8: Editorial Verification, Lifecycle Status & AI Publishing Gate */}
+          <div className="card p-5 sm:p-6 space-y-4">
+            <div className="border-b border-hairline pb-3">
+              <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+                <FileCheck size={16} className="text-emerald-500" />
+                Editorial Verification &amp; Publishing Status
+              </h2>
+              <p className="mt-0.5 text-[11.5px] text-ink-muted">
+                All automated/AI-assisted drafts require explicit human approval and verified official URLs before publishing live.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Visibility Status</label>
+                <select
+                  value={form.status || 'published'}
+                  onChange={setField('status')}
+                  className="w-full rounded-xl border border-hairline bg-surface py-2.5 px-3 text-xs font-medium text-ink focus:border-brand-500 focus:outline-none"
+                >
+                  <option value="published">Published (Live)</option>
+                  <option value="draft">Draft (Hidden / Pending Review)</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Editorial Review Status</label>
+                <select
+                  value={form.reviewStatus || 'approved'}
+                  onChange={setField('reviewStatus')}
+                  className="w-full rounded-xl border border-hairline bg-surface py-2.5 px-3 text-xs font-medium text-ink focus:border-brand-500 focus:outline-none"
+                >
+                  <option value="draft">Draft</option>
+                  <option value="pending_review">Pending Human Review</option>
+                  <option value="needs_verification">Needs Source Verification</option>
+                  <option value="approved">Approved by Editor</option>
+                  <option value="published">Verified &amp; Published</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Recruitment Lifecycle</label>
+                <select
+                  value={form.lifecycleStatus || 'application-open'}
+                  onChange={setField('lifecycleStatus')}
+                  className="w-full rounded-xl border border-hairline bg-surface py-2.5 px-3 text-xs font-medium text-ink focus:border-brand-500 focus:outline-none"
+                >
+                  <option value="upcoming">Upcoming</option>
+                  <option value="application-open">Application Open</option>
+                  <option value="closing-soon">Closing Soon</option>
+                  <option value="closed">Application Closed</option>
+                  <option value="admit-card-released">Admit Card Released</option>
+                  <option value="exam-completed">Examination Completed</option>
+                  <option value="result-declared">Result Declared</option>
+                  <option value="cancelled">Recruitment Cancelled</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Verified Source Type</label>
+                <select
+                  value={form.sourceType || 'official_notification'}
+                  onChange={setField('sourceType')}
+                  className="w-full rounded-xl border border-hairline bg-surface py-2.5 px-3 text-xs font-medium text-ink focus:border-brand-500 focus:outline-none"
+                >
+                  <option value="official_notification">Official Notification PDF</option>
+                  <option value="official_website">Official Portal Announcement</option>
+                  <option value="employment_news">Employment News / Gazette</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">Verified Source URL</label>
+                <input
+                  type="url"
+                  value={form.sourceUrl || ''}
+                  onChange={setField('sourceUrl')}
+                  placeholder="https://ssc.gov.in/..."
+                  className="w-full rounded-xl border border-hairline bg-page px-3 py-2.5 text-xs text-ink placeholder:text-ink-faint focus:border-brand-500 focus:bg-surface focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {isEdit && (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-ink-soft">
+                  Update / Correction Log Note <span className="font-normal text-ink-faint">(optional — appends to public correction history)</span>
+                </label>
+                <input
+                  type="text"
+                  value={form.correctionNote || ''}
+                  onChange={setField('correctionNote')}
+                  placeholder="e.g. Updated last date from 15 Nov to 30 Nov per corrigendum notice."
+                  className="w-full rounded-xl border border-hairline bg-page px-3 py-2.5 text-xs text-ink placeholder:text-ink-faint focus:border-brand-500 focus:bg-surface focus:outline-none"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Card 9: Editorial Quality & Duplication Check */}
+          <QualityChecklistPanel
+            report={qualityReport}
+            loading={checkingQuality}
+            onRunCheck={handleQualityCheck}
+            title="Recruitment Quality, URL & Duplication Check"
+          />
 
           {/* Bottom Save Action */}
           <div className="flex items-center justify-end gap-3 pt-2">

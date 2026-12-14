@@ -84,6 +84,10 @@ async function ensureMissingColumns() {
     if (!tableInfo.importantInstructions) {
       await qi.addColumn('jobs', 'importantInstructions', { type: DataTypes.JSON, allowNull: true })
     }
+    if (!tableInfo.redirectSlug) {
+      await qi.addColumn('jobs', 'redirectSlug', { type: DataTypes.STRING(120), allowNull: true })
+      console.log('  [migrate] Added column jobs.redirectSlug')
+    }
     if (!tableInfo.sourceUrl) {
       await qi.addColumn('jobs', 'sourceUrl', { type: DataTypes.STRING(1000), allowNull: true })
     }
@@ -96,14 +100,56 @@ async function ensureMissingColumns() {
     if (!tableInfo.status) {
       await qi.addColumn('jobs', 'status', { type: DataTypes.ENUM('draft', 'published'), allowNull: false, defaultValue: 'published' })
     }
+    if (!tableInfo.lifecycleStatus) {
+      await qi.addColumn('jobs', 'lifecycleStatus', { type: DataTypes.STRING(40), allowNull: true })
+    }
+    if (!tableInfo.examPattern) {
+      await qi.addColumn('jobs', 'examPattern', { type: DataTypes.JSON, allowNull: true })
+    }
+    if (!tableInfo.reviewStatus) {
+      await qi.addColumn('jobs', 'reviewStatus', { type: DataTypes.STRING(30), allowNull: false, defaultValue: 'published' })
+    }
+    if (!tableInfo.reviewedBy) {
+      await qi.addColumn('jobs', 'reviewedBy', { type: DataTypes.STRING(120), allowNull: true })
+    }
+    if (!tableInfo.qualityScore) {
+      await qi.addColumn('jobs', 'qualityScore', { type: DataTypes.INTEGER, allowNull: true })
+    }
+    if (!tableInfo.qualityReport) {
+      await qi.addColumn('jobs', 'qualityReport', { type: DataTypes.JSON, allowNull: true })
+    }
+    if (!tableInfo.correctionHistory) {
+      await qi.addColumn('jobs', 'correctionHistory', { type: DataTypes.JSON, allowNull: true })
+    }
+    if (!tableInfo.publicationLog) {
+      await qi.addColumn('jobs', 'publicationLog', { type: DataTypes.JSON, allowNull: true })
+    }
+    if (!tableInfo.nextReviewAt) {
+      await qi.addColumn('jobs', 'nextReviewAt', { type: DataTypes.DATE, allowNull: true })
+    }
   } catch {
     // Table does not exist yet — sequelize.sync() will create it from scratch.
   }
 
   try {
-    await Article.sync({ alter: true })
+    const artInfo = await qi.describeTable('articles')
+    if (!artInfo.published) {
+      await qi.addColumn('articles', 'published', { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true })
+    }
+    if (!artInfo.metaKeywords) {
+      await qi.addColumn('articles', 'metaKeywords', { type: DataTypes.TEXT, allowNull: true })
+    }
+    if (!artInfo.sourceUrl) {
+      await qi.addColumn('articles', 'sourceUrl', { type: DataTypes.STRING(1000), allowNull: true })
+    }
+    if (!artInfo.sourceType) {
+      await qi.addColumn('articles', 'sourceType', { type: DataTypes.STRING(100), allowNull: true, defaultValue: 'original' })
+    }
+    if (!artInfo.verifiedAt) {
+      await qi.addColumn('articles', 'verifiedAt', { type: DataTypes.DATE, allowNull: true })
+    }
   } catch (err) {
-    console.log('  [migrate] Article sync notice:', err.message)
+    console.log('  [migrate] Article column check notice:', err.message)
   }
 }
 

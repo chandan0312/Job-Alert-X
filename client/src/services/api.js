@@ -235,17 +235,29 @@ export const bulkDeleteJobs = (token, ids) =>
   http('DELETE', '/api/jobs/bulk', { token, body: { ids } })
 
 // --- Admin Reads ---
-export const fetchJobs = (params) =>
-  http('GET', '/api/jobs', { params, bypassCache: true })
+export const fetchJobs = (params, token) =>
+  http('GET', '/api/jobs', { params, token, bypassCache: true })
 
 export const fetchJobStats = () =>
   http('GET', '/api/jobs/stats', { bypassCache: true })
 
-export const fetchJobById = (id) =>
-  http('GET', `/api/jobs/${encodeURIComponent(id)}`, { bypassCache: true })
+export const fetchJobById = (id, token) =>
+  http('GET', `/api/jobs/${encodeURIComponent(id)}`, { token, bypassCache: true })
+
+export const checkJobQuality = (token, payload) =>
+  http('POST', '/api/jobs/quality-check', { token, body: payload })
+
+export const checkArticleQuality = (token, payload) =>
+  http('POST', '/api/articles/quality-check', { token, body: payload })
+
+export const reportJobError = (id, payload) =>
+  http('POST', `/api/jobs/${encodeURIComponent(id)}/report-error`, { body: payload })
 
 export const fetchDashboard = (token) =>
   http('GET', '/api/admin/dashboard', { token, bypassCache: true })
+
+export const fetchContentAudit = (token) =>
+  http('GET', '/api/admin/content-audit', { token, bypassCache: true })
 
 export const fetchAnalytics = (token) =>
   http('GET', '/api/admin/analytics', { token, bypassCache: true })
@@ -404,6 +416,10 @@ export default {
   fetchJobStats,
   fetchJobById,
   fetchDashboard,
+  fetchContentAudit,
+  checkJobQuality,
+  checkArticleQuality,
+  reportJobError,
   submitFeedback,
   fetchFeedbacks,
   updateFeedbackStatus,
